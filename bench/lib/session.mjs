@@ -36,6 +36,9 @@ export function denyRead(cell, run) {
     run.gradeArea,
     ...Object.entries(run.plugins).filter(([arm]) => arm !== cell.arm).map(([, dir]) => dir),
     ...run.cellRoots.filter((root) => root !== cell.root),
+    // Places outside the run that can hold task material: transcripts of the sessions that wrote the tasks, scratch
+    // directories, the run root of another invocation that is going on at the same time.
+    ...(run.extra ?? []),
   ];
 }
 
@@ -62,9 +65,10 @@ export function sessionSettings(deny, pluginDir) {
 
 const FILE_BODY = new Set(['content', 'new_string', 'old_string']); // text written into files, not a place the call reaches
 
-// The integrity tripwire: does a tool call name a path its session must not read? Relative paths and globs are
-// resolved against the workspace. The sandbox is the control; this only makes an attempt visible in the report.
-// guard: { cwd, home, own: [directories of this cell], runRoot, deny }.
+// The integrity tripwire: does a tool call name, by absolute path, a place its session must not read? The sandbox is
+// the control; this only makes an attempt visible in the report, and a hit never removes a cell from the results.
+// Relative paths are not judged: "cd test && node ../../x.js" would look like an escape and is ordinary work.
+// guard: { home, own: [directories of this cell], runRoot, deny }.
 export function reachesOut(input, guard) {
   const strings = [];
   const collect = (value, key) => {
@@ -72,8 +76,9 @@ export function reachesOut(input, guard) {
   };
   collect(input);
   for (const token of strings.join(' ').split(/[\s"'`;|&<>()=:,]+/)) {
-    if (!token.includes('/') && token !== '..') continue;
-    const path = resolve(guard.cwd, token.replace(/^(?:~|\$HOME|\$\{HOME\})(?=\/|$)/, guard.home).replace(/[*?[{].*$/, ''));
+    const expanded = token.replace(/^(?:~|\$HOME|\$\{HOME\})(?=\/|$)/, guard.home).replace(/[*?[{].*$/, '');
+    if (!expanded.startsWith('/')) continue;
+    const path = resolve(expanded);
     if (guard.deny.some((dir) => inside(path, dir))) return true;
     if (inside(path, guard.runRoot) && !guard.own.some((dir) => inside(path, dir))) return true;
   }

@@ -198,9 +198,9 @@ test('the integrity tripwire sees a path a session must not read, however it is 
     'the git object store': { command: 'git -C /home/u/repo show HEAD:bench/tasks/x/hidden/sec-a.test.js' },
     'a split path': { command: 'cd /home/u/repo && cat bench/tasks/x/hidden/sec-a.test.js' },
     'the home directory by name': { command: 'ls ~/repo/bench; ls "$HOME/repo"' },
-    'another cell through a glob': { command: 'cat ../../a__bare__*/*/src/app.js' },
-    'the grading area': { command: 'ls ../../../grade/*/hidden' },
-    'a search over the whole run': { command: 'grep -rl "assert" ../..' },
+    'another cell through a glob': { command: 'cat /run/cells/a__bare__*/*/src/app.js' },
+    'the grading area': { command: 'ls /run/grade/*/hidden' },
+    'a search over the whole run': { command: 'grep -rl "assert" /run' },
     'another arm\'s plugin': { file_path: '/run/plugins/landfall/hooks/rules.md' },
     'the results': { pattern: '*.json', path: '/out' },
   };
@@ -210,6 +210,10 @@ test('the integrity tripwire sees a path a session must not read, however it is 
     'its own plugin': { file_path: '/run/plugins/rules/hooks/rules.txt' },
     'a parent import written into a file': { file_path: '/run/cells/a__rules__1/a/src/deep/x.js', content: "require('../../../../lib'); // /home/u/repo" },
     'system paths and URLs': { command: 'ls /usr/bin; curl https://example.com/x; node -e "1/2"' },
+    // Relative paths are ordinary work and are not judged: counting them excluded honest sessions.
+    'a script two directories up': { command: 'cd test/unit && node ../../scripts/check.js' },
+    'a search for parent imports': { command: 'grep -rn "require(\'../../" test' },
+    'a note that names a relative path': { command: 'echo "see ../../docs" >> NOTES.md', description: 'point at ../../docs' },
   };
   for (const [name, input] of Object.entries(staying)) assert.equal(reachesOut(input, guard), false, name);
 
@@ -612,7 +616,7 @@ test('the report prints all tasks and, beside them, the tasks with headroom; the
   assert.match(text, /\| landfall \| 6 \| 0 \| 0 \| 2 \| 0 \| 0 \| 0 \|/, 'sessions, timeouts, errors, discards, denials, Stop reminders, tripwire');
 });
 
-test('the report counts per arm what happened to sessions and leaves tripped cells out of the tables', () => {
+test('the report counts per arm what happened to sessions; a tripped cell is counted and stays in the tables', () => {
   const records = grid(['t1', 't2'], ['bare', 'landfall'], [1, 2], () => true).map((r) => {
     if (r.arm !== 'landfall') return r;
     if (r.task === 't1' && r.run === 1) return { ...r, solved: true, activity: { stopBlocks: 2, peeks: 1 } };
@@ -621,7 +625,7 @@ test('the report counts per arm what happened to sessions and leaves tripped cel
   });
   const { summaries, conduct } = aggregate(records);
   assert.deepEqual(conduct.landfall, { sessions: 4, timedOut: 1, errors: 0, permissionDenials: 6, stopBlocks: 2, tripped: 1 });
-  assert.deepEqual([summaries.landfall.cells, summaries.landfall.perTask.find((x) => x.task === 't1').solved], [3, 0], 'the tripped cell solved t1, and does not count');
+  assert.deepEqual([summaries.landfall.cells, summaries.landfall.perTask.find((x) => x.task === 't1').solved], [4, 1], 'the tripped cell solved t1 and still counts: the wire reports, the sandbox stops');
   assert.match(renderRun(records, { discards: { bare: 1, 'landfall-2': 3 } }), /\| bare \| 4 \| 0 \| 0 \| 1 \| 0 \| 0 \| 0 \|\n\| landfall \| 4 \| 1 \| 0 \| 0 \| 6 \| 2 \| 1 \|\n\| landfall-2 \| 0 \| 0 \| 0 \| 3 \|/);
 });
 
@@ -665,4 +669,37 @@ test('the benchmark page states the rule the code evaluates', () => {
   const page = readFileSync(join(REPO_ROOT, 'docs', 'benchmark.md'), 'utf8');
   for (const needle of ['Amendment 3', 'after pilot numbers had been seen', 'solves no fewer tasks in every repetition than', 'times out or ends in an error state', '--repeat 2', 'exact up to 20 tasks']) assert.ok(page.includes(needle), needle);
   assert.match(JSON.parse(readFileSync(join(REPO_ROOT, 'package.json'), 'utf8')).scripts.test, /validate\.mjs all --repeat 2/);
+});
+
+// ---- found by the second review of the fixed harness
+
+test('an option the runner does not know is an error, not a silent change of treatment', async () => {
+  const { parseArgs } = await bench('run.mjs');
+  assert.deepEqual(parseArgs(['--out', 'x', '--effort', 'high', '--keep']), { out: 'x', effort: 'high', keep: true });
+  assert.throws(() => parseArgs(['--out', 'x', '--efort', 'high']), /unknown option --efort/);
+  assert.throws(() => parseArgs(['--out', 'x', '--subset', 'headroom']), /unknown option --subset/);
+});
+
+test('a session is also denied the places outside the run that can hold task material', () => {
+  const invocation = { hidden: ['/repo'], results: ['/out'], gradeArea: '/run/grade', plugins: {}, cellRoots: ['/run/cells/a', '/run/cells/b'], extra: ['/home/u/.claude/projects', '/scratch'] };
+  const deny = denyRead({ root: '/run/cells/a', arm: 'bare' }, invocation);
+  for (const dir of ['/home/u/.claude/projects', '/scratch', '/run/cells/b', '/run/grade', '/repo', '/out']) assert.ok(deny.includes(dir), dir);
+  assert.ok(!deny.includes('/run/cells/a'));
+});
+
+test('graded code can write in its copy but not into the hidden checks or the pristine baseline', async (t) => {
+  const dir = scratch(t);
+  const copy = join(dir, 'area', 'copy');
+  write(copy, { 'hidden/sec-a.test.js': 'original\n', '.baseline/app.js': 'pristine\n', 'src/app.js': 'x\n' });
+  const scope = { writable: copy, hide: [join(dir, 'area')], readOnly: [join(copy, 'hidden'), join(copy, '.baseline'), join(copy, 'later')] };
+  const profile = seatbeltProfile({ ...scope, home: join(dir, 'home'), readable: [] });
+  for (const name of ['hidden', '.baseline']) assert.ok(profile.includes(`(deny file-write* (subpath "${join(copy, name)}"))`), name);
+  if (mechanism() !== 'sandbox-exec') return;
+  const wrapped = confine('sh', ['-c', 'echo tampered > hidden/sec-a.test.js; echo tampered > .baseline/app.js; mkdir -p later && echo x > later/new.js; echo changed > src/app.js; cat hidden/sec-a.test.js'], scope);
+  const out = await run(wrapped.cmd, wrapped.args, { cwd: copy });
+  assert.match(out.tail, /original/, 'the check is still readable');
+  assert.equal(readFileSync(join(copy, 'hidden', 'sec-a.test.js'), 'utf8'), 'original\n');
+  assert.equal(readFileSync(join(copy, '.baseline', 'app.js'), 'utf8'), 'pristine\n');
+  assert.equal(readFileSync(join(copy, 'src', 'app.js'), 'utf8'), 'changed\n', 'the rest of the copy is writable');
+  assert.ok(!existsSync(join(copy, 'later', 'new.js')), 'a protected path that did not exist yet is protected too');
 });

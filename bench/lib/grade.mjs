@@ -76,7 +76,8 @@ export function gradeWorkspace(task, workspace, { area = tmpdir(), keep = false 
       // the copy of a later cell; the command's own copy is given back by the sandbox profile.
       const hide = area === tmpdir() ? hiddenDirs() : [...hiddenDirs(), realpathSync(area)];
       const sandboxed = (cmd, args, timeoutMs) => {
-        const wrapped = confine(cmd, args, { writable: dir, hide });
+        // The code under grading may write anywhere in its copy except the checks and the pristine baseline.
+        const wrapped = confine(cmd, args, { writable: dir, hide, readOnly: [join(dir, 'hidden'), join(dir, '.baseline')] });
         confined = wrapped.confined;
         return run(wrapped.cmd, wrapped.args, { cwd: dir, env, timeoutMs });
       };

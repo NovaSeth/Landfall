@@ -66,7 +66,7 @@ const sum = (xs) => xs.reduce((a, b) => a + (b ?? 0), 0);
 
 // records: the per-cell result objects written by run.mjs. Returns one summary per arm, paired comparisons to the
 // baseline arm, and per arm how its sessions went ("conduct"). A cell whose session tripped the integrity wire is
-// counted in conduct and left out of everything else.
+// counted in conduct and stays in the tables: the wire reports an attempt, the sandbox is what stops it.
 export function aggregate(records, { baseline = 'bare' } = {}) {
   const arms = [...new Set(records.map((r) => r.arm))];
   const conduct = Object.fromEntries(arms.map((arm) => {
@@ -81,7 +81,7 @@ export function aggregate(records, { baseline = 'bare' } = {}) {
     }];
   }));
   const byArm = Object.fromEntries(arms.map((arm) => [arm, new Map()]));
-  for (const r of records.filter((x) => !tripped(x))) {
+  for (const r of records) {
     const tasks = byArm[r.arm];
     if (!tasks.has(r.task)) tasks.set(r.task, []);
     tasks.get(r.task).push(r);

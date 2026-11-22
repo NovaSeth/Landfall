@@ -22,11 +22,15 @@ const TOOLS = 'Bash,Edit,Read,Write,Skill,Task,TaskStop'; // files, shell, skill
 const GIT = ['-c', 'user.name=bench', '-c', 'user.email=bench@example.invalid', '-c', 'commit.gpgsign=false', '-c', 'init.defaultBranch=main'];
 const RETRIES = 3; // of one discarded cell within one invocation
 
-function parseArgs(argv) {
+const OPTIONS = new Set(['out', 'arms', 'tasks', 'runs', 'model', 'effort', 'concurrency', 'max-utilization', 'max-load', 'keep', 'deny', 'run-root']);
+
+// An option this runner does not know is an error: a misspelled --effort would silently change every arm's treatment.
+export function parseArgs(argv) {
   const out = {};
   for (let i = 0; i < argv.length; i += 1) {
     if (!argv[i].startsWith('--')) throw new Error(`unexpected argument: ${argv[i]}`);
     const key = argv[i].slice(2);
+    if (!OPTIONS.has(key)) throw new Error(`unknown option --${key} (known: ${[...OPTIONS].map((o) => `--${o}`).join(', ')})`);
     const value = argv[i + 1] === undefined || argv[i + 1].startsWith('--') ? true : argv[(i += 1)];
     out[key] = value;
   }
@@ -213,9 +217,12 @@ async function main() {
   mkdirSync(join(resolve(opt.out), 'raw'), { recursive: true });
   const cli = (spawnSync('claude', ['--version'], { encoding: 'utf8', env: sessionEnv() }).stdout ?? '').trim().split(' ')[0];
   if (!cli) throw new Error('"claude --version" printed nothing: is Claude Code on PATH?');
-  const runRoot = realpathSync(mkdtempSync(join(tmpdir(), 'lfb-')));
+  // --run-root names the run's directory in advance, so that two invocations running side by side can each be
+  // told (--deny) where the other one works.
+  if (typeof opt['run-root'] === 'string') mkdirSync(opt['run-root'], { recursive: true });
+  const runRoot = realpathSync(typeof opt['run-root'] === 'string' ? opt['run-root'] : mkdtempSync(join(tmpdir(), 'lfb-')));
   const cleanup = () => { killAll(); if (!opt.keep) removeTree(runRoot); };
-  for (const [signal, code] of [['SIGINT', 130], ['SIGTERM', 143]]) process.on(signal, () => { cleanup(); process.exit(code); });
+  for (const [signal, code] of [['SIGINT', 130], ['SIGTERM', 143], ['SIGHUP', 129], ['SIGQUIT', 131]]) process.on(signal, () => { cleanup(); process.exit(code); });
   try {
     const arms = stagePlugins(loadArms(String(opt.arms ?? 'bare').split(',')), join(runRoot, 'plugins'));
     const ctx = {
@@ -224,6 +231,9 @@ async function main() {
       hidden: hiddenDirs(), plugins: Object.fromEntries(arms.filter((arm) => arm.pluginDir).map((arm) => [arm.name, arm.pluginDir])),
     };
     ctx.results = [ctx.outDir];
+    // Always denied: Claude Code's own session store, which holds the transcripts of the sessions that wrote the
+    // tasks. --deny adds more (scratch directories, another invocation's run root).
+    ctx.extra = [join(homedir(), '.claude', 'projects'), ...String(opt.deny ?? '').split(',').filter(Boolean).map((dir) => resolve(dir))];
 
     // Repetitions are the outer loop and arms rotate per task, so time-of-day effects spread evenly over arms.
     const cells = [];

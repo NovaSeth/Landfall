@@ -74,7 +74,7 @@ export function warnings(records) {
 // Per arm, how its sessions went: every way a session can leave the tables or bend them is counted here.
 export function renderConduct(records, discards = {}, { baseline = 'bare' } = {}) {
   const { arms, conduct } = aggregate(records, { baseline });
-  const lines = [row(['Arm', 'Sessions', 'Timed out', 'Error state', 'Discarded and run again', 'Permission denials', 'Stop reminders', 'Integrity tripwire (cells excluded)'])];
+  const lines = [row(['Arm', 'Sessions', 'Timed out', 'Error state', 'Discarded and run again', 'Permission denials', 'Stop reminders', 'Integrity tripwire'])];
   lines.push(row(['---', '---:', '---:', '---:', '---:', '---:', '---:', '---:']));
   for (const a of [...new Set([...arms, ...Object.keys(discards)])].sort()) {
     const c = conduct[a] ?? { sessions: 0, timedOut: 0, errors: 0, permissionDenials: 0, stopBlocks: 0, tripped: 0 };
@@ -167,7 +167,9 @@ export function renderRun(records, { baseline = 'bare', discards = {}, calibrati
     parts.push(`## ${title}: all ${count(subset)}\n\n${render(subset, { baseline })}${rules.length ? `\n### Verdict rule for Landfall\n\n${rules.join('\n')}\n` : ''}`);
     if (!ceiling) continue;
     const headroom = subset.filter((r) => !ceiling.has(r.task));
-    parts.push(`## ${title}: the ${count(headroom)} with headroom\n\nThe tasks \`${baseline}\` did not solve in every calibration session. A subset chosen by an earlier result of one arm favours the others; the verdict above does not use it.\n\n${headroom.length ? render(headroom, { baseline, perTask: false }) : 'None.\n'}`);
+    // Rule 3 is read here as well: averaged over tasks the model already solves cheaply, an overhead can disappear.
+    const costRule = headroom.length ? verdict(headroom, { baseline })[2] : null;
+    parts.push(`## ${title}: the ${count(headroom)} with headroom\n\nThe tasks \`${baseline}\` did not solve in every calibration session. A subset chosen by an earlier result of one arm favours the others, so rules 1, 2, 4 and 5 are read over all tasks; rule 3 must hold here too.\n\n${headroom.length ? render(headroom, { baseline, perTask: false }) : 'None.\n'}${costRule ? `\n### Rule 3 on the tasks with headroom\n\n${costRule}\n` : ''}`);
   }
   return parts.join('\n');
 }
