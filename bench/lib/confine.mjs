@@ -66,17 +66,29 @@ export function seatbeltProfile({ writable, hide, home, readable }) {
     ...[...above].map((dir) => `(allow file-read-metadata (literal ${quote(dir)}))`),
     ...back.map((dir) => `(allow file-read* (subpath ${quote(dir)}))`),
     ...hide.map((dir) => `(deny file-read* (subpath ${quote(dir)}))`),
+    // The writable directory may sit inside a hidden one (the area that holds every grading copy is hidden, so a
+    // process that outlives its command cannot read a later copy): its own directory is given back last, with the
+    // metadata of the hidden directories above it, which a runtime needs to resolve its working directory.
+    ...hide.filter((h) => inside(writable, h) && writable !== h).flatMap((h) => {
+      const up = [];
+      for (let dir = dirname(writable); inside(dir, h); dir = dirname(dir)) up.push(`(allow file-read-metadata (literal ${quote(dir)}))`);
+      return up;
+    }),
+    `(allow file-read* (subpath ${quote(writable)}))`,
   ].join('\n');
 }
 
-// Mounts are applied in order: everything read-only, the home directory and the hidden directories replaced by
-// empty ones, then the runtimes and the writable directory put back.
+// Mounts are applied in order: everything read-only, the home directory replaced by an empty one, the runtimes put
+// back, then every hidden directory replaced by an empty one (after the runtimes, so that a runtime directory which
+// contains a hidden one cannot bring it back), and last the writable directory.
 export function bwrapArgs({ writable, hide, home, readable }) {
+  const exists = (dir) => existsSync(dir);
   return [
     '--die-with-parent', '--new-session', '--unshare-net', '--unshare-pid', '--unshare-ipc',
     '--ro-bind', '/', '/', '--dev', '/dev', '--proc', '/proc',
-    ...[home, ...hide].filter((dir) => existsSync(dir)).flatMap((dir) => ['--tmpfs', dir]),
+    ...[home].filter(exists).flatMap((dir) => ['--tmpfs', dir]),
     ...readable.filter((dir) => inside(dir, home) && !hide.some((h) => inside(dir, h))).flatMap((dir) => ['--ro-bind', dir, dir]),
+    ...hide.filter(exists).flatMap((dir) => ['--tmpfs', dir]),
     '--bind', writable, writable,
   ];
 }

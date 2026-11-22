@@ -515,7 +515,16 @@ test('the sandbox profile gives a runtime below the home directory back, and not
   const scope = { writable: join(dir, 'w'), hide: [join(dir, 'repo')], home, readable };
   const profile = seatbeltProfile(scope);
   assert.ok(profile.indexOf('(deny file-read*') < profile.indexOf(`(allow file-read* (subpath "${join(home, 'tools/v1')}")`), 'later rules win');
-  assert.ok(profile.endsWith(`(deny file-read* (subpath "${join(dir, 'repo')}"))`), 'the hidden directories are denied last');
+  const denyHidden = profile.indexOf(`(deny file-read* (subpath "${join(dir, 'repo')}"))`);
+  assert.ok(denyHidden > profile.indexOf(`(allow file-read* (subpath "${join(home, 'tools/v1')}")`), 'the hidden directories are denied after the runtimes are given back');
+  assert.ok(profile.endsWith(`(allow file-read* (subpath "${join(dir, 'w')}"))`), 'only the writable directory is given back after them');
+  // A writable directory inside a hidden area (every grading copy lives in one) stays usable, and only it.
+  const nested = seatbeltProfile({ writable: join(dir, 'area', 'copy-1'), hide: [join(dir, 'area')], home, readable: [] });
+  assert.ok(nested.indexOf(`(deny file-read* (subpath "${join(dir, 'area')}"))`) < nested.indexOf(`(allow file-read-metadata (literal "${join(dir, 'area')}"))`));
+  assert.ok(nested.endsWith(`(allow file-read* (subpath "${join(dir, 'area', 'copy-1')}"))`));
+  // On Linux a runtime directory that contains a hidden one must not bring it back: hidden mounts come after the runtimes.
+  const order = bwrapArgs({ writable: join(dir, 'w'), hide: [join(home, 'tools/v1/lib')], home, readable }).join(' ');
+  assert.ok(order.indexOf(`--ro-bind ${join(home, 'tools/v1')}`) < order.indexOf(`--tmpfs ${join(home, 'tools/v1/lib')}`));
   // Not exercised here: without these rules the probe itself would open an application on the machine running the tests.
   for (const rule of ['(deny lsopen)', '(deny appleevent-send)', '(deny job-creation)']) assert.ok(profile.includes(rule), rule);
   const args = bwrapArgs({ ...scope, hide: [dir] });

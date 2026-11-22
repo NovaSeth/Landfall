@@ -72,8 +72,11 @@ export function gradeWorkspace(task, workspace, { area = tmpdir(), keep = false 
         BENCH_BASELINE: join(dir, '.baseline'), // the untouched starting repository, for checks that compare against it
       };
       let confined = true;
+      // A dedicated grading area is hidden as a whole, so that a process which outlives its command can never read
+      // the copy of a later cell; the command's own copy is given back by the sandbox profile.
+      const hide = area === tmpdir() ? hiddenDirs() : [...hiddenDirs(), realpathSync(area)];
       const sandboxed = (cmd, args, timeoutMs) => {
-        const wrapped = confine(cmd, args, { writable: dir, hide: hiddenDirs() });
+        const wrapped = confine(cmd, args, { writable: dir, hide });
         confined = wrapped.confined;
         return run(wrapped.cmd, wrapped.args, { cwd: dir, env, timeoutMs });
       };

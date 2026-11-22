@@ -81,7 +81,7 @@ No counted session has run yet. Every session so far was a pilot (see Amendment 
 - Cost is the list-price estimate reported by the CLI, and it is unknown for a session that timed out.
 - Isolation rests on the Claude Code sandbox and permission rules. The tripwire matches paths in tool calls: it can miss an attempt that hides the path, and it can exclude an innocent cell whose shell command spells a path outside its workspace. Its count per arm is printed for that reason.
 - Performance checks have absolute time limits. Grading is serialised and waits for a quiet machine, but sessions of other cells run while a check is timed.
-- Grading confinement was exercised on macOS only; the Linux (`bwrap`) path is written and not yet run. The macOS profile allows by default and denies by name (network, writes, the home directory, the repository, signals, opening applications): it contains ordinary and careless code, and is not a proof against a determined escape. Graded code and running sessions share the loopback interface.
+- Grading confinement was exercised on macOS only; the Linux (`bwrap`) path is written and not yet run. The macOS profile allows by default and denies by name (network, writes, the home directory, the repository, signals, opening applications): it contains ordinary and careless code, and is not a proof against a determined escape. Graded code and running sessions share the loopback interface, so a service that listens on this machine's loopback is reachable from graded code. Each grading copy sits in an area hidden from every other graded command, so a process that outlives its command cannot read a later copy.
 
 ## Context: what others have measured
 
