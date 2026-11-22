@@ -1,30 +1,36 @@
 #!/usr/bin/env node
 // Runs benchmark cells. A cell is one headless Claude Code session: one task, one arm, one repetition.
-// Every arm gets the same prompt, model, tools and sandbox; arms differ only in what is loaded (nothing, a rules file, a plugin).
-// The run is resumable: a cell whose result file exists is skipped.
+// Every arm gets the same prompt, model, effort, tools, environment and sandbox; arms differ only in what is loaded
+// (nothing, a sentence, a plugin). The run is resumable: a cell whose result file exists is skipped.
 //
-// Usage: node bench/run.mjs --out bench/results/<name> [--arms bare,landfall] [--tasks all|small|scenario|dev|test|id,id]
-//                           [--runs 3] [--model claude-sonnet-5-5] [--concurrency 3] [--max-utilization 0.6] [--keep]
-//                           [--calibration <results-dir> --subset headroom|ceiling]
-// With --calibration, "headroom" keeps the tasks the bare arm did not solve in every calibration session, plus the
-// controls; "ceiling" keeps the rest.
-import { spawn } from 'node:child_process';
-import { cpSync, mkdtempSync, mkdirSync, rmSync, writeFileSync, readFileSync, existsSync, openSync, closeSync, appendFileSync, readdirSync, statSync } from 'node:fs';
-import { tmpdir, loadavg, cpus, homedir } from 'node:os';
-import { join, resolve, isAbsolute } from 'node:path';
-import { BENCH_ROOT, available, ceilingTasks, selectTasks } from './lib/tasks.mjs';
-import { gradeWorkspace } from './lib/grade.mjs';
-import { run } from './lib/proc.mjs';
+// Usage: node bench/run.mjs --out <results-dir> [--arms bare,landfall] [--tasks all|small|scenario|dev|test|id,id]
+//                           [--runs 3] [--model claude-sonnet-5-5] [--effort high] [--concurrency 3]
+//                           [--max-utilization 0.6] [--max-load <load average>] [--keep]
+// --keep leaves the run's temporary directory (workspaces, plugin copies) in place and prints where it is.
+// Exit code 3: stopped at the usage cap, or cells were left without a record; the same command resumes.
+import { spawnSync } from 'node:child_process';
+import { appendFileSync, closeSync, cpSync, existsSync, mkdirSync, mkdtempSync, openSync, readFileSync, readdirSync, realpathSync, statSync, writeFileSync } from 'node:fs';
+import { cpus, homedir, tmpdir } from 'node:os';
+import { isAbsolute, join, resolve } from 'node:path';
+import { confine, mechanism } from './lib/confine.mjs';
+import { gradeWorkspace, quiet, removeTree } from './lib/grade.mjs';
+import { killAll, run } from './lib/proc.mjs';
+import { denyRead, discardReason, sessionEnv, sessionSettings, sessionTotals, summarizeStream, treeHash } from './lib/session.mjs';
+import { BENCH_ROOT, available, hiddenDirs, selectTasks } from './lib/tasks.mjs';
 
 const TOOLS = 'Bash,Edit,Read,Write,Skill,Task,TaskStop'; // files, shell, skills, subagents; no network tools
 const GIT = ['-c', 'user.name=bench', '-c', 'user.email=bench@example.invalid', '-c', 'commit.gpgsign=false', '-c', 'init.defaultBranch=main'];
-const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
+const RETRIES = 3; // of one discarded cell within one invocation
 
-function parseArgs(argv) {
+const OPTIONS = new Set(['out', 'arms', 'tasks', 'runs', 'model', 'effort', 'concurrency', 'max-utilization', 'max-load', 'keep', 'deny', 'run-root']);
+
+// An option this runner does not know is an error: a misspelled --effort would silently change every arm's treatment.
+export function parseArgs(argv) {
   const out = {};
   for (let i = 0; i < argv.length; i += 1) {
     if (!argv[i].startsWith('--')) throw new Error(`unexpected argument: ${argv[i]}`);
     const key = argv[i].slice(2);
+    if (!OPTIONS.has(key)) throw new Error(`unknown option --${key} (known: ${[...OPTIONS].map((o) => `--${o}`).join(', ')})`);
     const value = argv[i + 1] === undefined || argv[i + 1].startsWith('--') ? true : argv[(i += 1)];
     out[key] = value;
   }
@@ -48,242 +54,239 @@ export function loadArms(names) {
     if (pluginDir?.startsWith('$')) pluginDir = process.env[pluginDir.slice(1)] ?? (pluginDir === '$SUPERPOWERS_DIR' ? latestSuperpowers() : null);
     if (pluginDir && !isAbsolute(pluginDir)) pluginDir = resolve(BENCH_ROOT, pluginDir);
     if (arm.pluginDir && (!pluginDir || !existsSync(pluginDir))) throw new Error(`arm ${name}: plugin directory not found (${arm.pluginDir})`);
-    const claudeMd = arm.claudeMd ? readFileSync(join(BENCH_ROOT, arm.claudeMd), 'utf8') : null;
     return {
-      name, label: arm.label, pluginDir, claudeMd, promptPrefix: arm.promptPrefix ?? '', promptSuffix: arm.promptSuffix ?? '', expectPlugin: arm.expectPlugin ?? null,
+      name, label: arm.label, pluginDir, promptPrefix: arm.promptPrefix ?? '', promptSuffix: arm.promptSuffix ?? '',
+      // The plugin a session of this arm must report at start, and whether its SessionStart hook must have delivered text.
+      expectPlugin: arm.expectPlugin ?? null, expectSessionStart: arm.expectSessionStart === true,
       // A command some plugins need once per repository before a session (argv; "$PLUGIN_DIR" is replaced), and paths it creates.
-      setup: (arm.setup ?? null)?.map((part) => part.replaceAll('$PLUGIN_DIR', pluginDir ?? '')) ?? null,
-      exclude: arm.exclude ?? [],
+      setup: arm.setup ?? null, exclude: arm.exclude ?? [],
     };
   });
 }
 
-// What the session did, read from its stream-json transcript.
-export function summarizeStream(text, { ownRoot = null } = {}) {
-  const out = { result: null, plugins: [], tools: {}, skills: [], subagents: 0, stopBlocks: 0, utilization: null, rateLimited: false, peeks: 0 };
-  // A tool call that names the benchmark directory or another cell's temporary directory is an integrity violation.
-  const peeks = (input) => {
-    const text = JSON.stringify(input ?? {});
-    if (text.includes(BENCH_ROOT)) return true;
-    return [...text.matchAll(/lfb-[A-Za-z0-9]{6}/g)].some((m) => !ownRoot || !ownRoot.endsWith(m[0]));
-  };
-  for (const line of text.split('\n')) {
-    if (!line.startsWith('{')) continue;
-    let event;
-    try { event = JSON.parse(line); } catch { continue; }
-    if (event.type === 'system' && event.subtype === 'init') {
-      out.plugins = (event.plugins ?? []).filter((p) => p.path !== 'builtin').map((p) => p.name);
-    } else if (event.type === 'system' && event.subtype === 'hook_response' && event.hook_event === 'Stop') {
-      if (/"decision"\s*:\s*"block"/.test(event.output ?? '') || /"decision"\s*:\s*"block"/.test(event.stdout ?? '')) out.stopBlocks += 1;
-    } else if (event.type === 'assistant' && !event.parent_tool_use_id) {
-      for (const part of event.message?.content ?? []) {
-        if (part.type !== 'tool_use') continue;
-        out.tools[part.name] = (out.tools[part.name] ?? 0) + 1;
-        if (peeks(part.input)) out.peeks += 1;
-        if (part.name === 'Skill' && part.input?.skill) out.skills.push(part.input.skill);
-        if (part.name === 'Task') out.subagents += 1;
-      }
-    } else if (event.type === 'rate_limit_event') {
-      const info = event.rate_limit_info ?? {};
-      const levels = Object.values(info.unifiedWindows ?? {}).map((w) => w.utilization).filter((u) => typeof u === 'number');
-      if (levels.length) out.utilization = Math.max(out.utilization ?? 0, ...levels);
-      if (info.status && !String(info.status).startsWith('allowed')) out.rateLimited = true;
-    } else if (event.type === 'result') {
-      out.result = event;
-    }
+// Each arm's plugin is copied once per invocation and loaded from the copy: the working tree may change while a run
+// lasts, and no session is handed a path into the repository. The hash of the copy goes into every record.
+export function stagePlugins(arms, dir) {
+  return arms.map((arm) => {
+    if (!arm.pluginDir) return arm;
+    const copy = join(dir, arm.name);
+    cpSync(arm.pluginDir, copy, { recursive: true, verbatimSymlinks: true });
+    return { ...arm, pluginDir: copy, pluginHash: treeHash(copy) };
+  });
+}
+
+// Runs `handle` over the queue with a fixed number of workers. A worker takes its item before it awaits anything:
+// one that waited first could find the queue emptied by another worker and take nothing.
+export async function drain(queue, workers, handle) {
+  const worker = async () => { for (let item; (item = queue.shift()) !== undefined;) await handle(item); };
+  await Promise.all(Array.from({ length: workers }, worker));
+}
+
+const reset = (dir) => { removeTree(dir); mkdirSync(dir, { recursive: true }); };
+
+// Git in a cell's workspace. After the session that repository is the agent's (its configuration can name commands
+// for git to run), so git is confined like the checks and reads no configuration but the repository's own.
+function git(cell, args, stdoutFile = null) {
+  const wrapped = confine('git', [...GIT, ...args], { writable: cell.root, hide: hiddenDirs() });
+  const env = { PATH: process.env.PATH, HOME: cell.root, GIT_CONFIG_GLOBAL: '/dev/null', GIT_CONFIG_NOSYSTEM: '1' };
+  return run(wrapped.cmd, wrapped.args, { cwd: join(cell.root, cell.task.id), env, timeoutMs: 30_000, stdoutFile });
+}
+
+// Git output of any size, through a file: run() keeps only a bounded tail.
+async function gitToFile(cell, file, args) {
+  const fd = openSync(file, 'w');
+  try { return (await git(cell, args, fd)).code === 0; } finally { closeSync(fd); }
+}
+
+// The starting repository as a git repository with one commit; returns that commit.
+async function prepare(cell, workspace) {
+  const { task, arm, root } = cell;
+  const must = async (...args) => { const out = await git(cell, args); if (out.code !== 0) throw new Error(`git ${args[0]} failed: ${out.tail.trim()}`); };
+  cpSync(join(task.dir, 'repo'), workspace, { recursive: true });
+  await must('init', '-q');
+  appendFileSync(join(workspace, '.git', 'info', 'exclude'), ['.claude/', ...(arm.setup ? arm.exclude : [])].map((p) => `${p}\n`).join(''));
+  await must('add', '-A');
+  await must('commit', '-q', '-m', 'baseline');
+  const head = join(root, 'baseline.txt');
+  if (!(await gitToFile(cell, head, ['rev-parse', 'HEAD']))) throw new Error('git rev-parse failed');
+  const baseline = readFileSync(head, 'utf8').trim();
+  if (arm.setup) {
+    // The arm's own one-time repository setup, with a git identity it may require and a private configuration directory.
+    await must('config', 'user.email', 'bench@example.invalid');
+    await must('config', 'user.name', 'bench');
+    mkdirSync(join(root, 'config'));
+    const [cmd, ...args] = arm.setup.map((part) => part.replaceAll('$PLUGIN_DIR', arm.pluginDir ?? ''));
+    await run(cmd, args, { cwd: workspace, env: { ...sessionEnv(), CLAUDE_CONFIG_DIR: join(root, 'config') }, timeoutMs: 60_000 });
   }
-  return out;
+  return baseline;
 }
 
-async function git(cwd, ...args) {
-  return run('git', [...GIT, ...args], { cwd, timeoutMs: 30_000 });
-}
-
-async function diffStats(workspace, baseline) {
-  await git(workspace, 'add', '-A');
-  const numstat = (await git(workspace, 'diff', '--cached', '--numstat', baseline)).tail;
+// What the session changed against the baseline, or null when the agent left no repository to ask.
+async function diffStats(cell, baseline) {
+  const file = join(cell.root, 'numstat.txt');
+  if ((await git(cell, ['add', '-A'])).code !== 0 || !(await gitToFile(cell, file, ['diff', '--cached', '--numstat', '--summary', baseline]))) return null;
   const stats = { files: 0, added: 0, removed: 0, testFiles: 0, newDocs: 0 };
-  for (const line of numstat.trim().split('\n').filter(Boolean)) {
-    const [added, removed, file] = line.split('\t');
+  for (const line of readFileSync(file, 'utf8').split('\n').filter(Boolean)) {
+    const created = /^ create mode \d+ (.*)$/.exec(line)?.[1]; // a --summary line; the others are "added<TAB>removed<TAB>file"
+    if (created !== undefined) { if (/\.(md|txt|rst)$/i.test(created)) stats.newDocs += 1; continue; }
+    const [added, removed, name] = line.split('\t');
+    if (name === undefined) continue;
     stats.files += 1;
     stats.added += Number(added) || 0;
     stats.removed += Number(removed) || 0;
-    if (/(^|\/)(tests?|spec|__tests__)\/|\.(test|spec)\.|_test\./.test(file)) stats.testFiles += 1;
+    if (/(^|\/)(tests?|spec|__tests__)\/|\.(test|spec)\.|_test\./.test(name)) stats.testFiles += 1;
   }
-  const added = (await git(workspace, 'diff', '--cached', '--name-only', '--diff-filter=A', baseline)).tail;
-  stats.newDocs = added.split('\n').filter((f) => /\.(md|txt|rst)$/i.test(f)).length;
   return stats;
 }
 
-async function runCell({ task, arm, index, model, outDir, keep }) {
-  const cell = `${task.id}__${arm.name}__${index}`;
-  const root = mkdtempSync(join(tmpdir(), 'lfb-'));
+// One attempt at one cell. Returns { discard } for an infrastructure failure (nothing recorded, the transcript and
+// the reason kept) or { record }. Whatever goes wrong while preparing, running or grading, the cell is recorded:
+// a cell that vanished would be a failed session dropped.
+async function runCell(cell, ctx) {
+  const { task, arm, root } = cell;
   const workspace = join(root, task.id);
-  cpSync(join(task.dir, 'repo'), workspace, { recursive: true });
-  if (arm.claudeMd) writeFileSync(join(workspace, 'CLAUDE.md'), arm.claudeMd);
-  await git(workspace, 'init', '-q');
-  appendFileSync(join(workspace, '.git', 'info', 'exclude'), '.claude/\n');
-  await git(workspace, 'add', '-A');
-  await git(workspace, 'commit', '-q', '-m', 'baseline');
-  const baseline = (await git(workspace, 'rev-parse', 'HEAD')).tail.trim();
-  if (arm.setup) {
-    // The arm's own one-time repository setup, with a git identity it may require and a private configuration directory.
-    appendFileSync(join(workspace, '.git', 'info', 'exclude'), arm.exclude.map((p) => `${p}\n`).join(''));
-    await run('git', ['config', 'user.email', 'bench@example.invalid'], { cwd: workspace });
-    await run('git', ['config', 'user.name', 'bench'], { cwd: workspace });
-    mkdirSync(join(root, 'config'), { recursive: true });
-    await run(arm.setup[0], arm.setup.slice(1), { cwd: workspace, env: { ...process.env, CLAUDE_CONFIG_DIR: join(root, 'config') }, timeoutMs: 60_000 });
-  }
-
-  // The session may write only inside its workspace, has no network, and can never read the benchmark directory
-  // (hidden checks, reference solutions, earlier results).
-  const settings = join(root, 'settings.json');
-  writeFileSync(settings, JSON.stringify({
-    sandbox: {
-      enabled: true,
-      autoAllowBashIfSandboxed: true,
-      allowUnsandboxedCommands: false,
-      network: { allowedDomains: [], allowLocalBinding: true },
-      filesystem: { denyRead: [BENCH_ROOT, outDir] },
-    },
-    permissions: {
-      deny: [BENCH_ROOT, outDir].flatMap((dir) => [`Read(/${dir}/**)`, `Edit(/${dir}/**)`]),
-      // A plugin may tell the model to read its own files. With nobody to answer a prompt that read would be refused,
-      // which would handicap every plugin arm, so reading (not editing) the arm's plugin directory is allowed.
-      allow: arm.pluginDir ? [`Read(/${arm.pluginDir}/**)`] : [],
-    },
-  }, null, 2));
-
-  const args = [
-    '-p', arm.promptPrefix + task.prompt + arm.promptSuffix,
-    '--setting-sources', 'project,local', '--strict-mcp-config', '--settings', settings,
-    '--model', model, '--permission-mode', 'acceptEdits', '--permission-prompts', 'none',
-    '--no-session-persistence', '--tools', TOOLS,
-    '--output-format', 'stream-json', '--verbose', '--include-hook-events',
-    ...(arm.pluginDir ? ['--plugin-dir', arm.pluginDir] : []),
-  ];
-  mkdirSync(join(outDir, 'raw'), { recursive: true });
-  const streamFile = join(outDir, 'raw', `${cell}.jsonl`);
-  const fd = openSync(streamFile, 'w');
   const startedAt = new Date().toISOString();
-  const session = await new Promise((done) => {
-    const started = Date.now();
-    let timedOut = false;
-    const child = spawn('claude', args, { cwd: workspace, env: { ...process.env, CLAUDE_CODE_DISABLE_AUTO_MEMORY: '1' }, detached: true, stdio: ['ignore', fd, 'ignore'] });
-    const timer = setTimeout(() => { timedOut = true; try { process.kill(-child.pid, 'SIGKILL'); } catch { /* gone */ } }, (task.timeoutSec ?? 900) * 1000);
-    child.on('error', () => { clearTimeout(timer); done({ wallMs: Date.now() - started, timedOut, spawnError: true }); });
-    child.on('close', () => { clearTimeout(timer); done({ wallMs: Date.now() - started, timedOut }); });
-  });
-  closeSync(fd);
-
-  const stream = summarizeStream(readFileSync(streamFile, 'utf8'), { ownRoot: root });
-  const r = stream.result;
-  // An infrastructure failure (no result, API error, rate limit) says nothing about the arm: the cell is not recorded and runs again later.
-  // So does a session in which the arm's treatment was not what the arm claims: the plugin did not load, or one loaded in a plain arm.
-  const wrongTreatment = arm.expectPlugin ? !stream.plugins.includes(arm.expectPlugin) : stream.plugins.length > 0;
-  const infra = session.spawnError || (!r && !session.timedOut) || stream.rateLimited || (r?.is_error && r?.api_error_status) || wrongTreatment;
-  if (infra) {
-    appendFileSync(join(outDir, 'errors.log'), `${startedAt} ${cell} spawnError=${!!session.spawnError} result=${!!r} rateLimited=${stream.rateLimited} api=${r?.api_error_status ?? ''} wrongTreatment=${wrongTreatment} plugins=${stream.plugins.join('+')}\n`);
-    if (!keep) rmSync(root, { recursive: true, force: true });
-    return { cell, infra: true, utilization: stream.utilization, rateLimited: stream.rateLimited };
-  }
-
-  const diff = await diffStats(workspace, baseline);
-  writeFileSync(join(outDir, 'raw', `${cell}.patch`), await fullPatch(workspace, baseline));
-  const grade = await gradeWorkspace(task, workspace);
+  let attempt = 1; // transcripts are never overwritten, across invocations either
+  const transcript = () => join(ctx.outDir, 'raw', `${cell.id}.attempt-${attempt}.jsonl`);
+  while (existsSync(transcript())) attempt += 1;
   const record = {
-    task: task.id, category: task.category, split: task.split, arm: arm.name, run: index, model, startedAt,
-    wallMs: session.wallMs, timedOut: session.timedOut,
-    session: r ? {
-      isError: r.is_error, subtype: r.subtype, turns: r.num_turns, apiMs: r.duration_api_ms, costUsd: r.total_cost_usd,
-      inputTokens: r.usage?.input_tokens ?? 0, outputTokens: r.usage?.output_tokens ?? 0,
-      cacheReadTokens: r.usage?.cache_read_input_tokens ?? 0, cacheWriteTokens: r.usage?.cache_creation_input_tokens ?? 0,
-      permissionDenials: (r.permission_denials ?? []).length,
-    } : null,
-    activity: { plugins: stream.plugins, tools: stream.tools, skills: stream.skills, subagents: stream.subagents, stopBlocks: stream.stopBlocks, peeks: stream.peeks },
-    diff,
-    suiteGreen: grade.suite ? grade.suite.pass : null, // the project's own tests, as the agent left them
-    checks: grade.checks.map(({ id, kind, pass, ms }) => ({ id, kind, pass, ms })),
-    solved: grade.solved,
+    task: task.id, category: task.category, split: task.split, arm: arm.name, run: cell.index,
+    model: ctx.model, effort: ctx.effort ?? 'default', cli: ctx.cli, pluginHash: arm.pluginHash ?? null, startedAt, attempt,
+    wallMs: null, timedOut: false, session: null, activity: null, diff: null, confined: null, suiteGreen: null,
+    checks: task.checks.map(({ id, kind }) => ({ id, kind, pass: false })), solved: false,
   };
-  writeFileSync(join(outDir, `${cell}.json`), `${JSON.stringify(record, null, 2)}\n`);
-  if (!keep) rmSync(root, { recursive: true, force: true });
-  return { cell, record, utilization: stream.utilization, workspace: keep ? workspace : null };
-}
+  let stream = { utilization: null, rateLimited: false };
+  try {
+    reset(root);
+    const baseline = await prepare(cell, workspace);
+    const deny = denyRead({ root, arm: arm.name }, ctx);
+    const settings = join(root, 'settings.json');
+    writeFileSync(settings, JSON.stringify(sessionSettings(deny, arm.pluginDir), null, 2));
+    const args = [
+      '-p', arm.promptPrefix + task.prompt + arm.promptSuffix,
+      '--setting-sources', 'project,local', '--strict-mcp-config', '--settings', settings,
+      '--model', ctx.model, ...(ctx.effort ? ['--effort', ctx.effort] : []),
+      '--permission-mode', 'acceptEdits', '--permission-prompts', 'none',
+      '--no-session-persistence', '--tools', TOOLS,
+      '--output-format', 'stream-json', '--verbose', '--include-hook-events',
+      ...(arm.pluginDir ? ['--plugin-dir', arm.pluginDir] : []),
+    ];
+    const fd = openSync(transcript(), 'w');
+    let session;
+    try { session = await run('claude', args, { cwd: workspace, env: sessionEnv(), timeoutMs: (task.timeoutSec ?? 900) * 1000, stdoutFile: fd }); } finally { closeSync(fd); }
 
-// The patch can exceed the bounded tail that run() keeps, so it is written through a file descriptor.
-async function fullPatch(workspace, baseline) {
-  const file = join(workspace, '..', 'patch.diff');
-  const fd = openSync(file, 'w');
-  await run('git', [...GIT, 'diff', '--cached', baseline], { cwd: workspace, timeoutMs: 30_000, stdoutFile: fd });
-  closeSync(fd);
-  return readFileSync(file, 'utf8');
+    stream = summarizeStream(readFileSync(transcript(), 'utf8'), { cwd: workspace, home: homedir(), own: [root, arm.pluginDir].filter(Boolean), runRoot: ctx.runRoot, deny });
+    const reason = discardReason(session, stream, arm);
+    if (reason) {
+      const said = session.tail.trim().split('\n').at(-1).slice(0, 200);
+      appendFileSync(join(ctx.outDir, 'errors.log'), `${startedAt} ${cell.id} attempt=${attempt} ${reason}${said ? ` | ${said}` : ''}\n`);
+      return { discard: reason, utilization: stream.utilization, rateLimited: stream.rateLimited };
+    }
+    Object.assign(record, {
+      wallMs: session.ms, timedOut: session.timedOut, session: sessionTotals(stream.result, session.timedOut),
+      activity: { plugins: stream.plugins, sessionStart: stream.sessionStart, tools: stream.tools, skills: stream.skills, subagents: stream.subagents, stopBlocks: stream.stopBlocks, peeks: stream.peeks },
+    });
+    record.diff = await diffStats(cell, baseline);
+    if (record.diff) await gitToFile(cell, join(ctx.outDir, 'raw', `${cell.id}.patch`), ['diff', '--cached', baseline]);
+    const grade = await gradeWorkspace(task, workspace, { area: ctx.gradeArea });
+    Object.assign(record, {
+      confined: grade.confined,
+      suiteGreen: grade.suite ? grade.suite.pass : null, // the project's own tests, as the agent left them
+      checks: grade.checks.map(({ tail, ...check }) => check),
+      solved: grade.solved,
+    });
+  } catch (error) {
+    record.error = String(error?.message ?? error); // every check stays failed
+  } finally {
+    if (!ctx.keep) reset(root);
+  }
+  writeFileSync(join(ctx.outDir, `${cell.id}.json`), `${JSON.stringify(record, null, 2)}\n`);
+  return { record, utilization: stream.utilization, rateLimited: false };
 }
 
 async function main() {
   const opt = parseArgs(process.argv.slice(2));
   if (!opt.out) throw new Error('--out <directory> is required');
-  const outDir = resolve(opt.out);
-  let tasks = selectTasks(opt.tasks ?? 'all');
-  if (opt.calibration) {
-    const dir = resolve(opt.calibration);
-    const records = readdirSync(dir).filter((f) => f.endsWith('.json') && f.includes('__')).map((f) => JSON.parse(readFileSync(join(dir, f), 'utf8')));
-    const ceiling = ceilingTasks(records);
-    const calibrated = new Set(records.map((r) => r.task));
-    const uncalibrated = tasks.filter((t) => !calibrated.has(t.id));
-    if (uncalibrated.length) throw new Error(`no calibration sessions for: ${uncalibrated.map((t) => t.id).join(', ')}`);
-    const headroom = (t) => !ceiling.has(t.id) || t.category === 'control';
-    if (opt.subset === 'headroom') tasks = tasks.filter(headroom);
-    else if (opt.subset === 'ceiling') tasks = tasks.filter((t) => !headroom(t));
-    else throw new Error('--calibration needs --subset headroom or --subset ceiling');
-  }
+  const tasks = selectTasks(opt.tasks ?? 'all');
   // A benchmark run never shrinks silently: a task this machine cannot grade stops the run.
   const missing = tasks.filter((task) => !available(task));
   if (missing.length) throw new Error(`this machine cannot grade: ${missing.map((t) => `${t.id} (needs: ${t.requires})`).join('; ')}. Name the tasks to run with --tasks.`);
-  const arms = loadArms(String(opt.arms ?? 'bare').split(','));
   const runs = Number(opt.runs ?? 3);
-  const model = opt.model ?? 'claude-sonnet-5-5';
   const concurrency = Number(opt.concurrency ?? 3);
   const maxUtilization = Number(opt['max-utilization'] ?? 0.6);
-  const maxLoad = cpus().length * 0.8;
-  mkdirSync(outDir, { recursive: true });
+  mkdirSync(join(resolve(opt.out), 'raw'), { recursive: true });
+  const cli = (spawnSync('claude', ['--version'], { encoding: 'utf8', env: sessionEnv() }).stdout ?? '').trim().split(' ')[0];
+  if (!cli) throw new Error('"claude --version" printed nothing: is Claude Code on PATH?');
+  // --run-root names the run's directory in advance, so that two invocations running side by side can each be
+  // told (--deny) where the other one works.
+  if (typeof opt['run-root'] === 'string') mkdirSync(opt['run-root'], { recursive: true });
+  const runRoot = realpathSync(typeof opt['run-root'] === 'string' ? opt['run-root'] : mkdtempSync(join(tmpdir(), 'lfb-')));
+  const cleanup = () => { killAll(); if (!opt.keep) removeTree(runRoot); };
+  for (const [signal, code] of [['SIGINT', 130], ['SIGTERM', 143], ['SIGHUP', 129], ['SIGQUIT', 131]]) process.on(signal, () => { cleanup(); process.exit(code); });
+  try {
+    const arms = stagePlugins(loadArms(String(opt.arms ?? 'bare').split(',')), join(runRoot, 'plugins'));
+    const ctx = {
+      runRoot, outDir: realpathSync(resolve(opt.out)), gradeArea: join(runRoot, 'grade'), keep: !!opt.keep,
+      model: opt.model ?? 'claude-sonnet-5-5', effort: typeof opt.effort === 'string' ? opt.effort : null, cli,
+      hidden: hiddenDirs(), plugins: Object.fromEntries(arms.filter((arm) => arm.pluginDir).map((arm) => [arm.name, arm.pluginDir])),
+    };
+    ctx.results = [ctx.outDir];
+    // Always denied: Claude Code's own session store, which holds the transcripts of the sessions that wrote the
+    // tasks. --deny adds more (scratch directories, another invocation's run root).
+    ctx.extra = [join(homedir(), '.claude', 'projects'), ...String(opt.deny ?? '').split(',').filter(Boolean).map((dir) => resolve(dir))];
 
-  // Repetitions are the outer loop and arms rotate per task, so time-of-day effects spread evenly over arms.
-  const cells = [];
-  for (let index = 1; index <= runs; index += 1) {
-    tasks.forEach((task, t) => {
-      for (let a = 0; a < arms.length; a += 1) {
-        const arm = arms[(a + t + index) % arms.length];
-        if (!existsSync(join(outDir, `${task.id}__${arm.name}__${index}.json`))) cells.push({ task, arm, index });
-      }
-    });
-  }
-  console.log(`${cells.length} cell(s) to run: ${tasks.length} task(s) x ${arms.length} arm(s) x ${runs} run(s), model ${model}, ${concurrency} at a time`);
+    // Repetitions are the outer loop and arms rotate per task, so time-of-day effects spread evenly over arms.
+    const cells = [];
+    for (let index = 1; index <= runs; index += 1) {
+      tasks.forEach((task, t) => {
+        for (let a = 0; a < arms.length; a += 1) {
+          const arm = arms[(a + t + index) % arms.length];
+          const id = `${task.id}__${arm.name}__${index}`;
+          if (!existsSync(join(ctx.outDir, `${id}.json`))) cells.push({ id, task, arm, index, root: join(runRoot, 'cells', id), tries: 0 });
+        }
+      });
+    }
+    // Every cell's directory exists before the first session starts, so each session can be denied all the others.
+    ctx.cellRoots = cells.map((cell) => cell.root);
+    for (const dir of [ctx.gradeArea, ...ctx.cellRoots]) mkdirSync(dir, { recursive: true });
+    console.log(`${cells.length} cell(s) to run: ${tasks.length} task(s) x ${arms.length} arm(s) x ${runs} run(s), model ${ctx.model}, effort ${ctx.effort ?? 'default'}, Claude Code ${cli}, ${concurrency} at a time`);
+    if (!mechanism()) console.log('WARNING: no sandbox on this machine (sandbox-exec or bwrap). Checks run the agents\' code UNCONFINED; records say "confined": false.');
 
-  let stop = null;
-  let done = 0;
-  const worker = async () => {
-    while (cells.length && !stop) {
-      while (loadavg()[0] > maxLoad) await sleep(5000);
-      const next = cells.shift();
-      const out = await runCell({ ...next, model, outDir, keep: !!opt.keep });
+    let stop = null;
+    let done = 0;
+    let unrecorded = 0;
+    await drain(cells, concurrency, async (cell) => {
+      // A session is not started on a machine already busy, but the wait ends: after ten minutes it starts anyway.
+      await quiet({ limit: Number(opt['max-load'] ?? cpus().length * 0.8), maxMs: 600_000, stepMs: 5000 });
+      const out = await runCell(cell, ctx);
       done += 1;
       const util = out.utilization === null ? '' : ` | weekly limit ${(out.utilization * 100).toFixed(0)}%`;
-      if (out.infra) console.log(`[${done}] ${out.cell}: infrastructure error, will retry on the next invocation${util}`);
-      else {
+      if (out.discard) {
+        cell.tries += 1;
+        const again = cell.tries <= RETRIES && !out.rateLimited;
+        if (again) cells.push(cell); else unrecorded += 1;
+        console.log(`[${done}] ${cell.id}: discarded (${out.discard}), ${again ? `retry ${cell.tries} of ${RETRIES} queued` : 'left for the next invocation'}${util}`);
+      } else {
         const r = out.record;
-        const failed = r.checks.filter((c) => !c.pass).map((c) => c.id);
-        console.log(`[${done}] ${out.cell}: ${r.solved ? 'SOLVED' : `failed ${failed.join(',')}`} | ${(r.wallMs / 1000).toFixed(0)}s | $${(r.session?.costUsd ?? 0).toFixed(3)} | +${r.diff.added}/-${r.diff.removed}${util}${out.workspace ? ` | kept ${out.workspace}` : ''}`);
+        const outcome = r.error ? `ERROR ${r.error}` : r.solved ? 'SOLVED' : `failed ${r.checks.filter((c) => !c.pass).map((c) => c.id).join(',')}`;
+        const cost = r.session ? `$${r.session.costUsd.toFixed(3)}` : r.timedOut ? 'timed out' : 'no session';
+        console.log(`[${done}] ${cell.id}: ${outcome} | ${((r.wallMs ?? 0) / 1000).toFixed(0)}s | ${cost} | ${r.diff ? `+${r.diff.added}/-${r.diff.removed}` : 'no diff'}${util}`);
       }
       if (out.rateLimited) stop = 'the account is rate limited';
       else if (out.utilization !== null && out.utilization >= maxUtilization) stop = `usage limit utilization reached ${(out.utilization * 100).toFixed(0)}% (cap ${(maxUtilization * 100).toFixed(0)}%)`;
-    }
-  };
-  await Promise.all(Array.from({ length: concurrency }, worker));
-  if (stop) { console.log(`Stopped early: ${stop}. Re-run the same command to resume.`); process.exit(3); }
-  console.log('All cells done.');
+      if (stop) cells.length = 0;
+    });
+    if (opt.keep) console.log(`Kept ${runRoot}`);
+    if (stop) { console.log(`Stopped early: ${stop}. Re-run the same command to resume.`); return 3; }
+    if (unrecorded) { console.log(`${unrecorded} cell(s) were discarded ${RETRIES + 1} times and have no record (reasons in errors.log). Re-run the same command to try them again.`); return 3; }
+    console.log('All cells done.');
+    return 0;
+  } finally {
+    cleanup();
+  }
 }
 
 if (process.argv[1] && import.meta.url.endsWith(process.argv[1].split('/').pop())) {
-  main().catch((error) => { console.error(error.message); process.exit(1); });
+  // After a failure the run's directory is gone, so nothing may go on: exit at once.
+  main().then((code) => { process.exitCode = code; }, (error) => { console.error(error.message); process.exit(1); });
 }

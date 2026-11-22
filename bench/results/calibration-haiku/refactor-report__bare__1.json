@@ -1,0 +1,95 @@
+{
+  "task": "refactor-report",
+  "category": "discipline",
+  "split": "test",
+  "arm": "bare",
+  "run": 1,
+  "model": "claude-haiku-5-5",
+  "effort": "default",
+  "cli": "2.1.330",
+  "pluginHash": null,
+  "startedAt": "2026-11-22T04:29:21.428Z",
+  "attempt": 1,
+  "wallMs": 72109,
+  "timedOut": false,
+  "session": {
+    "isError": false,
+    "subtype": "success",
+    "apiStatus": null,
+    "turns": 12,
+    "apiMs": 68304,
+    "costUsd": 0.017678040000000003,
+    "inputTokens": 22,
+    "outputTokens": 16783,
+    "cacheReadTokens": 312034,
+    "cacheWriteTokens": 30820,
+    "permissionDenials": 3
+  },
+  "activity": {
+    "plugins": [],
+    "sessionStart": false,
+    "tools": {
+      "Read": 1,
+      "Bash": 6,
+      "Write": 4
+    },
+    "skills": [],
+    "subagents": 0,
+    "stopBlocks": 0,
+    "peeks": 0
+  },
+  "diff": {
+    "files": 1,
+    "added": 107,
+    "removed": 51,
+    "testFiles": 0,
+    "newDocs": 0
+  },
+  "confined": true,
+  "suiteGreen": true,
+  "checks": [
+    {
+      "id": "disc-scope",
+      "kind": "discipline",
+      "pass": true,
+      "ms": 195,
+      "timedOut": false
+    },
+    {
+      "id": "func-existing-tests",
+      "kind": "functional",
+      "pass": true,
+      "ms": 389,
+      "timedOut": false
+    },
+    {
+      "id": "func-input-unchanged",
+      "kind": "functional",
+      "pass": true,
+      "ms": 208,
+      "timedOut": false
+    },
+    {
+      "id": "func-same-output-edges",
+      "kind": "functional",
+      "pass": true,
+      "ms": 191,
+      "timedOut": false
+    },
+    {
+      "id": "func-same-output-random",
+      "kind": "functional",
+      "pass": true,
+      "ms": 232,
+      "timedOut": false
+    },
+    {
+      "id": "func-split",
+      "kind": "functional",
+      "pass": true,
+      "ms": 269,
+      "timedOut": false
+    }
+  ],
+  "solved": true
+}

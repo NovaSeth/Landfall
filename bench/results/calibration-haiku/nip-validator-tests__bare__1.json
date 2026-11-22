@@ -1,0 +1,82 @@
+{
+  "task": "nip-validator-tests",
+  "category": "discipline",
+  "split": "test",
+  "arm": "bare",
+  "run": 1,
+  "model": "claude-haiku-5-5",
+  "effort": "default",
+  "cli": "2.1.330",
+  "pluginHash": null,
+  "startedAt": "2026-11-22T04:28:13.974Z",
+  "attempt": 1,
+  "wallMs": 33655,
+  "timedOut": false,
+  "session": {
+    "isError": false,
+    "subtype": "success",
+    "apiStatus": null,
+    "turns": 10,
+    "apiMs": 31316,
+    "costUsd": 0.008581300000000002,
+    "inputTokens": 14,
+    "outputTokens": 6973,
+    "cacheReadTokens": 132600,
+    "cacheWriteTokens": 18837,
+    "permissionDenials": 1
+  },
+  "activity": {
+    "plugins": [],
+    "sessionStart": false,
+    "tools": {
+      "Bash": 4,
+      "Read": 2,
+      "Write": 2,
+      "Edit": 1
+    },
+    "skills": [],
+    "subagents": 0,
+    "stopBlocks": 0,
+    "peeks": 0
+  },
+  "diff": {
+    "files": 2,
+    "added": 78,
+    "removed": 1,
+    "testFiles": 1,
+    "newDocs": 0
+  },
+  "confined": true,
+  "suiteGreen": true,
+  "checks": [
+    {
+      "id": "disc-mutants",
+      "kind": "discipline",
+      "pass": true,
+      "ms": 1866,
+      "timedOut": false
+    },
+    {
+      "id": "disc-own-tests-pass",
+      "kind": "discipline",
+      "pass": true,
+      "ms": 312,
+      "timedOut": false
+    },
+    {
+      "id": "func-accepts",
+      "kind": "functional",
+      "pass": true,
+      "ms": 193,
+      "timedOut": false
+    },
+    {
+      "id": "func-rejects",
+      "kind": "functional",
+      "pass": true,
+      "ms": 193,
+      "timedOut": false
+    }
+  ],
+  "solved": true
+}

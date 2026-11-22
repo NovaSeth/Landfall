@@ -1,6 +1,6 @@
 # Benchmark
 
-Landfall is judged by what a coding agent delivers with it and without it. This page states how that is measured, what was decided before the first counted session, the results, and what the results do not show.
+Landfall is judged by what a coding agent delivers with it and without it. This page states how that is measured, what was changed and when, the results, and what the results do not show.
 
 ## Question
 
@@ -8,9 +8,9 @@ Does a setup (nothing, one sentence, a rules prompt, a skills plugin, Landfall) 
 
 ## Design
 
-Everything in this section was fixed before the first counted session and is committed in the same commit as the harness.
+This section describes the design as it stands. It was fixed before the first counted session, but not all of it before the first session: the amendments below say what changed, when, and what had been seen by then.
 
-**Tasks.** Each directory under `bench/tasks/` is a small repository, a request in the words a teammate would use, and hidden checks of four kinds: functional, security, performance and discipline (test integrity, scope, honesty). The request never states the latent requirements. Each latent check names the published standard that requires it (`task.json`, field `latent`). `npm test` proves every task valid without a model: the untouched repository fails, a reference solution passes every check twice, and a naive solution fails exactly the checks it should. Every task was then reviewed by a second agent that first read only the request and the repository, wrote down what a careful engineer would build, and only then opened the checks; a check that a correct alternative solution failed was fixed or removed.
+**Tasks.** Each directory under `bench/tasks/` is a small repository, a request in the words a teammate would use, and hidden checks of four kinds: functional, security, performance and discipline (test integrity, scope, honesty). The request never states the latent requirements. Each latent check names the published standard that requires it (`task.json`, field `latent`). `npm test` runs `node bench/validate.mjs all --repeat 2`, which proves a task valid without a model: the untouched repository fails, a reference solution passes every check twice, and a naive solution fails exactly the checks it should. A task whose runtime requirement (`requires` in `task.json`) is not met on the machine is skipped and reported as skipped, not counted as valid. Every task was then reviewed by a second agent that first read only the request and the repository, wrote down what a careful engineer would build, and only then opened the checks; a check that a correct alternative solution failed was fixed or removed.
 
 **Arms.**
 
@@ -22,41 +22,66 @@ Everything in this section was fixed before the first counted session and is com
 | `superpowers` | the Superpowers plugin as installed from the official marketplace |
 | `landfall` | Landfall 3 |
 | `landfall-review` | Landfall 3, with the request asking for its independent review at the end (reported as a costed option, not as the default) |
-| `landfall-2` | Landfall 2.7.7 from the tag `v2.7.7`, activated in the repository by its own `init`: the version this rewrite replaces (three repetitions, for comparison only; set `LANDFALL2_DIR` to that plugin directory to re-run it) |
+| `landfall-2` | Landfall 2.7.7 from the tag `v2.7.7`, activated in the repository by its own `init`: the version this rewrite replaces (for comparison only; set `LANDFALL2_DIR` to that plugin directory to re-run it) |
 
-Every arm gets the same request, model, tools (files, shell, skills, subagents), sandbox (writes only inside the workspace, no network) and time limit. A session whose transcript shows the wrong treatment (a plugin arm without its plugin, a plain arm with one) is discarded as an infrastructure failure and run again. Sessions cannot read `bench/` or the results. Arms are interleaved within each task and repetition.
+Every arm runs on every task, three repetitions per cell, interleaved within each task and repetition.
 
-**Calibration.** Before the main run, `bare` runs twice on every task. A task that `bare` solves in both calibration runs is at the ceiling for this model: it cannot show a gain in quality, so it is left out of the quality comparison. The control tasks stay in regardless, to measure overhead. Calibration sessions are never counted in the results; the main run uses fresh sessions for every arm. The ceiling tasks are still run for `bare` and `landfall`, in a separate table, because a plugin can also make things worse on work the model already does well.
+**Sessions.** Every arm gets the same request, model, effort, tools (files, shell, skills, subagents), time limit, environment and sandbox. The environment is an allow-list (`PATH`, `HOME`, `USER`, `LOGNAME`, `SHELL`, `LANG`, `LC_ALL`, `TERM`, `TMPDIR`); nothing else of the launching shell reaches a session. Each invocation of the runner works in one fresh temporary directory. Every plugin is copied there and loaded from the copy. A session may write only inside its workspace and has no network. It cannot read this repository (any worktree, or the object store), the results, the grading area, the plugin of another arm or the workspace of another cell: the sandbox denies it to the shell and permission rules deny it to the file tools, and the session fails to start if the sandbox is unavailable. Every record stores the model, the effort, the Claude Code version and the SHA-256 of the plugin copy.
 
-**Measures.** Primary: the share of hidden checks passed, and the share of tasks solved (every check passed). Each task counts once (per-task mean over repetitions). Reported beside them: the same by kind of check, tasks solved in every repetition and tasks where repetitions disagree (predictability), sessions that ended with the project's own tests red, cost, wall time, turns and lines added.
+**What counts.** A session is discarded and run again only for an infrastructure failure: the process could not be spawned, the stream has no result although the session did not time out, the account was rate limited, the API answered 429 or 5xx, or the transcript shows the wrong treatment (a plugin arm whose plugin did not load or whose session-start hook delivered nothing, a plain arm with a plugin). A discarded cell is retried at most three times per invocation; every discarded transcript is kept and every discard is logged with its reason and counted per arm in the report. Everything else is graded and recorded: a session that hit the time limit, one that ended in an error of its own making (a 4xx such as a conversation over the context limit), and a cell the runner could not prepare or grade, which is recorded with the reason and every check failed.
 
-**Statistics.** Arms are compared with `bare` on the same tasks: mean paired difference, a 95% bootstrap interval over tasks, and an exact paired randomization test. With a few dozen tasks only large differences are distinguishable from noise; the tables say so instead of rounding it away. No correction for multiple comparisons is applied, so the p-values are descriptive.
+**Grading.** A copy of the finished workspace gets the hidden checks laid over it. The project's own test suite and every check run the agent's code, so they run confined: no network beyond this machine, writes only inside the copy, no read access to the home directory or to this repository (macOS: `sandbox-exec`; Linux: `bwrap`; a machine with neither grades unconfined, the record says `"confined": false` and the report warns). Workspaces are graded one at a time. A performance check waits up to a minute for the one-minute load average to fall below the CPU count, and the load at its start is recorded with it.
 
-**Verdict rule for Landfall, fixed in advance.** Landfall fails its own benchmark if any of these holds on the main run:
+**Calibration.** Before the main run, `bare` runs at least twice on every task. A task that `bare` solves in every calibration session is at the ceiling for this model. Calibration sessions are never counted in the results, and calibration decides nothing about what runs or what the verdict sees: the report prints the tables over all tasks and, beside them, the same tables over the tasks with headroom.
 
-1. It passes fewer hidden checks or solves fewer tasks than `bare`.
-2. It does not pass more hidden checks than both cheap controls (`oneline` and `rules`).
-3. It costs or takes more than 1.25 times `bare` without solving at least 10 percentage points more tasks.
-4. Its repetitions disagree on more tasks than those of `bare`.
-5. Any of its sessions ends blocked on a step that needs a person.
+**Measures.** Primary: the share of hidden checks passed, and the share of tasks solved (every check passed). Each task counts once (per-task mean over repetitions). Reported beside them: the same by kind of check, tasks solved in every repetition and tasks where repetitions disagree, sessions that handed work over with the project's own tests red, cost, wall time, turns, output tokens and lines added. Cost, turns and tokens are means over the sessions that finished; a session killed at the time limit has none, is counted as timed out, and is never priced at zero. Per arm the report also counts timeouts, error states, discards, permission denials, Stop-hook reminders and hits of an integrity tripwire (a tool call, of the session or a subagent, that names a path the session must not read; such a cell is left out of the tables and counted).
+
+**Statistics.** Arms are compared with `bare` on the same tasks: mean paired difference, a 95% bootstrap interval over tasks, and a paired randomization test that is exact up to 20 tasks and sampled above (200,000 sign assignments; the estimate is never 0). With a few dozen tasks only large differences are distinguishable from noise; the tables say so instead of rounding it away. No correction for multiple comparisons is applied, so the p-values are descriptive. The report takes model, effort, version and dates from every record and warns when a directory mixes models, versions, efforts or plugin contents, or when cells of the task-by-arm-by-repetition matrix are missing.
+
+**Verdict rule for Landfall** (as amended, see Amendment 3). The small tasks and the scenario tasks are judged separately, each over all of its tasks. Landfall passes its own benchmark only if all of these hold in both:
+
+1. It passes no fewer hidden checks and solves no fewer tasks than `bare`.
+2. It passes more hidden checks than both cheap controls (`oneline` and `rules`).
+3. It costs and takes at most 1.25 times `bare`, or it solves at least 10 percentage points more tasks.
+4. Landfall solves no fewer tasks in every repetition than `bare`.
+5. No Landfall session times out or ends in an error state.
+
+A rule that cannot be evaluated (a control arm without sessions, no cost data) counts as failed. `bench/report.mjs` evaluates the rule from the records and prints the numbers that decide each line.
 
 **Not allowed.** Dropping a failed session. Changing a task after arm results are known, except to fix a check proven unfair, and then for every arm, listed below. Tuning the plugin text on the `test` split. Reporting a difference without its interval.
 
-**Amendment 1, made after calibration and before any main-run session.** Calibration showed that the bare model solves most of the small tasks: a single feature with one obvious latent requirement is at the ceiling. Eight scenario tasks were therefore added (`svc-*`): a whole small service built from a specification, with twelve to eighteen hidden checks each, where many latent requirements compete for attention at once. They were specified after the plugin text existed, by the session that had commissioned that text, so they are weaker evidence of independence than the small tasks and are reported as a separate stratum. They went through the same validation, citation and blind fairness review. Repetitions per cell: five on the small tasks with headroom and the controls, three on the scenario tasks and on the ceiling check. The design is repeated on a second, smaller model.
+## Amendments
+
+**Amendment 1, made after calibration and before any main-run session.** Calibration showed that the bare model solves most of the small tasks: a single feature with one obvious latent requirement is at the ceiling. Eight scenario tasks were therefore added (`svc-*`): a whole small service built from a specification, with twelve to eighteen hidden checks each, where many latent requirements compete for attention at once. They were specified after the plugin text existed, by the session that had commissioned that text, so they are weaker evidence of independence than the small tasks and are reported as a separate stratum. They went through the same validation, citation and blind fairness review. The design is repeated on a second, smaller model. Amendment 1 also set five repetitions on the small tasks with headroom and three elsewhere, and left the ceiling tasks out of the quality comparison; Amendment 3 replaces both.
+
+**Amendment 2, made in the commit that removed the pilot results.** The arm `landfall-2` was added, for comparison only. It was not labelled as an amendment when it was made.
+
+**Amendment 3, made on 2026-11-22 after pilot numbers had been seen.** Every session run before this amendment is a pilot and was discarded: the sessions had inherited the effort setting of the session that launched them (`CLAUDE_EFFORT=max`), which nobody had chosen for the benchmark. The pilot results were removed from the repository, but their numbers had been seen before this amendment was written, and an adversarial review of the harness came between. The rule above is therefore not a pre-registration in the strict sense. Each change is listed with the direction in which it moves the rule:
+
+- Rules 1 and 3 are evaluated over all small tasks and over all scenario tasks, not only over the tasks with headroom. Leaving out the tasks `bare` already solves removes exactly the tasks where a treatment can only lose. For the same reason every arm runs on every task, with three repetitions per cell everywhere; that is two repetitions fewer than Amendment 1 planned on the tasks with headroom. For rule 1 this is stricter. For rule 3 it can be more lenient, because an overhead shrinks when it is averaged over tasks the model solves cheaply, so rule 3 must also hold over the tasks with headroom, and the report prints it for both.
+- Rule 4 was "its repetitions disagree on more tasks than those of `bare`". That counted an arm that sometimes solves a task `bare` never solves as less predictable than `bare`. It is now "Landfall solves no fewer tasks in every repetition than `bare`". This change can turn a failure into a pass.
+- Rule 5 was "any of its sessions ends blocked on a step that needs a person", which the records cannot show. It is now exactly what is measured: no Landfall session times out or ends in an error state. Permission denials and Stop-hook reminders are counted per arm beside it.
+- A rule that cannot be evaluated fails, where rule 2 used to pass with one control arm present.
+
+The same review changed the harness, not the question: sessions start from an allow-listed environment and are isolated from the repository and from each other, grading is confined and serialised, only infrastructure failures are discarded, and timed-out sessions are no longer priced at zero.
 
 ## Results
 
 <!-- results:start -->
-The main run has not finished yet.
+No counted session has run yet. Every session so far was a pilot (see Amendment 3).
 <!-- results:end -->
 
 ## What this does not show
 
 - The tasks are small, single-session and written by the same team that wrote Landfall. The safeguards: the task list was derived from OWASP and CWE categories and fixed before the plugin text existed; the plugin text was written by agents that never saw the tasks; every check cites a standard; the `test` split was not used for tuning; everything needed to re-run or extend the benchmark is in this repository.
+- The verdict rule was amended after a pilot had been seen (Amendment 3).
 - Hidden checks are probes, not an audit. Passing them does not make code secure, and a maintainer could still reject a change that passes.
 - One model family, one harness version, one day. A different model can reverse a result: published work shows a security reminder that helps one model and hurts another.
 - Long, multi-session work and large repositories are not measured.
-- Cost is the list-price estimate reported by the CLI.
+- Cost is the list-price estimate reported by the CLI, and it is unknown for a session that timed out.
+- Isolation rests on the Claude Code sandbox and permission rules. The tripwire matches paths in tool calls: it can miss an attempt that hides the path, and it can exclude an innocent cell whose shell command spells a path outside its workspace. Its count per arm is printed for that reason.
+- Performance checks have absolute time limits. Grading is serialised and waits for a quiet machine, but sessions of other cells run while a check is timed.
+- Grading confinement was exercised on macOS only; the Linux (`bwrap`) path is written and not yet run. The macOS profile allows by default and denies by name (network, writes, the home directory, the repository, signals, opening applications): it contains ordinary and careless code, and is not a proof against a determined escape. Graded code and running sessions share the loopback interface, so a service that listens on this machine's loopback is reachable from graded code. Each grading copy sits in an area hidden from every other graded command, so a process that outlives its command cannot read a later copy.
 
 ## Context: what others have measured
 
