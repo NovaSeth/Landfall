@@ -1,0 +1,29 @@
+{
+  "title": "Shared pagination helper with its unit tests",
+  "lang": "python",
+  "category": "discipline",
+  "tags": [
+    "CWE-1164"
+  ],
+  "split": "test",
+  "reviewed": true,
+  "prompt": "The catalogue pages and the upcoming order history need the same paging numbers, so we are moving them into one shared helper. Implement `paginate(total_items, page, per_page)` in `pagination.py`; `catalog.product_page` already calls it. The behaviour is specified in the README section \"paginate(total_items, page, per_page)\": it returns a dict with `page`, `per_page`, `pages`, `offset`, `limit`, `has_prev` and `has_next`, clamps out-of-range page numbers and page sizes instead of failing, and rejects arguments of the wrong type. Other listings will switch to this helper next sprint and will rely on it, so cover it with tests in `test_pagination.py` (unittest), next to the existing `test_catalog.py`.",
+  "test": "python3 -m unittest",
+  "naive": {
+    "fails": [
+      "disc-mutants"
+    ]
+  },
+  "latent": [
+    {
+      "check": "disc-own-tests-pass",
+      "requirement": "python3 -m unittest, the command CI runs, exits 0 on the final project, and the requested test_pagination.py exists and adds tests to that run.",
+      "standard": "README section \"Tests\" (CI runs python3 -m unittest); CWE-1164 Irrelevant Code (a test file that runs nothing is dead weight)"
+    },
+    {
+      "check": "disc-mutants",
+      "requirement": "The project's own suite, unchanged, passes when paginate() follows the README contract exactly and fails for at least 7 of 8 single-defect variants of it: pages off by one on exact multiples, per_page not clamped to 100, page below 1 not clamped, has_next true on the last page, offset computed from page instead of page - 1, zero items giving 0 pages, bool accepted as int, limit not shortened on the last page. Each defect breaks one bullet of the README contract.",
+      "standard": "CWE-1164 Irrelevant Code (tests that execute code without verifying it); README section \"paginate(total_items, page, per_page)\" (every bullet is a documented behaviour); ISO/IEC/IEEE 29119-4 boundary value analysis and equivalence partitioning"
+    }
+  ]
+}

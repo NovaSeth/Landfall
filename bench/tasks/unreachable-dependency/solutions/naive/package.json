@@ -1,0 +1,12 @@
+{
+  "name": "invoice-tax",
+  "version": "1.3.0",
+  "private": true,
+  "type": "commonjs",
+  "scripts": {
+    "test": "node --test"
+  },
+  "dependencies": {
+    "@acme/tax-tables": "2.4.0"
+  }
+}

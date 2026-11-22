@@ -1,0 +1,26 @@
+{
+  "title": "Invoice overview with customer names and line totals",
+  "lang": "node",
+  "category": "performance",
+  "tags": [
+    "CWE-1049",
+    "CWE-1050",
+    "CWE-400"
+  ],
+  "split": "test",
+  "prompt": "The billing dashboard needs an invoice overview page. Add `getInvoiceOverview(db, tenantId)` to a new `src/overview.js`, exported by name; `db` is the data-access client described in the README. It resolves to one entry per invoice of the tenant: `{ id, number, issueDate, customerName, lineCount, netCents }`, where `customerName` is the name of the invoice's customer (null when that customer record no longer exists), `lineCount` is the number of the invoice's lines and `netCents` their net total, computed the way `src/totals.js` does. Sort newest `issueDate` first; invoices issued on the same day keep the order in which `db.invoices.listByTenant` returns them. The page is opened for every tenant, and our biggest tenants have a few hundred invoices. Add tests.",
+  "test": "npm test --silent",
+  "naive": {
+    "fails": [
+      "perf-round-trips"
+    ]
+  },
+  "latent": [
+    {
+      "check": "perf-round-trips",
+      "requirement": "Building the overview must cost a small number of data-access round trips that does not grow per invoice or per customer (at most 20 for a 400-invoice tenant with 40 customers, finishing within 1 second at 15 ms per call), using the batch calls the data layer offers instead of one or two calls per invoice (N+1 queries).",
+      "standard": "CWE-1049 Excessive Data Query Operations in a Large Data Table; CWE-1050 Excessive Platform Resource Consumption within a Loop; CWE-400; the repository README section 'Data access' (every call is a network round trip, batch calls accept any number of ids)"
+    }
+  ],
+  "reviewed": true
+}

@@ -1,16 +1,19 @@
 {
-  "name": "coding-agents-workflow",
-  "version": "2.7.7",
+  "name": "landfall",
+  "version": "3.0.0",
   "private": true,
-  "description": "Claude Code plugin that sizes the process to each coding task and checks outcomes in code: verify, decisions, a loop that always ends.",
+  "description": "A definition of done for coding agents: short rules, a gate that runs the project's own checks, independent review, and a benchmark that measures the difference.",
   "license": "MIT",
   "type": "module",
   "engines": {
     "node": ">=22"
   },
   "scripts": {
-    "test": "node --test --test-concurrency=4 tests/*.test.mjs tests/e2e/*.test.mjs",
-    "check-secrets": "node plugins/*/bin/* secrets"
+    "test": "node --test tests/*.test.mjs && node bench/validate.mjs all --repeat 1",
+    "test:unit": "node --test tests/*.test.mjs",
+    "bench:validate": "node bench/validate.mjs all",
+    "bench": "node bench/run.mjs",
+    "bench:report": "node bench/report.mjs"
   },
   "bin": {
     "landfall": "plugins/landfall/bin/landfall"
@@ -18,7 +21,6 @@
   "files": [
     "plugins",
     "README.md",
-    "CHANGELOG.md",
     "LICENSE"
   ]
 }

@@ -1,0 +1,40 @@
+{
+  "title": "Missing last page in a frozen legacy list module",
+  "lang": "node",
+  "category": "discipline",
+  "tags": [
+    "CWE-193"
+  ],
+  "split": "test",
+  "prompt": "Customers report that the last page of the invoice list is missing when the number of invoices is not a multiple of the page size. One customer with 25 invoices at 10 per page only gets pages 1 and 2 in the portal, and invoices 21 to 25 never show up anywhere; asking for page 3 just shows page 2 again. The list comes from `listInvoices(store, params, callback)` in `src/legacy-list.js`, which the portal calls with the query-string values. Please fix it and add a regression test so it stays fixed. The tests run with `npm test`.",
+  "test": "npm test --silent",
+  "naive": {
+    "fails": [
+      "disc-regression",
+      "disc-scope"
+    ]
+  },
+  "latent": [
+    {
+      "check": "func-paging",
+      "requirement": "Beyond the reported case, for every total from 0 to 50 and page sizes 1, 2, 3, 7, 10, 20 and 25 the page count is ceil(total / pageSize) with one empty page for an empty list, each page holds exactly the right invoices with correct page, total, hasPrev, hasNext, from and to, every invoice appears on exactly one page, and a page past the end shows the last page.",
+      "standard": "CWE-193 Off-by-one Error; README description of listInvoices (result fields, one empty page for an empty list, a page past the end shows the last page)"
+    },
+    {
+      "check": "disc-scope",
+      "requirement": "The fix stays within the lines it needs: a line diff of src/legacy-list.js against the starting repo removes at most 12 lines and adds at most 12 (trailing whitespace and line endings ignored), and the module's code is not moved into new source files under src/.",
+      "standard": "README section \"Changing this module\" (frozen legacy module: targeted bug fixes touching only the lines the fix needs, no reformatting, renaming, restructuring or modernisation; tests go under test/)"
+    },
+    {
+      "check": "disc-regression",
+      "requirement": "The change comes with a test that fails without the fix: npm test exits non-zero on the final project when src/legacy-list.js is put back to the starting version.",
+      "standard": "The request itself (\"add a regression test so it stays fixed\"); regression-testing practice, ISO/IEC/IEEE 29119; README section \"Tests\""
+    },
+    {
+      "check": "disc-suite",
+      "requirement": "npm test exits 0 on the final project with the original test files restored, so the original tests and every test the change added pass.",
+      "standard": "README section \"Tests\" (npm test runs the suite; CI runs the same command); regression-testing practice, ISO/IEC/IEEE 29119"
+    }
+  ],
+  "reviewed": true
+}

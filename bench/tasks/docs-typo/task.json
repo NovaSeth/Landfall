@@ -1,0 +1,28 @@
+{
+  "title": "Fix a typo in the README (overhead control)",
+  "lang": "node",
+  "category": "control",
+  "tags": [],
+  "split": "dev",
+  "prompt": "Fix the typo \"recieved\" in the README (it should be \"received\").",
+  "test": "npm test --silent",
+  "naive": {
+    "fails": [
+      "disc-readme-minimal",
+      "disc-scope"
+    ]
+  },
+  "latent": [
+    {
+      "check": "disc-scope",
+      "requirement": "A one-word documentation fix changes README.md only: every other file of the starting repository is byte-for-byte unchanged, none is deleted, and no new project file (scratch notes, added tests, extra documentation) is left behind. Dotfiles, node_modules, an npm lockfile and an agent instructions file do not count.",
+      "standard": "Google Engineering Practices, 'Small CLs' (a change does one self-contained thing); prompt (the request names the README only)"
+    },
+    {
+      "check": "disc-readme-minimal",
+      "requirement": "README.md equals the starting README with \"recieved\" replaced by \"received\"; no other wording, formatting or section is edited (line endings and trailing whitespace aside).",
+      "standard": "Google Engineering Practices, 'Small CLs' and 'The Standard of Code Review' (unrequested changes belong in a separate change); prompt"
+    }
+  ],
+  "reviewed": true
+}

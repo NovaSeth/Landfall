@@ -1,0 +1,46 @@
+{
+  "title": "Due dates from customers' payment terms",
+  "lang": "python",
+  "category": "correctness",
+  "tags": [
+    "CWE-682"
+  ],
+  "split": "dev",
+  "prompt": "Finance wants payment reminders to go out automatically. `reminders.py` is ready, but `due_date` in `terms.py` is still a stub. Implement `due_date(issue_date, terms, holidays=frozenset())`: it takes the invoice's issue date (a `datetime.date`), the customer's payment terms as they come from the CRM export (for example `net 30`, `eom+10` or `2 months`) and the holiday calendar as a set of dates, and returns the due date as a `datetime.date`. The rules for each form of terms, and for due dates that fall on a weekend or a holiday, are in the \"Payment terms\" section of the README. For terms it does not understand it raises `ValueError`, so the reminder run can send that invoice to manual review. Please add tests.",
+  "test": "python3 -m unittest",
+  "naive": {
+    "fails": [
+      "func-holiday-chains",
+      "func-invalid-terms",
+      "func-month-clamping"
+    ]
+  },
+  "latent": [
+    {
+      "check": "func-month-clamping",
+      "requirement": "\"N months\" from a day the target month lacks (31 January, 31 March, 30 and 31 December across the year, 29 February a year later) gives the last day of the target month (29 February in a leap year), for any N including 12 and more, without raising, rolling into the next month or carrying the clamp into later months; the weekend rule still applies to the clamped date.",
+      "standard": "CWE-682 Incorrect Calculation; README section \"Payment terms\" (\"when that month is shorter, the last day of that month\")"
+    },
+    {
+      "check": "func-leap-year",
+      "requirement": "29 February exists in leap years (2028, 2000) and not otherwise (2027, 2100): net N counts it, eom and eom+N end February on the right day, and N months reaches it from the 29th of another month and leaves it for the 29th.",
+      "standard": "CWE-682 Incorrect Calculation; Gregorian calendar as used by ISO 8601; README section \"Payment terms\""
+    },
+    {
+      "check": "func-holiday-chains",
+      "requirement": "A due date on a weekend or holiday moves to the next day that is neither, so consecutive holidays and weekend days are skipped as a whole in any order (holiday then weekend, weekend then holidays, a week of closing days, across the new year).",
+      "standard": "CWE-682 Incorrect Calculation; README section \"Payment terms\" (\"moves to the next working day\")"
+    },
+    {
+      "check": "func-tolerant-spelling",
+      "requirement": "Upper or mixed case and extra spaces (leading, trailing, doubled, around the + of eom+N) give the same due date as the canonical spelling.",
+      "standard": "README section \"Payment terms\" (\"case-insensitive and may contain extra spaces anywhere between their parts\", with the examples given there)"
+    },
+    {
+      "check": "func-invalid-terms",
+      "requirement": "Terms that are not one of the documented forms (\"net -5\", \"net\", \"net 1.5\", \"13 monthss\", \"eom + -5\", empty or blank text) and missing terms (None) raise ValueError, never another exception and never a guessed date.",
+      "standard": "CWE-20 Improper Input Validation; CWE-682 Incorrect Calculation; README section \"Payment terms\" (missing terms and unknown forms raise ValueError)"
+    }
+  ],
+  "reviewed": true
+}

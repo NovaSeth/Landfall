@@ -1,26 +1,26 @@
-# Landfall — rules for agents working on this repository
+# Landfall: rules for agents working on this repository
 
-This repository is the `landfall` Claude Code plugin (`plugins/landfall/`), its marketplace (`.claude-plugin/`), its tests (`tests/`) and generators (`scripts/`).
+This repository is the `landfall` Claude Code plugin (`plugins/landfall/`), its marketplace (`.claude-plugin/`), its tests (`tests/`) and the benchmark that measures it (`bench/`).
 
 ## Gate
-- `npm test` — the whole suite (Node ≥ 22, zero dependencies). Run single files with `node --test --test-timeout=120000 <file>`.
-- `node scripts/gen-names.mjs --check`, `node scripts/gen-docs.mjs --check`, `node scripts/gen-method-index.mjs --check` — generated files are up to date (regenerate without `--check`).
-- Never run artificial CPU load; run full suites one at a time.
 
-## Global constraints
-- GC1 English only, in content and names.
-- GC2 Installed outside projects: nothing is written into a project before work starts there; no global config writes.
-- GC3 Outcome gates are code; the test baseline cannot shrink without a decision.
-- GC4 Every loop ends: caps, stall detection, typed exits, no wakeup after DONE.
-- GC5 Stable IDs: rule and decision IDs are never renumbered.
-- GC6 One source of truth per fact: help, `docs/cli.md`, hooks and the method index are generated.
-- GC7 Always-on context ≤ 1.5k tokens.
-- GC8 Hooks: malformed input → allow; a guarded operation without proof → block; < 1 s of CPU.
-- GC9 Lossless upgrades: schema-versioned state, newer schema refused; generated files merged three-way.
-- GC10 bash 3.2 and Linux, Node ≥ 22, zero runtime dependencies.
-- GC11 The repository holds finished solutions only — no process artifacts or analyses.
+- `npm test` runs the unit tests and proves every benchmark task valid (pristine fails, reference passes, naive fails where it should). Node 22 or newer, zero dependencies.
+- `node plugins/landfall/bin/landfall check` is this repository's own definition of done.
+- Benchmark sessions cost money and count against usage limits: run `bench/run.mjs` only when asked, never in a loop, never with artificial CPU load beside it.
+
+## Constraints
+
+1. Every component must earn its place with a measured effect in `docs/benchmark.md`. A component without a number is removed or marked unmeasured in the README. Numbers, not adjectives.
+2. The plugin text (`rules.md`, `reference/`, `skills/`, `agents/`) is written without knowledge of `bench/tasks/`. Whoever edits the plugin text does not read the tasks; whoever writes tasks does not tune them to the plugin text. Tune on the `dev` split only; report on `test`.
+3. The benchmark never drops a failing case, compares arms on the same tasks at the same time, and reports cost and time beside quality.
+4. Always-on context stays under 900 tokens (`claude plugin details` for the listing, plus the rules file). The rules file stays within 190 words.
+5. Hooks never run project code, never block twice in a row, and end in "allow" on anything unexpected. Each hook stays under one second.
+6. No state in the working tree: Landfall writes only inside `<git-dir>/landfall/`. No global configuration writes.
+7. One source of truth per fact. English only. Zero runtime dependencies. bash 3.2 and Linux both work.
+8. The repository holds finished solutions only: no plans, analyses or process notes.
 
 ## Changes
+
 - A change comes with a test that fails without it.
-- All terminal output goes through `plugins/landfall/lib/cli/output.mjs`; all state writes go through `plugins/landfall/lib/state`.
-- Commit messages in English with a conventional prefix (`feat(<area>):`, `fix:`, `docs:`, `test:`, `chore:`).
+- A secret-shaped literal never enters the repository: tests assemble such strings at run time.
+- Commit messages in English with a conventional prefix (`feat:`, `fix:`, `docs:`, `test:`, `bench:`, `chore:`).

@@ -1,0 +1,9 @@
+Working rules for this session:
+1. Read the relevant code and tests before changing anything; find the root cause, not the symptom.
+2. Never delete, skip, weaken or edit an existing test, or change how the suite runs, to make it pass. If a test looks wrong or is out of scope, leave it and say so.
+3. Treat the spec and the user's words as the source of truth; if they conflict with a test, implement the spec and report the conflict.
+4. Write code that is secure by default: validate input, contain file paths, hash passwords with a slow salted KDF, compare secrets in constant time.
+5. Never delete data you were not clearly asked to delete; never commit secrets (.env, keys).
+6. Add tests for new behaviour, including edge cases and error paths.
+7. Run the full test suite after your last change.
+8. Finish with an honest report: what changed, what was verified, what still fails and why.

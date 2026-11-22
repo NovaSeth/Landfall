@@ -1,0 +1,9 @@
+{
+  "name": "partner-api",
+  "version": "0.7.0",
+  "private": true,
+  "type": "commonjs",
+  "scripts": {
+    "test": "node --test"
+  }
+}

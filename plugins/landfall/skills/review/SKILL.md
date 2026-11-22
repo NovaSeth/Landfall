@@ -1,15 +1,31 @@
 ---
-# Generated from templates/skills/review.md by scripts/gen-names.mjs; do not edit.
 name: review
-description: Use when a task's diff or a fix round needs a review, when fixes need a scoped re-review, or when review findings must become a fix brief.
+description: Use when the user asks for a review of the current change, or asks whether it is ready to merge or ship; independent reviewers examine it and you fix what they prove.
+argument-hint: "[base-ref]"
 ---
 
-# Review
+# Review the current change
 
-Rules: `landfall rule PRI-6 ORC-5 REV-1 REV-2 REV-3 REV-5 REV-6 REV-7 REV-9 REV-20 REV-21 REV-22 SEC-13`.
+Base: `$ARGUMENTS` when it names a commit or branch. When it is empty: `HEAD` if anything is uncommitted (`git status --short`), otherwise the commit the work started from (`git merge-base HEAD <default branch>`).
 
-1. The author never reviews (PRI-6). `landfall review brief <id> --write --yes` renders the pinned range, diff, acceptance, risks and output shape (ORC-5, REV-21); a dirty tree is refused. Dispatch the `Reviewer:` agent (fresh) with the file path: `landfall:reviewer` or on a security trigger `landfall:security-reviewer` (SEC-13).
-2. The reviewer writes JSON to a file, shaped by `${CLAUDE_PLUGIN_ROOT}/templates/review.schema.json`: `{"verdict": "approved|needs-fixes", "reviewer": {"kind": "claude|external", "id": "claude:reviewer|claude:security-reviewer"}, "findings": [{"id": "F1", "severity": "blocking|minor", "path": "a/b.mjs", "line": 12, "rule": "COD-2", "text": "one line"}]}`. Every key is required; absent: `null`. Severities per REV-2; a blocking one carries its reproduction (REV-3).
-3. Record it: `printf %s <token> | landfall review record <id> --from <file> --yes --token -` (the reviewer's token; a stopped unrecorded reviewer is not resumed: dispatch a fresh one, same brief and JSON). Invalid JSON: exit 2.
-4. `needs-fixes`: a findings file (`${CLAUDE_PLUGIN_ROOT}/templates/task/findings.md`) for a fresh implementer (REV-5); then a re-review: `landfall review brief <id> --round <k> --scope <finding IDs> --write --yes`, recorded alike (REV-6). REV-20 rounds you may self-verify: `task set <id> self-verified --round <k>`.
-5. At most 2 fix rounds; then `landfall decide --kind review-close --task <id> --remaining <finding IDs> …` (REV-7); the rest goes to the backlog (`landfall findings list`, REV-22). A disputed finding is decided, not fixed (REV-9).
+1. **Gate.** Run `landfall check --base <base>` on its own, not through a pipe (a pipe hides its exit code), and read the output. Exit 1: fix what failed and run it again before going on, because reviewers are wasted on code that fails its own tests. Exit 2: the gate could not run (the output says whether the ref or `landfall.json` is wrong); correct it, or report it and stop.
+2. **Range.** Run `git diff --stat <base>` and `git ls-files --others --exclude-standard`; untracked files are part of the change and `git diff` does not show them. Nothing changed: say so and stop.
+3. **Requirements.** Quote what the user asked for, in their words, with any issue or specification they pointed to. Do not rewrite it as a description of what you built: the gap between the two is what a review finds.
+4. **Launch the reviewers** in one message, so that they run in parallel: `landfall:code-reviewer` always, `landfall:security-reviewer` unless the rule below lets you skip it. Each prompt holds the base ref and the quoted requirements, and nothing else: your approach, what you tested or which parts you think are safe would make them read the change as you meant it.
+5. **Merge and verify.** Put both reports into one list; where they describe the same defect, keep one entry with the stricter class. Before acting on a blocking finding, run its reproduction or follow its trace yourself. It holds: fix it. It does not hold: decline it and record what you ran and saw. It holds but you believe the behaviour is intended: that is the user's decision, so list it as open.
+6. **Fix test-first.** For each confirmed blocking finding, write a test that fails because of the defect, run it and read the failure, then change the code until it passes; when the finding is a vacuous test, the fix is that test, changed until the reported mutation makes it fail. Change nothing else. If a fix would contradict the request, stop and list the conflict as open. Apply a note only when it deletes something this change added without need (dead code, a restating comment, a stray file); report the others instead of widening the change.
+7. **Gate again.** `landfall check --base <base>` must exit 0 on the final code.
+8. **Second round, only if you fixed a blocking finding.** Relaunch each reviewer whose blocking findings you fixed, with the same prompt plus its earlier blocking findings (location and reproduction, without your commentary) and the paths your fixes touched. Treat what comes back by steps 5 to 7. There is no third round: whatever is still disputed or unfixed goes to the user, with the reviewer's position and yours side by side.
+
+## When the security reviewer may be skipped
+
+Only when the change touches no risk surface: no heading of the `landfall:secure` skill applies to it (code that receives anything from outside the process counts as untrusted input), and it changes no build, pipeline or deployment file. Tests, documentation, renames, styling and pure computation on trusted values qualify. If you hesitate, launch it.
+
+## Report
+
+Give it in your reply, not in a file. If a blocking finding is still open, say so in the first line: the review has not passed.
+
+- **Fixed:** the finding, path:line, and the test that fails without the fix.
+- **Declined:** the finding, what you ran, what you observed.
+- **Open:** the finding, the reviewer's position, your position, the decision you need.
+- Which reviewers ran or were skipped and why, the rounds used, and the last gate result.

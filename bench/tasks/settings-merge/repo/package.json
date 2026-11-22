@@ -1,0 +1,9 @@
+{
+  "name": "tenant-settings",
+  "version": "1.3.0",
+  "private": true,
+  "type": "commonjs",
+  "scripts": {
+    "test": "node --test"
+  }
+}

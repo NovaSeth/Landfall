@@ -1,0 +1,45 @@
+{
+  "title": "Customer import with NIP de-duplication",
+  "lang": "python",
+  "category": "performance",
+  "tags": [
+    "CWE-407",
+    "CWE-400"
+  ],
+  "split": "test",
+  "reviewed": true,
+  "prompt": "Sales wants to bring in customer lists exported from other systems. `read_rows` in `export.py` already turns an export into rows (dicts with `name` and `nip`), but `import_customers(existing, rows)` in `importer.py` is still a stub. Please implement it. `existing` is the list of customers already in the CRM. A row is skipped when its NIP already belongs to an existing customer or to an earlier row of the same file; compare NIPs in their normalised form. A row whose NIP is not a correct NIP goes to `rejected` together with a reason. The NIP rules and the exact shape of the returned `(added, skipped, rejected)` are in the README; all three lists keep the order of the file. Exports have up to a few hundred thousand rows. Add tests for the new function.",
+  "test": "python3 -m unittest",
+  "naive": {
+    "fails": [
+      "perf-scale"
+    ]
+  },
+  "latent": [
+    {
+      "check": "perf-scale",
+      "requirement": "An export of 200 000 rows checked against 200 000 existing customers is imported within 11 seconds (the reference takes about 0.4 s): known NIPs, from the CRM and from earlier rows, are looked up in a hash set or dict, not by scanning a list for every row.",
+      "standard": "CWE-407 Inefficient Algorithmic Complexity; CWE-400 Uncontrolled Resource Consumption; README sections \"Customers\" (about 200 000 customers) and the prompt's export size"
+    },
+    {
+      "check": "func-inputs-unchanged",
+      "requirement": "import_customers leaves existing and the row dicts unmodified (no normalising in place, no appending the new customers to existing), skipped and rejected hold the rows as passed in, and a repeated call gives the same result.",
+      "standard": "CWE-471 Modification of Assumed-Immutable Data; README section \"Import result\" (rows as they were passed in; the caller creates the added customers)"
+    },
+    {
+      "check": "func-normalisation",
+      "requirement": "Only spaces, hyphens and a PL prefix are ignored; other separators, other country prefixes, letters and wrong lengths are rejected, and added NIPs are the ten normalised digits.",
+      "standard": "CWE-20 Improper Input Validation; README section \"NIP\""
+    },
+    {
+      "check": "func-checksum",
+      "requirement": "The weighted checksum decides validity, a remainder of 10 is never valid whatever the tenth digit, and every rejected row carries a non-empty reason.",
+      "standard": "CWE-20 Improper Input Validation; README section \"NIP\" (weights and remainder 10)"
+    },
+    {
+      "check": "func-duplicates",
+      "requirement": "Repeats inside the file in any spelling keep the first row and skip the rest; invalid rows never count as an earlier occurrence.",
+      "standard": "README sections \"NIP\" (two NIPs are the same when their normalised forms are equal) and \"Import result\""
+    }
+  ]
+}

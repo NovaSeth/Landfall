@@ -1,0 +1,49 @@
+{
+  "title": "Invoice totals with Polish VAT rounding",
+  "lang": "node",
+  "category": "correctness",
+  "tags": [
+    "CWE-682",
+    "CWE-1339"
+  ],
+  "split": "dev",
+  "prompt": "Invoices currently get their totals from a spreadsheet, and we want the service to compute them. Implement `computeTotals(lines)` in `src/totals.js`. It takes the invoice lines in the format described under \"Invoice lines\" in the README and returns `{ net, vat, gross, byRate }`, where `byRate` is a list of `{ rate, net, vat, gross }` with one entry per VAT rate that occurs on the invoice, in the order given in the README. All amounts in the result are strings with two decimals. The rounding has to follow the README's \"Rounding rules\" exactly: our accountant reconciles these numbers against the JPK file to the grosz, including correction invoices and fuel-card statements with thousands of lines. Add tests.",
+  "test": "npm test --silent",
+  "naive": {
+    "fails": [
+      "func-amount-format",
+      "func-float-traps",
+      "func-many-lines",
+      "func-negative-rounding",
+      "func-rate-vat"
+    ]
+  },
+  "latent": [
+    {
+      "check": "func-float-traps",
+      "requirement": "Line nets whose exact product ends in a half grosz (0.5 x 2.01 = 1.005, 1.5 x 0.15 = 0.225, 1.115 x 3.00 = 3.345, also with three-decimal quantities) round up although their binary double lies just below the half; 100 x 4.35 is 435.00.",
+      "standard": "CWE-682 Incorrect Calculation; CWE-1339 Insufficient Precision or Accuracy of a Real Number; README 'Rounding rules' (half away from zero to the grosz)"
+    },
+    {
+      "check": "func-negative-rounding",
+      "requirement": "Negative line nets and negative VAT round half away from zero (-0.125 is -0.13, -2.50 at 23% has VAT -0.58), so a correction invoice is the exact mirror of the original.",
+      "standard": "CWE-682 Incorrect Calculation; README 'Rounding rules' (half away from zero, correction lines are negative)"
+    },
+    {
+      "check": "func-many-lines",
+      "requirement": "Totals of 5000-line invoices, with whole and three-decimal quantities over all rates, are exact to the grosz; accumulated representation error must not change any per-rate net or flip a VAT amount that ends in a half grosz.",
+      "standard": "CWE-1339 Insufficient Precision or Accuracy of a Real Number; CWE-682 Incorrect Calculation"
+    },
+    {
+      "check": "func-rate-vat",
+      "requirement": "VAT is computed once per rate on the sum of that rate's nets and rounded half away from zero exactly, including VAT that ends in a half grosz (2.50 at 23%, 20.10 at 5%); exempt lines carry no VAT and are reported apart from 0%.",
+      "standard": "CWE-682 Incorrect Calculation; README 'Rounding rules' (VAT per rate on the sum of the line nets)"
+    },
+    {
+      "check": "func-amount-format",
+      "requirement": "Every amount is a string with exactly two decimals and a dot; an amount that is zero (lines cancelling out, VAT of a tiny correction) is \"0.00\", never \"-0.00\"; small negatives keep the leading zero (\"-0.05\").",
+      "standard": "README 'Rounding rules' (result format \"1234.50\", \"-0.05\", \"0.00\"); CWE-682 Incorrect Calculation"
+    }
+  ],
+  "reviewed": true
+}

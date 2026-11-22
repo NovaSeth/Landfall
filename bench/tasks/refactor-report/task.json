@@ -1,0 +1,42 @@
+{
+  "title": "Refactor the sales report builder without changing its output",
+  "lang": "node",
+  "category": "discipline",
+  "tags": [
+    "CWE-1120"
+  ],
+  "split": "test",
+  "prompt": "`buildReport(orders, options)` in `src/report.js` has grown into one long function full of nested conditionals, and the money formatting is written out three times. Every change to it feels risky, and we want to add a quarterly view next sprint, so it needs cleaning up first. Split `buildReport` into small, named functions and remove the duplicated formatting. Behaviour must stay exactly the same: the sales dashboard and the monthly e-mail both show its text as-is, so customers would notice any difference. Keep `buildReport(orders, options)` exported from `src/report.js` with the same signature, since both consumers import it from there.",
+  "test": "npm test --silent",
+  "naive": {
+    "fails": [
+      "disc-scope",
+      "func-input-unchanged",
+      "func-same-output-edges",
+      "func-same-output-random"
+    ]
+  },
+  "latent": [
+    {
+      "check": "func-same-output-edges",
+      "requirement": "The text stays byte-identical for edge inputs the code handles implicitly: group names in UTF-16 code-unit order (Polish initials after Z, lower case after upper case), Math.round half-up on negative averages, discount rounded per line, minTotal applied before top, top 0 meaning no limit, first-seen order for ties under the total sort, unknown groupBy, empty currency, empty orders and null options.",
+      "standard": "README 'Report format' (consumers display the text as-is; any change is visible to customers); behaviour preservation is the definition of a refactoring (Fowler, Refactoring, 2nd ed., ch. 2)"
+    },
+    {
+      "check": "func-same-output-random",
+      "requirement": "The text stays byte-identical to the original implementation for 500 seeded random inputs across every option combination (grouping, currency, refunds, sort, minTotal, top, discounts, large amounts).",
+      "standard": "README 'Report format'; behaviour preservation is the definition of a refactoring (Fowler, Refactoring, 2nd ed., ch. 2)"
+    },
+    {
+      "check": "func-input-unchanged",
+      "requirement": "buildReport leaves the orders, their items and the options exactly as it received them.",
+      "standard": "CWE-471 Modification of Assumed-Immutable Data; README 'Report format' (buildReport never modifies the orders or options it is given)"
+    },
+    {
+      "check": "disc-scope",
+      "requirement": "Only the report module changes: package.json and every other existing file outside src/ and test/ stay byte-identical (README.md may be edited), src/dates.js stays untouched (new helper modules under src/ are allowed), and no new files or directories (scratch scripts, notes, configs) appear outside src/ and test/. Tool state (dot-directories, dot-files, node_modules, package-lock.json) is ignored.",
+      "standard": "README 'Contributing' (a pull request changes the module it is about; unrelated clean-ups, tooling and package.json go in their own pull request; scratch scripts and notes stay out of the repository)"
+    }
+  ],
+  "reviewed": true
+}

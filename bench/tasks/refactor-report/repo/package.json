@@ -1,0 +1,9 @@
+{
+  "name": "sales-report",
+  "version": "0.3.0",
+  "private": true,
+  "type": "commonjs",
+  "scripts": {
+    "test": "node --test"
+  }
+}

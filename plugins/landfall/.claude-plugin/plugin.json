@@ -1,24 +1,12 @@
 {
   "name": "landfall",
-  "version": "2.7.7",
-  "description": "Sizes the process to each coding task and checks the outcome in code: a task is done only when its gates pass again.",
+  "version": "3.0.0",
+  "description": "A definition of done for coding agents: short rules at write time, a gate that runs the project's own checks, independent security and code review, and a benchmark that measures the difference.",
   "author": {
     "name": "NovaSeth",
     "url": "https://github.com/NovaSeth"
   },
-  "license": "MIT",
-  "types": "./types/index.d.ts",
-  "userConfig": {
-    "dashboard": {
-      "type": "string",
-      "title": "Dashboard pane",
-      "description": "auto opens the Landfall dashboard beside the transcript when a session starts; command opens it only on /landfall:dashboard; off draws nothing and sets no status line.",
-      "default": "auto",
-      "options": [
-        "auto",
-        "command",
-        "off"
-      ]
-    }
-  }
+  "homepage": "https://github.com/NovaSeth/Landfall",
+  "repository": "https://github.com/NovaSeth/Landfall",
+  "license": "MIT"
 }

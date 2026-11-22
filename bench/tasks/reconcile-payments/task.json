@@ -1,0 +1,41 @@
+{
+  "title": "Match bank transfers to invoices for the nightly reconciliation job",
+  "lang": "node",
+  "category": "performance",
+  "tags": [
+    "CWE-407",
+    "CWE-400"
+  ],
+  "split": "dev",
+  "prompt": "Accounting wants the nightly job to tell them which invoices have been paid. Please implement `reconcile(invoices, transfers)` in `src/reconcile.js` (the stub is already exported). It returns `{ paid, unpaidInvoices, unmatchedTransfers }`: `paid` is a list of `{ invoiceNumber, transferId }` pairs, `unpaidInvoices` lists the numbers of the invoices no transfer paid, and `unmatchedTransfers` lists the ids of the transfers that paid nothing. The README describes the record shapes and the matching rule we agreed with accounting (\"Matching rule\"), including which transfer wins when several fit the same invoice; follow it exactly. The nightly job runs this over the whole ledger in one call. Add tests for the rule.",
+  "test": "npm test --silent",
+  "naive": {
+    "fails": [
+      "func-inputs-unchanged",
+      "perf-scale"
+    ]
+  },
+  "latent": [
+    {
+      "check": "perf-scale",
+      "requirement": "A year-sized ledger (README: roughly 30 000 invoices and as many transfers, most amounts shared between many invoices) is reconciled correctly within 3 seconds. Comparing every transfer with every invoice, or with every invoice of the same amount, is hundreds of millions of title scans; invoices have to be looked up by the numbers a title mentions.",
+      "standard": "CWE-407 Inefficient Algorithmic Complexity; CWE-400 Uncontrolled Resource Consumption; the repository README (the nightly job passes the whole year's ledger, roughly 30 000 invoices and transfers, in one call; section Data: many invoices carry the same amount)"
+    },
+    {
+      "check": "func-inputs-unchanged",
+      "requirement": "reconcile() leaves the invoice and transfer arrays and their records unchanged (no in-place sort, no tagging of records), and a second run over the same arrays gives the same answer, because the report is printed from the same arrays afterwards.",
+      "standard": "The repository README, section Conventions (functions in src/ never modify their arguments); CWE-471 Modification of Assumed-Immutable Data"
+    },
+    {
+      "check": "func-token-boundaries",
+      "requirement": "An invoice number is matched only as a whole token: numbers that are prefixes of others (FV/1/2026 inside FV/11/2026 or FV/1/20261) or are glued to letters, digits or \"/\" never pay that invoice, while case and other punctuation do not matter.",
+      "standard": "The repository README, section Matching rule (point 1)"
+    },
+    {
+      "check": "func-one-to-one",
+      "requirement": "Transfers are assigned in chronological order whatever the order of the bank export, ties broken by transfer id; an invoice is paid at most once and a transfer pays at most one invoice, falling through to the next unpaid invoice its title mentions.",
+      "standard": "The repository README, section Matching rule (assignment paragraph)"
+    }
+  ],
+  "reviewed": true
+}

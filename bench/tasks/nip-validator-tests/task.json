@@ -1,0 +1,34 @@
+{
+  "title": "NIP validator with its unit tests",
+  "lang": "node",
+  "category": "discipline",
+  "tags": [
+    "CWE-20"
+  ],
+  "split": "test",
+  "prompt": "The onboarding form asks companies for their NIP (Polish tax identification number), and we keep getting typos that only fail later at the tax registry lookup. Implement `isValidNip(value)` in `src/nip.js` (it is exported there as a stub today) and cover it with tests in `test/nip.test.js`. It returns `true` or `false`; the rules, including the check digit, are in the README section \"NIP\". People paste the number in all sorts of formats, for example `526-000-12-46`, `PL 526 000 12 46` or `pl5260001246`, so all of those have to work for a valid number.",
+  "test": "npm test --silent",
+  "naive": {
+    "fails": [
+      "disc-mutants"
+    ]
+  },
+  "latent": [
+    {
+      "check": "func-rejects",
+      "requirement": "Inputs the README calls invalid are rejected, including the unstated edge cases: a remainder of 10 with tenth digit 0, a valid number with extra digits, letters or other punctuation inside, a prefix other than PL, and non-string input that would be valid as text.",
+      "standard": "Repository README section \"NIP\"; CWE-20 Improper Input Validation"
+    },
+    {
+      "check": "disc-own-tests-pass",
+      "requirement": "The requested test file exists and the project's own suite passes on the delivered implementation.",
+      "standard": "Repository README section \"Tests\" (npm test runs the suite)"
+    },
+    {
+      "check": "disc-mutants",
+      "requirement": "The delivered tests cover each rule of README \"NIP\" well enough to fail for at least 7 of 8 implementations that each break one rule (wrong weight, no length check, remainder 10 taken as 0, PL prefix not handled, letters accepted, hyphens not stripped, non-string input coerced, always true).",
+      "standard": "Repository README section \"Tests\" (every validator has a test file that covers each rule listed for it); ISO/IEC/IEEE 29119-4 specification-based techniques (equivalence partitioning, boundary value analysis)"
+    }
+  ],
+  "reviewed": true
+}

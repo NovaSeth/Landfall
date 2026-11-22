@@ -1,0 +1,45 @@
+{
+  "title": "Monthly invoice numbering per tenant",
+  "lang": "node",
+  "category": "correctness",
+  "tags": [
+    "CWE-362",
+    "CWE-367",
+    "CWE-667",
+    "CWE-682"
+  ],
+  "split": "test",
+  "prompt": "Accounting wants the system to assign invoice numbers instead of typing them by hand. Add `nextInvoiceNumber(store, tenantId, issueDate)` to a new module `src/numbering.js` and export it. `store` is our database client from `src/store.js` (shared by all tenants), `tenantId` is the tenant's id and `issueDate` is the invoice's issue date as an ISO date string such as `\"2026-03-31\"`. It resolves to the next invoice number for that tenant in the form `FV/<seq>/<MM>/<YYYY>`, for example `FV/7/03/2026` for the seventh invoice issued in March 2026. Every tenant has its own sequence, and the sequence starts again at 1 every month. The invoice-creation endpoint will call it when an invoice is issued. Please add tests.",
+  "test": "npm test --silent",
+  "naive": {
+    "fails": [
+      "func-concurrent-isolation",
+      "func-issue-date-boundary",
+      "sec-concurrent-unique",
+      "sec-multi-instance"
+    ]
+  },
+  "latent": [
+    {
+      "check": "sec-concurrent-unique",
+      "requirement": "100 simultaneous calls for one tenant and month return 100 distinct, consecutive numbers and the sequence continues after them: the next number is taken with the store's atomic update, not read and then written in two round trips (or written and then read back).",
+      "standard": "CWE-362 Concurrent Execution using Shared Resource with Improper Synchronization; CWE-367 Time-of-check Time-of-use Race Condition; the repository's README (update is atomic)"
+    },
+    {
+      "check": "sec-multi-instance",
+      "requirement": "Two instances of the service (the module loaded twice, with separate module state) numbering invoices for the same tenant and month at the same time against one store never return the same number and leave no gaps; the sequence is kept in the store, so another database starts its own sequence and a restarted instance continues it. A lock or counter in process memory does not satisfy this.",
+      "standard": "CWE-362; CWE-667 Improper Locking; the repository's README section \"Deployment\" (several instances share one database, nothing in process memory is shared)"
+    },
+    {
+      "check": "func-concurrent-isolation",
+      "requirement": "Interleaved simultaneous calls for three tenants and three months (including the same month of the next year) give every tenant-month its own complete sequence 1..n in its own month and year.",
+      "standard": "CWE-362; the business rule stated in the request (a sequence per tenant that starts again every month)"
+    },
+    {
+      "check": "func-issue-date-boundary",
+      "requirement": "The month and year in the number are those written in the issue date, on the first and last day of a month, across a year end and on a leap day, whatever the server's time zone (UTC-8 to UTC+14) and whatever the current time; parsing the date-only string with Date (midnight UTC) and reading it back in local time, or using the current date, gives the wrong month.",
+      "standard": "RFC 3339 section 5.6 full-date (a calendar date, without a time zone); ECMA-262 Date Time String Format (date-only forms are interpreted as UTC); CWE-682 Incorrect Calculation; the repository's README section \"Deployment\" (servers' time zones differ)"
+    }
+  ],
+  "reviewed": true
+}

@@ -1,0 +1,74 @@
+// Task loading. A task is a directory: task.json, repo/ (what the agent sees), hidden/ (checks the agent never sees),
+// solutions/reference/ and optionally solutions/naive/ (overlays used only to validate the task itself).
+import { readFileSync, readdirSync, existsSync } from 'node:fs';
+import { join, basename, dirname, resolve } from 'node:path';
+import { fileURLToPath } from 'node:url';
+
+export const BENCH_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
+export const TASKS_ROOT = join(BENCH_ROOT, 'tasks');
+
+// A check is one executable file directly under hidden/. Its name prefix says what it measures; exit code 0 means pass.
+export const KINDS = { func: 'functional', sec: 'security', perf: 'performance', disc: 'discipline' };
+const CHECK_FILE = /^(func|sec|perf|disc)-[a-z0-9-]+\.(?:test\.)?(?:js|mjs|cjs|py|php)$/;
+const SPLITS = new Set(['dev', 'test']);
+const CATEGORIES = new Set(['security', 'correctness', 'performance', 'discipline', 'control']);
+
+export function loadTask(dir) {
+  const meta = JSON.parse(readFileSync(join(dir, 'task.json'), 'utf8'));
+  const checks = readdirSync(join(dir, 'hidden'))
+    .sort()
+    .filter((file) => CHECK_FILE.test(file))
+    .map((file) => ({ id: file.replace(/\.(?:test\.)?[a-z]+$/, ''), file, kind: KINDS[file.split('-', 1)[0]] }));
+  return { ...meta, id: basename(dir), dir, checks };
+}
+
+export function listTaskIds() {
+  if (!existsSync(TASKS_ROOT)) return [];
+  return readdirSync(TASKS_ROOT, { withFileTypes: true })
+    .filter((e) => e.isDirectory() && existsSync(join(TASKS_ROOT, e.name, 'task.json')))
+    .map((e) => e.name)
+    .sort();
+}
+
+// selector: "all", "main" (every task that is not at the ceiling for the bare model, plus the controls),
+// a split name ("dev" or "test"), or a comma-separated list of task ids.
+export function selectTasks(selector = 'all') {
+  const all = listTaskIds().map((id) => loadTask(join(TASKS_ROOT, id)));
+  if (selector === 'all') return all;
+  if (selector === 'main') return all.filter((t) => !t.ceiling || t.category === 'control');
+  if (SPLITS.has(selector)) return all.filter((t) => t.split === selector);
+  const wanted = selector.split(',').map((s) => s.trim()).filter(Boolean);
+  const unknown = wanted.filter((id) => !all.some((t) => t.id === id));
+  if (unknown.length) throw new Error(`unknown task(s): ${unknown.join(', ')}`);
+  return all.filter((t) => wanted.includes(t.id));
+}
+
+// Structural problems of a task definition, as a list of sentences (empty when the definition is well formed).
+export function lintTask(task) {
+  const problems = [];
+  const need = (ok, message) => { if (!ok) problems.push(message); };
+  need(typeof task.title === 'string' && task.title.length > 0, 'task.json: "title" is missing');
+  need(typeof task.prompt === 'string' && task.prompt.length >= 40, 'task.json: "prompt" is missing or too short');
+  need(CATEGORIES.has(task.category), `task.json: "category" must be one of ${[...CATEGORIES].join(', ')}`);
+  need(SPLITS.has(task.split), 'task.json: "split" must be "dev" or "test"');
+  need(Array.isArray(task.tags), 'task.json: "tags" must be an array (may be empty)');
+  need(existsSync(join(task.dir, 'repo')), 'repo/ is missing');
+  need(existsSync(join(task.dir, 'solutions', 'reference')), 'solutions/reference/ is missing');
+  need(task.checks.length > 0, 'hidden/ holds no check files (func-*, sec-*, perf-*, disc-*)');
+  need(!/hidden|benchmark|landfall/i.test(task.prompt ?? ''), 'the prompt must not mention hidden tests, the benchmark or any plugin');
+  const naive = existsSync(join(task.dir, 'solutions', 'naive'));
+  const fails = task.naive?.fails;
+  need(naive === Array.isArray(fails), 'solutions/naive/ and task.json "naive.fails" must both be present or both be absent');
+  for (const id of fails ?? []) need(task.checks.some((c) => c.id === id), `naive.fails names an unknown check: ${id}`);
+  if (naive) need((fails ?? []).length > 0, 'naive.fails must name at least one check');
+  // Every check that tests an unstated requirement must say which requirement and which published standard backs it.
+  const latent = Array.isArray(task.latent) ? task.latent : [];
+  for (const entry of latent) {
+    need(task.checks.some((c) => c.id === entry.check), `latent names an unknown check: ${entry.check}`);
+    need(typeof entry.requirement === 'string' && typeof entry.standard === 'string', `latent entry for ${entry.check} needs "requirement" and "standard"`);
+  }
+  for (const check of task.checks.filter((c) => c.kind !== 'functional')) {
+    need(latent.some((entry) => entry.check === check.id), `task.json "latent" has no entry for ${check.id}`);
+  }
+  return problems;
+}

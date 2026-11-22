@@ -1,0 +1,9 @@
+{
+  "name": "pl-identifiers",
+  "version": "0.2.0",
+  "private": true,
+  "type": "commonjs",
+  "scripts": {
+    "test": "node --test"
+  }
+}

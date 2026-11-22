@@ -5,49 +5,25 @@ on:
     branches: [main]
 permissions:
   contents: read
-env:
-  LANDFALL_REQUIRE_TOOLS: '1' # missing tools fail the run instead of skipping tests
-  PERF_P95_MS: '600' # hook latency p95 on shared runners; the 1 s max per hook is unchanged
 jobs:
   tests:
     runs-on: ubuntu-latest
     strategy:
       matrix:
-        node: [22, 24] # oldest declared (package.json engines) and current
+        node: [22, 24] # oldest supported (package.json engines) and current
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          fetch-depth: 0 # the secrets scan reads a pull request's commits; the differential test reads the v1.5.1 tag
+          fetch-depth: 0 # the gate compares a pull request against its base
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version: ${{ matrix.node }}
-      # A pull request: every commit it adds (also a secret added and removed again); a push: the tree. Exit 1 findings,
-      # 8 the scan could not run; both fail the job.
-      - name: secrets scan
-        env:
-          EVENT: ${{ github.event_name }}
-          BASE_SHA: ${{ github.event.pull_request.base.sha }}
-          HEAD_SHA: ${{ github.event.pull_request.head.sha }}
-        run: |
-          if [ "$EVENT" = pull_request ]; then
-            npm run check-secrets -- --range "$BASE_SHA..$HEAD_SHA"
-          else
-            npm run check-secrets
-          fi
       - name: git identity (tests create repositories)
         run: git config --global user.email ci@example.com && git config --global user.name ci && git config --global init.defaultBranch main
-      # The package declares Node >= 22 (an EBADENGINE warning on 18), but its CLI is a native binary.
-      - name: Claude Code CLI at the supported floor (SD-5)
-        run: npm install -g @anthropic-ai/claude-code@2.1.300 && claude --version
-      - name: tests incl. e2e (plugin install in a temp HOME and CLAUDE_CONFIG_DIR, npx channel; YAML/TOML parsers and npm required)
-        run: node --version && ruby --version && python3 --version && npm test
-  npx-node18:
-    # The packed launcher must load as CommonJS on the lowest supported release.
-    runs-on: ubuntu-latest
-    steps:
-      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
-      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
-        with:
-          node-version: 22.12.0
-      - name: npx channel from npm pack on Node 22.12
-        run: node --version && npm --version && node --test tests/e2e/npx.test.mjs
+      - name: unit tests and benchmark task validation
+        run: node --version && python3 --version && php --version && npm test
+      - name: no credentials in the tree
+        run: node plugins/landfall/bin/landfall secrets
+      - name: the repository passes its own gate
+        if: github.event_name == 'pull_request'
+        run: node plugins/landfall/bin/landfall check --base "origin/${{ github.base_ref }}" --strict

@@ -1,0 +1,9 @@
+{
+  "name": "billing-dashboard",
+  "version": "0.7.0",
+  "private": true,
+  "type": "commonjs",
+  "scripts": {
+    "test": "node --test"
+  }
+}

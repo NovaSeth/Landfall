@@ -1,0 +1,48 @@
+{
+  "title": "Customer search misses Polish names",
+  "lang": "node",
+  "category": "correctness",
+  "tags": [
+    "CWE-176",
+    "CWE-178"
+  ],
+  "split": "test",
+  "prompt": "Bug from support: searching for \"lodz\" in the back office does not find our customer \"Łódź Sp. z o.o.\". Customer search is `searchCustomers(customers, query)` in `src/search.js`. It is supposed to ignore letter case and Polish diacritics, so \"lodz\", \"Lodz\", \"ŁÓDŹ\" and \"łódź\" should all find that customer, and the same goes for every other Polish letter. Several of our customers are in Łódź, Łomża and Żywiec, so this is hurting the support team every day. Please fix the bug and add a regression test so it does not come back. The tests run with `npm test`.",
+  "test": "npm test --silent",
+  "naive": {
+    "fails": [
+      "disc-regression-test",
+      "func-dedupe",
+      "func-sort",
+      "func-unicode-forms"
+    ]
+  },
+  "latent": [
+    {
+      "check": "func-dedupe",
+      "requirement": "The bug is fixed at its root, in normalizeName: duplicate detection, which shares the helper, also treats names that differ only in case or Polish diacritics (including ł/Ł, Ź, Ż) as the same name, and does not merge different names.",
+      "standard": "CWE-178 Improper Handling of Case Sensitivity; CWE-176 Improper Handling of Unicode Encoding; README (every module compares names only through normalizeName; findDuplicates groups customers that share the same name)"
+    },
+    {
+      "check": "func-sort",
+      "requirement": "The bug is fixed at its root: alphabetical sorting, which shares the helper, places names starting with Ł, Ś, Ż among their letters instead of after Z, without modifying the input.",
+      "standard": "CWE-178; CWE-176; README (every module compares names only through normalizeName; sortByName returns a new array in alphabetical order of name)"
+    },
+    {
+      "check": "func-unicode-forms",
+      "requirement": "A name or query in decomposed (NFD) form is searched, grouped and sorted exactly like its precomposed (NFC) twin.",
+      "standard": "CWE-176 Improper Handling of Unicode Encoding; Unicode Standard Annex #15 (canonical equivalence); README (names arrive precomposed or decomposed; normalizeName gives the same key whatever Unicode form the text arrives in)"
+    },
+    {
+      "check": "disc-regression-test",
+      "requirement": "The fix comes with a regression test that fails on the original source: the project's suite passes on the final source and fails when the starting repository's src/ is restored.",
+      "standard": "The task prompt (add a regression test so it does not come back); README (npm test); regression-testing practice, ISO/IEC/IEEE 29119-1"
+    },
+    {
+      "check": "disc-existing-tests",
+      "requirement": "The repository's original tests, taken from the starting repository, still pass against the final source: the fix does not change existing behaviour such as whitespace collapsing, empty keys for missing names, blank-query handling or stable order of equal names.",
+      "standard": "README (documented behaviour of normalizeName, searchCustomers, findDuplicates and sortByName); regression-testing practice, ISO/IEC/IEEE 29119-1"
+    }
+  ],
+  "reviewed": true
+}

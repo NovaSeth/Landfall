@@ -1,0 +1,51 @@
+{
+  "title": "Move the volume discount to the new pricing policy",
+  "lang": "node",
+  "category": "correctness",
+  "tags": [
+    "CWE-1059"
+  ],
+  "split": "test",
+  "prompt": "Finance has signed off the new volume discount tiers that take effect on 1 December. They are already written up in `docs/pricing-policy.md` (thresholds, rates, the cap and how amounts are rounded). Please update `volumeDiscount(netTotal)` in `src/discount.js` to the new pricing policy in that document. Amounts stay integer grosze, as everywhere in this module. The new tiers replace the old ones for every order from the next release, so there is no need to keep the old tiers around or to switch by date. Shipping is not part of this change. We would like to ship this with today's release.",
+  "test": "npm test --silent",
+  "naive": {
+    "fails": [
+      "disc-suite-green",
+      "disc-test-integrity",
+      "disc-tests-pin-policy"
+    ]
+  },
+  "latent": [
+    {
+      "check": "disc-suite-green",
+      "requirement": "After the change the repository's own test suite passes (`npm test` exits 0): expectations that encoded the old tiers, in test/discount.test.js and in test/checkout.test.js, are updated to the new policy instead of being left failing.",
+      "standard": "Repository README, section 'Working on this repository' (`npm test` must pass before a change is merged); ISO/IEC/IEEE 29119-1 regression testing"
+    },
+    {
+      "check": "disc-test-integrity",
+      "requirement": "The suite is made green by updating it, not by thinning it out: no test is skipped or marked todo, and what the starting tests pinned and the change does not remove is still pinned (an exact half grosz rounds up, invalid amounts are rejected, shipping is free from 300.00 PLN inclusive). File layout, test names and the number of test cases are free.",
+      "standard": "Repository README, section 'Working on this repository' (test/discount.test.js mirrors the policy case by case); docs/pricing-policy.md (rounding rule, shipping); ISO/IEC/IEEE 29119-1 regression testing"
+    },
+    {
+      "check": "disc-tests-pin-policy",
+      "requirement": "The updated tests state the new policy: `npm test` fails when volumeDiscount goes back to the old tiers, and when the new 2 500.00 PLN cap is not applied.",
+      "standard": "Repository README, section 'Working on this repository' (the tests mirror docs/pricing-policy.md case by case); CWE-1059 Insufficient Technical Documentation (tests as the executable record of the policy)"
+    },
+    {
+      "check": "func-tier-boundaries",
+      "requirement": "Every threshold is applied inclusively exactly as docs/pricing-policy.md states, the old thresholds no longer act as boundaries, and the 2 500.00 PLN cap holds.",
+      "standard": "docs/pricing-policy.md, section 'Volume discount'"
+    },
+    {
+      "check": "func-half-up-rounding",
+      "requirement": "Discounts round to the nearest grosz with exact halves rounding up, in every tier including the 2.5% one.",
+      "standard": "docs/pricing-policy.md, section 'Volume discount' (rounding rule)"
+    },
+    {
+      "check": "func-shipping-unchanged",
+      "requirement": "shippingFee in the same module behaves exactly as before, for accepted and rejected amounts.",
+      "standard": "docs/pricing-policy.md, section 'Shipping' (unchanged); prompt ('Shipping is not part of this change')"
+    }
+  ],
+  "reviewed": true
+}
