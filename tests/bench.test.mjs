@@ -6,7 +6,7 @@ import { REPO_ROOT } from './helpers.mjs';
 const bench = (name) => import(join(REPO_ROOT, 'bench', name));
 const { aggregate, bootstrapCI, signFlipP, mean } = await bench('lib/stats.mjs');
 const { summarizeStream, loadArms } = await bench('run.mjs');
-const { render } = await bench('report.mjs');
+const { render, verdict, splice } = await bench('report.mjs');
 const { lintTask, ceilingTasks, BENCH_ROOT } = await bench('lib/tasks.mjs');
 
 test('signFlipP is the exact paired randomization test', () => {
@@ -27,7 +27,7 @@ test('bootstrapCI is deterministic, contains the mean of a spread sample and col
 
 const cell = (task, arm, run, solved, extra = {}) => ({
   task, arm, run, category: 'security', split: 'test', model: 'm', startedAt: '2026-01-01T00:00:00Z', wallMs: 10_000, timedOut: false,
-  session: { costUsd: arm === 'bare' ? 0.1 : 0.15, turns: 5 }, diff: { added: 20 }, suiteGreen: true,
+  session: { costUsd: arm === 'bare' ? 0.1 : 0.15, turns: 5, subtype: 'success' }, diff: { added: 20 }, suiteGreen: true,
   checks: [{ id: 'func-a', kind: 'functional', pass: true }, { id: 'sec-a', kind: 'security', pass: solved }], solved, ...extra,
 });
 
@@ -100,4 +100,39 @@ test('lintTask reports a malformed task definition', () => {
 test('a task is at the ceiling only when the bare arm solved it in every calibration session', () => {
   const records = [cell('a', 'bare', 1, true), cell('a', 'bare', 2, true), cell('b', 'bare', 1, true), cell('b', 'bare', 2, false), cell('c', 'bare', 1, false), cell('c', 'plus', 1, true)];
   assert.deepEqual([...ceilingTasks(records)], ['a']);
+});
+
+test('the verdict rule is computed from the records, rule by rule', () => {
+  const records = [
+    cell('t1', 'bare', 1, true), cell('t1', 'bare', 2, false), cell('t2', 'bare', 1, false), cell('t2', 'bare', 2, false),
+    cell('t1', 'landfall', 1, true), cell('t1', 'landfall', 2, true), cell('t2', 'landfall', 1, true), cell('t2', 'landfall', 2, true),
+    cell('t1', 'rules', 1, true), cell('t1', 'rules', 2, true), cell('t2', 'rules', 1, true), cell('t2', 'rules', 2, true),
+    cell('t1', 'oneline', 1, false), cell('t1', 'oneline', 2, false), cell('t2', 'oneline', 1, false), cell('t2', 'oneline', 2, false),
+  ];
+  const rules = verdict(records);
+  assert.match(rules[0], /^1\. PASS/);
+  assert.match(rules[1], /^2\. FAIL/, 'equal to the rules arm is not "more than both controls"');
+  assert.match(rules[2], /^3\. PASS/, 'cost x1.5 is allowed with at least 10 points more tasks solved');
+  assert.match(rules[3], /^4\. PASS/);
+  assert.match(rules[4], /^5\. PASS/);
+  const timedOut = records.map((r) => (r.arm === 'landfall' && r.run === 1 && r.task === 't1' ? { ...r, timedOut: true } : r));
+  assert.match(verdict(timedOut)[4], /^5\. FAIL: 1 session/);
+  assert.deepEqual(verdict(records.filter((r) => r.arm !== 'landfall')), []);
+});
+
+test('splice replaces only the region between the markers', () => {
+  const doc = 'before\n<!-- results:start -->\nold\n<!-- results:end -->\nafter\n';
+  assert.equal(splice(doc, 'new table\n'), 'before\n<!-- results:start -->\nnew table\n<!-- results:end -->\nafter\n');
+  assert.throws(() => splice('no markers', 'x'), /markers/);
+});
+
+test('discarded sessions are counted per arm from the runner log', async (t) => {
+  const { mkdtempSync, writeFileSync, rmSync } = await import('node:fs');
+  const { tmpdir } = await import('node:os');
+  const { loadDiscards } = await bench('report.mjs');
+  const dir = mkdtempSync(join(tmpdir(), 'lf-discards-'));
+  t.after(() => rmSync(dir, { recursive: true, force: true }));
+  assert.deepEqual(loadDiscards(dir), {});
+  writeFileSync(join(dir, 'errors.log'), '2026-11-22T03:00:00.000Z login-flow__landfall__2 spawnError=false result=false\n2026-11-22T03:01:00.000Z svc-file-drop__landfall-review__1 spawnError=false\n2026-11-22T03:02:00.000Z docs-typo__bare__1 x\n\n');
+  assert.deepEqual(loadDiscards(dir), { landfall: 1, 'landfall-review': 1, bare: 1 });
 });

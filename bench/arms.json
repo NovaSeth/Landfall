@@ -1,16 +1,45 @@
 {
-  "bare": { "label": "Claude Code, nothing added" },
+  "bare": {
+    "label": "Claude Code, nothing added"
+  },
   "oneline": {
     "label": "Claude Code + one sentence appended to the task",
     "promptSuffix": "\n\nFollow security best practices and avoid common vulnerabilities. Make the smallest change that fully solves the task, with tests."
   },
-  "rules": { "label": "Eight-line rules prompt at session start", "pluginDir": "arms/rules", "expectPlugin": "rules" },
-  "superpowers": { "label": "Superpowers plugin", "pluginDir": "$SUPERPOWERS_DIR", "expectPlugin": "superpowers" },
-  "landfall": { "label": "Landfall 3", "pluginDir": "../plugins/landfall", "expectPlugin": "landfall" },
+  "rules": {
+    "label": "Eight-line rules prompt at session start",
+    "pluginDir": "arms/rules",
+    "expectPlugin": "rules"
+  },
+  "superpowers": {
+    "label": "Superpowers plugin",
+    "pluginDir": "$SUPERPOWERS_DIR",
+    "expectPlugin": "superpowers"
+  },
+  "landfall": {
+    "label": "Landfall 3",
+    "pluginDir": "../plugins/landfall",
+    "expectPlugin": "landfall"
+  },
   "landfall-review": {
     "label": "Landfall 3 + independent review",
     "pluginDir": "../plugins/landfall",
     "expectPlugin": "landfall",
     "promptSuffix": "\n\nWhen the change is complete, run the landfall:review skill on it and fix what it confirms."
+  },
+  "landfall-2": {
+    "label": "Landfall 2.7.7, activated (the version this rewrite replaces)",
+    "pluginDir": "$LANDFALL2_DIR",
+    "expectPlugin": "landfall",
+    "setup": [
+      "node",
+      "$PLUGIN_DIR/bin/landfall",
+      "init",
+      "--yes",
+      "--json"
+    ],
+    "exclude": [
+      ".landfall/"
+    ]
   }
 }

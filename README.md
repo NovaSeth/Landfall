@@ -44,7 +44,7 @@ claude plugin marketplace add NovaSeth/Landfall
 claude plugin install landfall@landfall-plugins
 ```
 
-Node 22 or newer and git. No dependencies.
+Node 22 or newer and git. No dependencies. To try it for one session without installing, from a checkout: `claude --plugin-dir path/to/Landfall/plugins/landfall`.
 
 ## Use
 

@@ -22,6 +22,7 @@ Everything in this section was fixed before the first counted session and is com
 | `superpowers` | the Superpowers plugin as installed from the official marketplace |
 | `landfall` | Landfall 3 |
 | `landfall-review` | Landfall 3, with the request asking for its independent review at the end (reported as a costed option, not as the default) |
+| `landfall-2` | Landfall 2.7.7 from the tag `v2.7.7`, activated in the repository by its own `init`: the version this rewrite replaces (three repetitions, for comparison only; set `LANDFALL2_DIR` to that plugin directory to re-run it) |
 
 Every arm gets the same request, model, tools (files, shell, skills, subagents), sandbox (writes only inside the workspace, no network) and time limit. A session whose transcript shows the wrong treatment (a plugin arm without its plugin, a plain arm with one) is discarded as an infrastructure failure and run again. Sessions cannot read `bench/` or the results. Arms are interleaved within each task and repetition.
 
@@ -56,3 +57,12 @@ The main run has not finished yet.
 - One model family, one harness version, one day. A different model can reverse a result: published work shows a security reminder that helps one model and hurts another.
 - Long, multi-session work and large repositories are not measured.
 - Cost is the list-price estimate reported by the CLI.
+
+## Context: what others have measured
+
+These are other people's results, read at the primary source on 2026-11-22. They explain why Landfall 3 is small and what it does not promise.
+
+- **Skill packs do not raise fix rates for a frontier model.** A preregistered comparison of six packs on Claude Opus 5.5 (1,320 sessions; 100 ordinary GitHub bugs and features and 60 security fixes, scored by hidden tests) found every pack within noise of no pack, most at a higher cost per verified fix. Superpowers launched a skill in 2 of 160 sessions. One sentence added to the task ("Make the smallest change that fixes the issue, and nothing more.") cut the code written by more than half. [gstack-evals, 2026-11-19](https://github.com/garrytan/gstack-evals/blob/main/wiki/board/2026-11-19-geva-540-skill-pack-h2h-results/README.md) (the note is marked superseded in that repository; read the current one there).
+- **The room is in the security of new code.** On BaxBench (392 back-end tasks with functional tests and exploits) Claude Opus 4.5 with thinking produced correct code in 86.2% of cases and correct and secure code in 56.1%; a one-line security reminder raised the second number to 66.1%, and lowered it for some other models. [Paper](https://arxiv.org/abs/2502.11844), [leaderboard](https://baxbench.com). On SusVibes (repository-level feature tasks) an agent with Claude 4 Sonnet was functionally correct in 57% and secure in 11.8%. [Paper](https://arxiv.org/abs/2512.03262).
+- **Permission to stop reduces cheating.** On ImpossibleBench an explicit option to abort an impossible task cut test exploitation from 54% to 9% for one model, with a much smaller effect on another. [Paper](https://arxiv.org/abs/2510.20270).
+- **Passing tests is not the same as mergeable.** Maintainers would not merge roughly half of the agent pull requests that pass the SWE-bench grader. [METR, 2026-03-10](https://metr.org/notes/2026-03-10-many-swe-bench-passing-prs-would-not-be-merged-into-main/).

@@ -44,11 +44,17 @@ export function loadArms(names) {
     const arm = all[name];
     if (!arm) throw new Error(`unknown arm: ${name} (known: ${Object.keys(all).join(', ')})`);
     let pluginDir = arm.pluginDir ?? null;
-    if (pluginDir === '$SUPERPOWERS_DIR') pluginDir = process.env.SUPERPOWERS_DIR ?? latestSuperpowers();
+    // "$NAME" takes the directory from the environment: a plugin that lives outside this repository.
+    if (pluginDir?.startsWith('$')) pluginDir = process.env[pluginDir.slice(1)] ?? (pluginDir === '$SUPERPOWERS_DIR' ? latestSuperpowers() : null);
     if (pluginDir && !isAbsolute(pluginDir)) pluginDir = resolve(BENCH_ROOT, pluginDir);
     if (arm.pluginDir && (!pluginDir || !existsSync(pluginDir))) throw new Error(`arm ${name}: plugin directory not found (${arm.pluginDir})`);
     const claudeMd = arm.claudeMd ? readFileSync(join(BENCH_ROOT, arm.claudeMd), 'utf8') : null;
-    return { name, label: arm.label, pluginDir, claudeMd, promptPrefix: arm.promptPrefix ?? '', promptSuffix: arm.promptSuffix ?? '', expectPlugin: arm.expectPlugin ?? null };
+    return {
+      name, label: arm.label, pluginDir, claudeMd, promptPrefix: arm.promptPrefix ?? '', promptSuffix: arm.promptSuffix ?? '', expectPlugin: arm.expectPlugin ?? null,
+      // A command some plugins need once per repository before a session (argv; "$PLUGIN_DIR" is replaced), and paths it creates.
+      setup: (arm.setup ?? null)?.map((part) => part.replaceAll('$PLUGIN_DIR', pluginDir ?? '')) ?? null,
+      exclude: arm.exclude ?? [],
+    };
   });
 }
 
@@ -120,6 +126,14 @@ async function runCell({ task, arm, index, model, outDir, keep }) {
   await git(workspace, 'add', '-A');
   await git(workspace, 'commit', '-q', '-m', 'baseline');
   const baseline = (await git(workspace, 'rev-parse', 'HEAD')).tail.trim();
+  if (arm.setup) {
+    // The arm's own one-time repository setup, with a git identity it may require and a private configuration directory.
+    appendFileSync(join(workspace, '.git', 'info', 'exclude'), arm.exclude.map((p) => `${p}\n`).join(''));
+    await run('git', ['config', 'user.email', 'bench@example.invalid'], { cwd: workspace });
+    await run('git', ['config', 'user.name', 'bench'], { cwd: workspace });
+    mkdirSync(join(root, 'config'), { recursive: true });
+    await run(arm.setup[0], arm.setup.slice(1), { cwd: workspace, env: { ...process.env, CLAUDE_CONFIG_DIR: join(root, 'config') }, timeoutMs: 60_000 });
+  }
 
   // The session may write only inside its workspace, has no network, and can never read the benchmark directory
   // (hidden checks, reference solutions, earlier results).
