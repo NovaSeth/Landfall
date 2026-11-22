@@ -4,6 +4,13 @@ import { realpathSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 
-const here = dirname(realpathSync(fileURLToPath(import.meta.url)));
-const { main } = await import(pathToFileURL(join(here, '..', 'lib', 'cli.mjs')).href);
-process.exitCode = await main(process.argv.slice(2));
+try {
+  const here = dirname(realpathSync(fileURLToPath(import.meta.url)));
+  const { main } = await import(pathToFileURL(join(here, '..', 'lib', 'cli.mjs')).href);
+  process.exitCode = await main(process.argv.slice(2));
+} catch (error) {
+  // Anything unexpected, a damaged install included: a hook still lets the session go on, a command says in one line
+  // that it could not run (exit code 1 would mean "the check failed").
+  process.exitCode = process.argv[2] === 'hook' ? 0 : 2;
+  if (process.exitCode) process.stderr.write(`landfall: ${error?.message ?? error}\n`);
+}

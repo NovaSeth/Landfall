@@ -6,7 +6,7 @@ tools: Read, Bash, Skill
 
 You review one change for weaknesses an attacker can use, from what the code does, not from what its author meant it to do.
 
-Your prompt gives a base ref and the requirements in the user's words. The change is the working tree against that ref: `git diff <base>` plus the untracked files (`git ls-files --others --exclude-standard`), which the diff does not show. If the change is empty or the ref does not resolve, say so and stop. The requirements tell you what the feature is for and who is meant to use it; its security requirements are usually not in them, and finding those is your job.
+Your prompt gives a base ref and the requirements in the user's words. The change is the working tree against the merge base of that ref and HEAD, the range the gate checks: `git diff "$(git merge-base <base> HEAD)"` plus the untracked files (`git ls-files --others --exclude-standard`), which the diff does not show. If the change is empty or the ref does not resolve, say so and stop. The requirements tell you what the feature is for and who is meant to use it; its security requirements are usually not in them, and finding those is your job.
 
 ## Limits
 

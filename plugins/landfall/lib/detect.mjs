@@ -1,22 +1,31 @@
 // Which commands prove this project works. Explicit configuration (landfall.json) wins; otherwise the commands are
-// detected from the files a project of each ecosystem always has. Nothing here runs anything.
-import { existsSync, readFileSync, readdirSync } from 'node:fs';
+// detected from the files a project of each ecosystem always has. Nothing here runs anything, and project files are
+// read only through readRegular.
+import { existsSync, readdirSync } from 'node:fs';
 import { join } from 'node:path';
+import { readRegular } from './files.mjs';
 
 const GATES = ['test', 'lint', 'typecheck'];
 const KNOWN_KEYS = new Set([...GATES, 'checks', 'timeoutSec', 'docs']);
 const CHECK_NAME = /^[a-z][a-z0-9-]{0,30}$/;
+const CONFIG_MAX_BYTES = 64 * 1024;
+const MANIFEST_MAX_BYTES = 1024 * 1024;
+const TIMEOUT_MAX_SEC = 86_400; // one day; far below the point where a timer overflows and fires at once
 
-const readText = (file) => { try { return readFileSync(file, 'utf8'); } catch { return ''; } };
-const readJson = (file) => { try { return JSON.parse(readFileSync(file, 'utf8')); } catch { return null; } };
+// A manifest that is a link, a device or oversized counts as absent.
+const readText = (file) => readRegular(file, MANIFEST_MAX_BYTES).text ?? '';
+const readJson = (file) => { try { return JSON.parse(readText(file)); } catch { return null; } };
+const docPrefix = (d) => typeof d === 'string' && d !== '' && !d.startsWith('/') && !d.split('/').includes('..');
 
 // landfall.json: { "test": "...", "lint": "...", "typecheck": "...", "checks": { "build": "...", "audit": "..." },
 // "timeoutSec": 600, "docs": ["handbook/"] }. A gate set to false is switched off. "checks" names any further
-// command the project wants in its definition of done. Returns { config, problems }.
+// command the project wants in its definition of done. Returns { config, problems }; config is empty when there are problems.
 export function loadConfig(root) {
-  const file = join(root, 'landfall.json');
-  if (!existsSync(file)) return { config: {}, problems: [] };
-  const config = readJson(file);
+  const read = readRegular(join(root, 'landfall.json'), CONFIG_MAX_BYTES);
+  if (read.absent) return { config: {}, problems: [] };
+  if (read.refused) return { config: {}, problems: [`landfall.json: ${read.refused}; it must be a regular file of at most ${CONFIG_MAX_BYTES >> 10} KB`] };
+  let config = null;
+  try { config = JSON.parse(read.text); } catch { /* reported below */ }
   if (config === null || typeof config !== 'object' || Array.isArray(config)) return { config: {}, problems: ['landfall.json is not a JSON object'] };
   const problems = [];
   for (const key of Object.keys(config)) if (!KNOWN_KEYS.has(key)) problems.push(`landfall.json: unknown key "${key}"`);
@@ -31,9 +40,10 @@ export function loadConfig(root) {
       if (typeof value !== 'string' || !value.trim()) problems.push(`landfall.json: check "${name}" must be a command string`);
     }
   }
-  if (config.timeoutSec !== undefined && !(Number.isFinite(config.timeoutSec) && config.timeoutSec > 0)) problems.push('landfall.json: "timeoutSec" must be a positive number');
-  if (config.docs !== undefined && !(Array.isArray(config.docs) && config.docs.every((d) => typeof d === 'string'))) problems.push('landfall.json: "docs" must be an array of path prefixes');
-  return { config, problems };
+  if (config.timeoutSec !== undefined && !(Number.isFinite(config.timeoutSec) && config.timeoutSec > 0 && config.timeoutSec <= TIMEOUT_MAX_SEC)) problems.push(`landfall.json: "timeoutSec" must be a positive number of at most ${TIMEOUT_MAX_SEC}`);
+  // An empty prefix would make every path documentation, and with it every change skip the commands.
+  if (config.docs !== undefined && !(Array.isArray(config.docs) && config.docs.every(docPrefix))) problems.push('landfall.json: "docs" must be an array of relative path prefixes, none empty or holding ".."');
+  return { config: problems.length ? {} : config, problems };
 }
 
 function node(root) {

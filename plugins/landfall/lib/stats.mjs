@@ -27,7 +27,7 @@ export function summarize(events) {
     hygieneFailures: checks.filter((c) => c.fails > 0).length,
     notes: checks.reduce((n, c) => n + (c.warns ?? 0), 0),
     medianSeconds: sorted.length ? sorted[Math.floor(sorted.length / 2)] / 1000 : null,
-    since: events[0]?.at ?? null,
+    since: events.find((e) => typeof e.at === 'string')?.at ?? null,
   };
 }
 
@@ -35,7 +35,7 @@ export function renderStats(s) {
   if (!s.checks && !s.nudges) return 'landfall stats: no checks recorded in this repository yet\n';
   const pct = (x) => (x === null ? 'n/a' : `${Math.round(x * 100)}%`);
   return [
-    `landfall stats (since ${String(s.since).slice(0, 10)})`,
+    `landfall stats${s.since ? ` (since ${s.since.slice(0, 10)})` : ''}`,
     `  checks run            ${s.checks}`,
     `  pass rate             ${pct(s.passRate)}  (${s.passed} passed, ${s.failed} failed)`,
     `  defects caught        ${s.catches}  (a failed check later turned into a pass)`,

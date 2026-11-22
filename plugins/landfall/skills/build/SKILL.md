@@ -19,7 +19,7 @@ If it turns out to be a typo or an obviously trivial one-file change, make it, r
    - Tests: would each new test fail with the change reverted or the behaviour broken? Does it assert a value, a status or a state, not just "defined" or "does not throw"? Does it mock the thing it claims to test?
 
    Fix every blocking finding (wrong behaviour, an exploitable weakness, data loss, a failing, weakened or vacuous test); fix a note or list it as open. Do not start a second round.
-5. **Gate, on the final code.** Run `landfall check` on its own, not through a pipe (a pipe hides its exit code), and read the output. If you committed during the work, add `--base <the commit you started from>` so that the diff inspection sees the whole change. Fix each note the gate prints or answer it in one line of the report. Any edit after the gate means running it again.
+5. **Gate, on the final code.** Run `landfall check` on its own, not through a pipe (a pipe hides its exit code), and read the output. If you committed during the work, add `--since <the commit you started from>` so that the diff inspection sees the whole change. Fix each note the gate prints or answer it in one line of the report. Any edit after the gate means running it again.
 6. **Report.** Changed: files and behaviour. Verified: each command you ran with its result (exit code, tests passed and failed) and the test you saw fail first. Open: unanswered notes, assumptions, what you could not verify, problems you saw outside the task and left alone. Claim nothing you did not run in this session. If the change touched a risk surface, end with one line offering `/landfall:review`; do not run it unasked.
 
 ## When the gate does not pass
@@ -27,7 +27,7 @@ If it turns out to be a typo or an obviously trivial one-file change, make it, r
 - Exit 1: read the first failing command or `FAIL` finding and fix the code. Do not edit, skip or delete the test, loosen the lint or type-check configuration, or add an ignore comment. One exception: a test that contradicts the stated requirement. Implement the requirement, update that test, say so in the report.
 - A failure your change did not cause: show that the same command fails on the commit you started from (a temporary `git worktree` keeps your work untouched), report it, and leave it alone.
 - Exit 0 but the `test` line says `none`, or the test command ran zero tests: nothing was verified. Find the project's test command (README, CI configuration, manifest scripts), run it directly, and report that the gate ran no tests.
-- Exit 2: the gate could not run, because the `--base` ref or `landfall.json` is wrong; the output says which. Correct the ref and run it again. A broken `landfall.json` is the project's file: report it and run the project's commands directly. Exit 2 is never a pass.
+- Exit 2: the gate could not run, because the `--base` or `--since` value or `landfall.json` is wrong, or because git could not show the change; the output says which. Correct the value and run it again; if git is the cause, report what the output says. A broken `landfall.json` is the project's file: report it and run the project's commands directly. Exit 2 is never a pass.
 - The same failure after three attempts: stop and report what fails, what you tried and the cause you suspect.
 
 ## When the task cannot be done as asked

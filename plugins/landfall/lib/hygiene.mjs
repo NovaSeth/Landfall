@@ -21,9 +21,10 @@ const CONFLICT = /^(?:<{7} |>{7} )/;
 const NEW_DEPENDENCY = [
   [/(^|\/)(?:package|composer)\.json$/, /^\s*"(?!version"|node"|npm"|php")(@?[\w.-]+(?:\/[\w.-]+)?)":\s*"(?:[\^~*]|\d|>=|<=|npm:|workspace:|file:|git|dev-)/],
   [/(^|\/)requirements[^/]*\.txt$/, /^\s*([A-Za-z0-9][\w.-]*)\s*(?:[=<>~!]=|$|\[)/],
-  [/(^|\/)go\.mod$/, /^\s*(?:require\s+)?([\w.-]+\.[\w./-]+)\s+v\d/],
+  [/(^|\/)go\.mod$/, /^\s*(?:require\s+)?([^\s.]+\.\S+)\s+v\d/], // each part ends where the next begins: no backtracking
 ];
 const LARGE_CHANGE_LINES = 400;
+const MAX_RULE_CHARS = 4000; // a longer line (minified, generated) is scanned for credentials only
 const PER_RULE = 5; // findings shown per rule; the rest are counted
 
 export function inspect({ changes, added, removed, docs = [] }) {
@@ -38,6 +39,7 @@ export function inspect({ changes, added, removed, docs = [] }) {
 
   for (const hit of findSecrets(scannable)) add('fail', 'secret', `${hit.kind} in the change: remove it and rotate the credential`, hit.path, hit.line);
   for (const l of scannable) {
+    if (l.text.length > MAX_RULE_CHARS) continue;
     if (CONFLICT.test(l.text)) add('fail', 'conflict-marker', 'merge conflict marker left in the file', l.path, l.line);
     if (isTest(l.path)) {
       if (FOCUSED.test(l.text)) add('fail', 'focused-test', 'focused test: every other test in the file is silently skipped', l.path, l.line);

@@ -5,9 +5,9 @@
 Landfall was rebuilt from scratch. Version 2 (28,000 lines: a task state machine, a trust store, a command guard, a dashboard) scored below bare Claude Code on its own benchmark at 1.8 times the cost, and failed on process, not on code. Version 3 keeps what has a reason to change the outcome of agent-written code and measures each part.
 
 - Rules: 190 words at session start.
-- Gate: `landfall check` runs the project's test, lint and type-check commands and any named check, then inspects the diff. Stateless; works without Claude Code.
-- `landfall secrets` scans the whole tree for credentials; `landfall stats` reports what the gate did in a repository.
-- Two hooks: SessionStart delivers the rules, Stop reminds once when a session that changed code has not run the gate. No hook runs on tool calls.
+- Gate: `landfall check` runs the project's test, lint and type-check commands and any named check, then inspects the diff. Works without Claude Code. Its only state is the receipt of the last check and a log in `.git/landfall/`. A change that git cannot show is exit code 2, never a pass. `--base <branch>` compares from the merge base with `HEAD`; `--since <commit>` compares with exactly that commit.
+- `landfall secrets` scans the tracked and untracked files of the working tree for credentials and lists what it did not read (symbolic links, lock files); `landfall stats` reports what the gate did in a repository.
+- Two hooks: SessionStart delivers the rules and records where the session starts, Stop reminds once when a session that changed more than documentation has not run the gate on that state. No hook runs on tool calls. The hooks start only `git rev-parse`, `git ls-files` and `git hash-object`, with the repository's configuration unable to add a command; they write no git object and run no filter.
 - Skills: `design`, `prototype`, `build`, `review`, and the reference skills `secure` and `owasp`. Agents: `security-reviewer`, `code-reviewer`.
 - Benchmark: tasks with hidden functional, security, performance and discipline checks, an A/B runner and a report with intervals. Results in `docs/benchmark.md`.
 

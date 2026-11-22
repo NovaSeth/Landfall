@@ -4,20 +4,20 @@ Landfall has two parts with different reach. The gate (`landfall check`, `landfa
 
 ## 1. Before the first session
 
-1. Look for credentials that are already in the repository. The gate reads only what a change adds; `landfall secrets` reads the whole tree and prints locations, never values.
+1. Look for credentials that are already in the repository. The gate reads only what a change adds; `landfall secrets` reads the tracked and untracked files of the working tree and prints locations, never values.
 
    ```sh
    landfall secrets
    ```
 
-   A repository with credentials in its tree or history should not be opened to any AI tool until they are removed and rotated.
+   It reads files of any size, in pieces. It does not read ignored files or the history, does not follow symbolic links, and skips lock files. Its last line says how many files it did not read and why; a `PASS` covers only the files it read. A repository with credentials in its tree or history should not be opened to any AI tool until they are removed and rotated.
 
 2. Say what "works" means for this repository in `landfall.json`. Detection covers the usual manifests, but a written command is a decision the team can read.
 3. Run `landfall check` once and read it. "No test command found" is a fact about the repository, not an error.
 
 ## 2. `landfall.json` by example
 
-`test`, `lint` and `typecheck` are the three standard gates; `checks` names any further command. A gate set to `false` is switched off. Commands run from the repository root with a time limit (`timeoutSec`, default 600).
+`test`, `lint` and `typecheck` are the three standard gates; `checks` names any further command. A gate set to `false` is switched off. Commands run from the repository root with a time limit each (`timeoutSec`, default 600, at most 86400). At the limit, or when the gate itself is interrupted, the command is killed together with everything it started. `docs` lists path prefixes that count as documentation beside the usual ones (`"docs": ["handbook/"]`); a change that touches only documentation skips the commands. Prose under a test or fixture directory (an expected output, a snapshot) is not documentation. The file must be a regular file of at most 64 KB, not a symbolic link.
 
 A TypeScript front end whose tests read the build:
 
@@ -57,6 +57,23 @@ A repository with a back end and a front end:
 }
 ```
 
+A repository that holds configuration and infrastructure instead of application code. There is no test suite, so each named check asks the tool that will read the file whether it accepts it:
+
+```json
+{
+  "test": false,
+  "checks": {
+    "apache": "apachectl -t -f \"$PWD/apache/httpd.conf\"",
+    "compose": "docker compose -f compose.yml config -q",
+    "units": "systemd-analyze verify units/*.service",
+    "sudoers": "visudo -cf sudoers.d/app",
+    "shell": "shellcheck scripts/*.sh"
+  }
+}
+```
+
+A check of this kind proves that a file parses, not that the change works. After a deployment, ask the running system (an HTTP request with the expected status, the unit's state, the first real run of the job) instead of trusting the tool's "ok".
+
 ## 3. Code without tests
 
 The gate judges the change, not the debt. It compares the change with its base, so a repository that starts with no tests, no linter and old dependencies is not red on day one; what the change adds is held to the full standard.
@@ -73,6 +90,10 @@ The same command, against the target branch, with notes failing:
 landfall check --base origin/main --strict
 ```
 
+`--base <branch>` means "what this branch added": the comparison starts at the merge base of that branch and `HEAD`, so commits the target gained after the branch left it are not counted as this change. That needs history: in a shallow clone without the merge base the comparison falls back to the tip of the target branch. The gate also needs to write its private index under `.git/landfall/`, and exits with 2, never with a pass, when git cannot show the change (a missing git, a checkout owned by another user, a read-only `.git`).
+
+`--since <commit>` is the other reading: everything that changed in the working tree since exactly that commit. It is what the reminder at the end of a session names, with the commit the session started at, because a session that rewinds or rewrites history has changed more than its branch added.
+
 GitHub Actions:
 
 ```yaml
@@ -88,17 +109,19 @@ GitLab CI:
 ```yaml
 gate:
   image: node:22
+  variables:
+    GIT_DEPTH: 0 # full history, so the merge base with the target branch exists
   script:
     - git fetch origin "$CI_MERGE_REQUEST_TARGET_BRANCH_NAME"
     - npx --yes github:NovaSeth/Landfall check --base "origin/$CI_MERGE_REQUEST_TARGET_BRANCH_NAME" --strict
 ```
 
-Jenkins, on an agent without Node, with no credentials in the job:
+Jenkins, on an agent without Node, with no credentials in the job. The container runs as the agent's user: as root, git would refuse a checkout that belongs to someone else, and the gate would exit with 2.
 
 ```groovy
 stage('gate') {
   steps {
-    sh 'docker run --rm -v "$PWD":/repo -w /repo node:22 npx --yes github:NovaSeth/Landfall check --base origin/master --strict'
+    sh 'docker run --rm --user "$(id -u):$(id -g)" -e HOME=/tmp -v "$PWD":/repo -w /repo node:22 npx --yes github:NovaSeth/Landfall check --base origin/master --strict'
   }
 }
 ```
@@ -111,7 +134,7 @@ The rules are plain text. `landfall rules` prints them; put the output into `AGE
 
 ## 6. Measuring it
 
-`landfall stats` summarises the gate's own log for one repository: checks run, pass rate, failed checks that a later check turned into a pass, how often a session tried to finish without running the gate, and the median gate time. `--json` gives the same numbers for a weekly report. The log holds times and outcomes only. It has no user field, so it cannot be turned into a per-person measure.
+`landfall stats` summarises the gate's own log for one repository: checks run, pass rate, failed checks that a later check turned into a pass, how often a session tried to finish without running the gate, and the median gate time. `--json` gives the same numbers for a weekly report. The log is a file in `.git/landfall/` of that working tree; past 512 KB it keeps its newer half. It holds times and outcomes only. It has no user field, so it cannot be turned into a per-person measure.
 
 What to watch in a pilot, in pairs so that speed is never read without quality:
 

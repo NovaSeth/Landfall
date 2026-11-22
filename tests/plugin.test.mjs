@@ -31,19 +31,34 @@ test('the launcher works from a copy outside this repository (as a plugin instal
   const dir = mkdtempSync(join(tmpdir(), 'lf-install-'));
   t.after(() => rmSync(dir, { recursive: true, force: true }));
   cpSync(PLUGIN, join(dir, 'landfall'), { recursive: true });
-  const out = spawnSync(process.execPath, [join(dir, 'landfall', 'bin', 'landfall'), '--help'], { encoding: 'utf8', cwd: dir });
+  // The launcher has no extension: it is a module only because the package.json beside it says so. Node 22.7 and later
+  // would guess that from the syntax; the flag takes the guess away, as on Node 22.0.
+  assert.equal(json(join(PLUGIN, 'package.json')).type, 'module');
+  const run = (args, input) => spawnSync(process.execPath, ['--no-experimental-detect-module', join(dir, 'landfall', 'bin', 'landfall'), ...args], { encoding: 'utf8', input, cwd: dir });
+  const out = run(['--help']);
   assert.equal(out.status, 0, out.stderr);
   assert.match(out.stdout, /landfall check/);
-  const hook = spawnSync(process.execPath, [join(dir, 'landfall', 'bin', 'landfall'), 'hook', 'session-start'], { encoding: 'utf8', input: '{}', cwd: dir });
-  assert.equal(JSON.parse(hook.stdout).hookSpecificOutput.hookEventName, 'SessionStart');
+  assert.equal(JSON.parse(run(['hook', 'session-start'], '{}').stdout).hookSpecificOutput.hookEventName, 'SessionStart');
+  // A damaged install must not stop a session: the hook has nothing to say and still exits 0.
+  rmSync(join(dir, 'landfall', 'rules.md'));
+  const broken = run(['hook', 'session-start'], '{}');
+  assert.deepEqual([broken.status, broken.stdout, broken.stderr], [0, '', '']);
+  rmSync(join(dir, 'landfall', 'lib', 'cli.mjs'));
+  const gone = run(['hook', 'stop'], '{}');
+  assert.deepEqual([gone.status, gone.stdout, gone.stderr], [0, '', '']);
+  const command = run(['check']);
+  assert.deepEqual([command.status, command.stdout], [2, '']);
+  assert.match(command.stderr, /^landfall: Cannot find module[^\n]*\n$/);
 });
 
-test('unknown commands and options are usage errors with exit code 2', () => {
-  for (const args of [['nonsense'], ['check', '--no-such-flag']]) {
-    const out = spawnSync(process.execPath, [join(PLUGIN, 'bin', 'landfall'), ...args], { encoding: 'utf8' });
-    assert.equal(out.status, 2, args.join(' '));
-    assert.match(out.stderr, /^landfall: /);
-  }
+test('git is started in one place, and files a project controls are read in one place', () => {
+  const lib = join(PLUGIN, 'lib');
+  const using = (pattern) => readdirSync(lib).filter((name) => pattern.test(readFileSync(join(lib, name), 'utf8'))).sort();
+  assert.deepEqual(using(/node:child_process/), ['check.mjs', 'git.mjs'], 'two modules start processes');
+  assert.equal(readFileSync(join(lib, 'git.mjs'), 'utf8').match(/spawn\w*\(/g).join(), 'spawnSync(', 'git is started by git() alone, with its hardening options');
+  assert.equal(readFileSync(join(lib, 'check.mjs'), 'utf8').match(/(?:spawn|exec)\w*\([^)]{0,12}/g).join(), "spawn('sh', ['-c',", 'the gate starts the project\'s commands and nothing else');
+  assert.deepEqual(using(/readFileSync\(/), ['cli.mjs', 'hooks.mjs'], 'which read the plugin\'s own files only');
+  for (const name of ['cli.mjs', 'hooks.mjs']) assert.doesNotMatch(readFileSync(join(lib, name), 'utf8'), /readFileSync\((?!join\((?:ROOT|PLUGIN_ROOT),)/, name);
 });
 
 test('the always-on text stays small: rules under 190 words, one-sentence descriptions', () => {

@@ -6,7 +6,7 @@ tools: Read, Bash
 
 You review one change as the engineer who has to approve the merge and maintain the code afterwards, from what is there, not from what its author meant.
 
-Your prompt gives a base ref and the requirements in the user's words. The change is the working tree against that ref: `git diff <base>` plus the untracked files (`git ls-files --others --exclude-standard`), which the diff does not show. If the change is empty or the ref does not resolve, say so and stop. If the requirements are missing, say so in your first line and review against what the code and its tests claim to do.
+Your prompt gives a base ref and the requirements in the user's words. The change is the working tree against the merge base of that ref and HEAD, the range the gate checks: `git diff "$(git merge-base <base> HEAD)"` plus the untracked files (`git ls-files --others --exclude-standard`), which the diff does not show. If the change is empty or the ref does not resolve, say so and stop. If the requirements are missing, say so in your first line and review against what the code and its tests claim to do.
 
 ## Limits
 
