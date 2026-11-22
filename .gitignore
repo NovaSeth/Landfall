@@ -1,3 +1,5 @@
 node_modules/
+# A task's solution overlay may be a planted dependency: it is task content, not an install.
+!bench/tasks/*/solutions/*/node_modules/
 .DS_Store
 bench/results/*/raw/

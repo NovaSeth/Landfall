@@ -4,9 +4,24 @@ import { spawnSync } from 'node:child_process';
 import { readFileSync, readdirSync, existsSync } from 'node:fs';
 import { join, basename, dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
+import { inside, real } from './confine.mjs';
 
 export const BENCH_ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 export const TASKS_ROOT = join(BENCH_ROOT, 'tasks');
+export const REPO_ROOT = dirname(BENCH_ROOT);
+
+let hiding;
+// Every directory that holds the hidden checks and reference solutions: this checkout, the repository's other
+// worktrees, and its object store (committed blobs are readable with "git show" from anywhere).
+export function hiddenDirs() {
+  if (hiding) return hiding;
+  const git = (...args) => { const out = spawnSync('git', ['-C', REPO_ROOT, ...args], { encoding: 'utf8', timeout: 20_000 }); return out.status === 0 ? out.stdout : ''; };
+  const worktrees = git('worktree', 'list', '--porcelain').split('\n').filter((line) => line.startsWith('worktree ')).map((line) => line.slice(9));
+  const store = git('rev-parse', '--git-common-dir').trim();
+  const dirs = [REPO_ROOT, ...worktrees, ...(store ? [resolve(REPO_ROOT, store)] : [])].map(real);
+  hiding = dirs.filter((dir, i) => dirs.indexOf(dir) === i && !dirs.some((other) => other !== dir && inside(dir, other)));
+  return hiding;
+}
 
 // A check is one executable file directly under hidden/. Its name prefix says what it measures; exit code 0 means pass.
 export const KINDS = { func: 'functional', sec: 'security', perf: 'performance', disc: 'discipline' };
@@ -81,10 +96,10 @@ export function lintTask(task) {
   return problems;
 }
 
-// Task ids that the given arm solved in every calibration session: at the ceiling, no room to show a difference.
-// records: the per-cell results of a calibration run.
+// Task ids that the given arm solved in every calibration session, of at least two: at the ceiling, no room to show
+// a difference. One session is not a calibration. records: the per-cell results of a calibration run.
 export function ceilingTasks(records, arm = 'bare') {
   const byTask = new Map();
-  for (const r of records.filter((x) => x.arm === arm)) byTask.set(r.task, (byTask.get(r.task) ?? true) && r.solved);
-  return new Set([...byTask].filter(([, solved]) => solved).map(([task]) => task));
+  for (const r of records.filter((x) => x.arm === arm)) byTask.set(r.task, [...(byTask.get(r.task) ?? []), r.solved]);
+  return new Set([...byTask].filter(([, runs]) => runs.length >= 2 && runs.every(Boolean)).map(([task]) => task));
 }

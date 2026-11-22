@@ -3,10 +3,13 @@
 //   pristine repo        -> at least one check fails (there is something to do)
 //   reference solution   -> every check passes, on every repetition (no flaky checks)
 //   naive solution       -> fails exactly the checks named in task.json "naive.fails" and passes the rest
+// Grading is the runner's own (lib/grade.mjs), confinement included: a task that only passes unconfined fails here.
+// A task whose "requires" probe fails on this machine is skipped and reported, not counted as valid.
 // Usage: node bench/validate.mjs [all|dev|test|id,id] [--repeat N]
 import { cpSync, mkdtempSync, rmSync, existsSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
+import { mechanism } from './lib/confine.mjs';
 import { available, selectTasks, lintTask } from './lib/tasks.mjs';
 import { gradeWorkspace, overlay } from './lib/grade.mjs';
 
@@ -65,7 +68,8 @@ async function main() {
     for (const problem of problems) console.log(`    - ${problem}`);
     if (problems.length) bad += 1;
   }
-  console.log(`\n${tasks.length - bad - skipped}/${tasks.length} tasks valid${skipped ? `, ${skipped} skipped` : ''}`);
+  // A skipped task was not proven valid here; the count says so instead of passing it off as checked.
+  console.log(`\n${tasks.length - bad - skipped}/${tasks.length} tasks valid${skipped ? `, ${skipped} skipped (runtime requirement not met)` : ''}; checks ran ${mechanism() ? `confined (${mechanism()})` : 'UNCONFINED: no sandbox on this machine'}`);
   process.exit(bad ? 1 : 0);
 }
 

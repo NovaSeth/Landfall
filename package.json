@@ -9,7 +9,7 @@
     "node": ">=22"
   },
   "scripts": {
-    "test": "node --test tests/*.test.mjs && node bench/validate.mjs all --repeat 1",
+    "test": "node --test tests/*.test.mjs && node bench/validate.mjs all --repeat 2",
     "test:unit": "node --test tests/*.test.mjs",
     "bench:validate": "node bench/validate.mjs all",
     "bench": "node bench/run.mjs",
