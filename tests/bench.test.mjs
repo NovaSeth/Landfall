@@ -10,7 +10,7 @@ const bench = (name) => import(join(REPO_ROOT, 'bench', name));
 const { aggregate, bootstrapCI, signFlipP } = await bench('lib/stats.mjs');
 const { summarizeStream, reachesOut, discardReason, sessionEnv, sessionTotals, ENV_KEYS, denyRead, sessionSettings, treeHash } = await bench('lib/session.mjs');
 const { loadArms, stagePlugins, drain } = await bench('run.mjs');
-const { render, renderRun, renderHeadline, verdict, warnings, describe, splice, loadDiscards, calibrationFor, demote } = await bench('report.mjs');
+const { render, renderRun, renderHeadline, verdict, warnings, describe, splice, loadDiscards, calibrationFor, demote, merge } = await bench('report.mjs');
 const { lintTask, ceilingTasks, hiddenDirs, BENCH_ROOT } = await bench('lib/tasks.mjs');
 const { confine, mechanism, seatbeltProfile, bwrapArgs, runtimeDirs } = await bench('lib/confine.mjs');
 const { gradeWorkspace, quiet } = await bench('lib/grade.mjs');
@@ -717,7 +717,8 @@ test('graded code can write in its copy but not into the hidden checks or the pr
 test('each results set is read beside the calibration of its own model, and a written report sits under the heading it is written into', () => {
   const mine = grid(['t1'], ['bare'], [1, 2], () => true);
   const other = mine.map((r) => ({ ...r, model: 'another-model' }));
-  assert.equal(calibrationFor(mine, [other, mine]), mine);
+  assert.deepEqual(calibrationFor(mine, [other, mine]), mine);
+  assert.deepEqual(calibrationFor(mine, [mine, other, mine]), [...mine, ...mine], 'every calibration of that model, for tasks added later');
   assert.equal(calibrationFor(mine, [other]), null);
   assert.equal(calibrationFor(mine, []), null);
   assert.equal(demote('# A\n\n## B\ntext # not a heading\n### C\n', 2), '### A\n\n#### B\ntext # not a heading\n##### C\n');
@@ -758,4 +759,19 @@ test('with a key, the runner never has two items of one key in flight, and still
   const plain = [];
   await drain([1, 2, 3], 2, async (n) => { plain.push(n); });
   assert.deepEqual(plain.sort(), [1, 2, 3], 'without a key nothing changes');
+});
+
+test('result sets read as one keep the arms and the kinds of task that every set has', () => {
+  const first = [
+    ...grid(['small-1'], ['bare', 'landfall', 'landfall-2'], [1], () => true),
+    ...grid(['svc-1'], ['bare', 'landfall', 'landfall-2'], [1], () => false).map((r) => ({ ...r, category: 'scenario' })),
+  ];
+  const second = grid(['svc2-1', 'svc2-2'], ['bare', 'landfall'], [1], (task, arm) => arm === 'landfall').map((r) => ({ ...r, category: 'scenario' }));
+  const both = merge([first, second]);
+  assert.deepEqual([...new Set(both.map((r) => r.arm))].sort(), ['bare', 'landfall'], 'an arm that one set lacks is left out');
+  assert.deepEqual([...new Set(both.map((r) => r.task))].sort(), ['svc-1', 'svc2-1', 'svc2-2'], 'so is a kind of task that one set lacks');
+  assert.deepEqual(warnings(both), []);
+  const { summaries } = aggregate(both);
+  assert.deepEqual([summaries.landfall.tasks, summaries.landfall.solved.toFixed(3)], [3, (2 / 3).toFixed(3)]);
+  assert.deepEqual(merge([first]), first, 'one set is itself');
 });

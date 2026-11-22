@@ -5,6 +5,8 @@
 // --calibration adds, beside the tables over all tasks, the same tables over the tasks with headroom: those the
 // baseline arm did not solve in every calibration session. The verdict rule is evaluated over all tasks. It may be
 // repeated: each results directory is read beside the calibration that ran on its own model.
+// "dirA+dirB=Title" reads several directories as one set of the same kind of task: it keeps the arms and the kinds of
+// task (small, scenario) that every one of the directories has, so a second set of tasks can be read beside the first.
 // --write replaces the text between <!-- results:start --> and <!-- results:end --> in the file, so published numbers
 // are always the output of this script over committed result files.
 import { readdirSync, readFileSync, writeFileSync } from 'node:fs';
@@ -204,8 +206,21 @@ export function renderHeadline(records, { baseline = 'bare' } = {}) {
   return `${lines.join('\n')}\n`;
 }
 
-// The calibration that belongs to a set of records: the one run on the same model. Null when there is none.
-export const calibrationFor = (records, calibrations) => calibrations.find((c) => c[0]?.model === records[0]?.model) ?? null;
+// The calibration that belongs to a set of records: every calibration session run on the same model. Null when there is none.
+export function calibrationFor(records, calibrations) {
+  const same = calibrations.filter((c) => c[0]?.model === records[0]?.model).flat();
+  return same.length ? same : null;
+}
+
+// Several sets of records read as one: only the arms and the kinds of task that every set has are kept, so that each
+// arm is compared on the same tasks.
+export function merge(sets) {
+  const kind = (r) => (r.category === 'scenario' ? 'scenario' : 'small');
+  const inAll = (pick) => sets.map((set) => new Set(set.map(pick))).reduce((a, b) => new Set([...a].filter((x) => b.has(x))));
+  const arms = inAll((r) => r.arm);
+  const kinds = inAll(kind);
+  return sets.flat().filter((r) => arms.has(r.arm) && kinds.has(kind(r)));
+}
 
 // A rendered report with its headings moved n levels down, to sit under a heading of the document it is written into.
 export const demote = (text, n) => text.replace(/^#+ /gm, (marks) => '#'.repeat(n) + marks);
@@ -230,10 +245,19 @@ if (process.argv[1] && import.meta.url.endsWith(process.argv[1].split('/').pop()
   for (let dir = take('--calibration'); dir !== null; dir = take('--calibration')) calibrations.push(loadRecords(resolve(dir)));
   const json = args.includes('--json');
   const headline = args.includes('--headline'); // the compact table, one per directory
-  // Several result directories are reported one after another, never pooled. "dir=Title" gives a directory its heading.
-  const named = args.filter((a) => !a.startsWith('--')).map((a) => { const at = a.indexOf('='); return at < 0 ? { dir: resolve(a), title: null } : { dir: resolve(a.slice(0, at)), title: a.slice(at + 1) }; });
-  if (!named.length) named.push({ dir: resolve('.'), title: null });
-  const sets = named.map((n) => ({ ...n, records: loadRecords(n.dir), discards: loadDiscards(n.dir) }));
+  // Result sets are reported one after another. "dir=Title" gives a set its heading; "dirA+dirB" is one set (see above).
+  const named = args.filter((a) => !a.startsWith('--')).map((a) => {
+    const at = a.indexOf('=');
+    const dirs = (at < 0 ? a : a.slice(0, at)).split('+').map((dir) => resolve(dir));
+    return { dirs, dir: dirs.join(' + '), title: at < 0 ? null : a.slice(at + 1) };
+  });
+  if (!named.length) named.push({ dirs: [resolve('.')], dir: resolve('.'), title: null });
+  const sum = (counts) => counts.reduce((all, one) => { for (const [arm, n] of Object.entries(one)) all[arm] = (all[arm] ?? 0) + n; return all; }, {});
+  const sets = named.map((n) => {
+    const records = n.dirs.length > 1 ? merge(n.dirs.map(loadRecords)) : loadRecords(n.dirs[0]);
+    const arms = new Set(records.map((r) => r.arm));
+    return { ...n, records, discards: Object.fromEntries(Object.entries(sum(n.dirs.map(loadDiscards))).filter(([arm]) => arms.has(arm))) };
+  });
   for (const set of sets) if (!set.records.length) { console.error(`no result files in ${set.dir}`); process.exit(1); }
   const titled = (set) => set.title || sets.length > 1;
   const text = headline
