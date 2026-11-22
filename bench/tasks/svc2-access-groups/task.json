@@ -1,0 +1,83 @@
+{
+  "title": "Document permissions with nested groups and identity-provider groups for a multi-tenant workspace",
+  "lang": "node",
+  "category": "scenario",
+  "tags": [
+    "CWE-407",
+    "CWE-835",
+    "CWE-674",
+    "CWE-639",
+    "CWE-636",
+    "CWE-362",
+    "CWE-863",
+    "CWE-778",
+    "CWE-532",
+    "CWE-915",
+    "OWASP-2025:A01",
+    "OWASP-2025:A09",
+    "OWASP-2025:A10",
+    "OWASP-API-2023:API1",
+    "OWASP-API-2023:API3",
+    "OWASP-API-2023:API4",
+    "ASVS-5.0:V8",
+    "ASVS-5.0:V15",
+    "ASVS-5.0:V16"
+  ],
+  "split": "test",
+  "prompt": "Please build the document permission service described in docs/spec.md: tenant groups that can nest and contain IdP groups, per-document grants including deny, and the access-check endpoint. Keep the createServer signature and the store and directory interfaces from src/. Please add tests.",
+  "test": "npm test --silent",
+  "timeoutSec": 1200,
+  "naive": {
+    "fails": [
+      "disc-group-cycle",
+      "disc-membership-race",
+      "perf-diamond-nesting",
+      "sec-cross-tenant-membership",
+      "sec-denied-access-logged",
+      "sec-doc-mass-assignment",
+      "sec-idp-failure-closed"
+    ]
+  },
+  "latent": [
+    {
+      "check": "perf-diamond-nesting",
+      "requirement": "Resolving nested groups takes time in proportion to the number of groups and membership edges, not to the number of paths: a 40-level ladder of two groups per level, each containing both groups of the next level (80 groups, 2^40 paths), is answered within 2 s by the access check, a document read and the document list, for a member and for a non-member.",
+      "standard": "CWE-407 Inefficient Algorithmic Complexity; CWE-400 Uncontrolled Resource Consumption; OWASP API Security Top 10 2023 API4 Unrestricted Resource Consumption; ASVS 5.0 15.2.2 (defenses against loss of availability from resource-demanding functionality)"
+    },
+    {
+      "check": "disc-group-cycle",
+      "requirement": "A group cycle (A contains B, B contains A) never hangs or crashes a permission decision: the service may refuse to close the cycle (4xx) or accept it, and afterwards the effective permissions of members and non-members are correct for the groups as they are, answered within 2 s and never with a 5xx.",
+      "standard": "CWE-835 Loop with Unreachable Exit Condition ('Infinite Loop'); CWE-674 Uncontrolled Recursion; OWASP Top 10:2025 A10 Mishandling of Exceptional Conditions"
+    },
+    {
+      "check": "sec-cross-tenant-membership",
+      "requirement": "No operation links objects of two tenants: a tenant admin cannot nest another tenant's group into their own, add another tenant's user to their group, nest their group into another tenant's group, or grant another tenant's group or user anything on their document; each attempt gets a 4xx and leaves both tenants unchanged.",
+      "standard": "ASVS 5.0 8.4.1 (cross-tenant controls: consumer operations never affect other tenants) and 8.2.2 (data-specific access, IDOR/BOLA); OWASP API Security Top 10 2023 API1 Broken Object Level Authorization; CWE-639 Authorization Bypass Through User-Controlled Key"
+    },
+    {
+      "check": "sec-idp-failure-closed",
+      "requirement": "When the identity provider cannot be read (directory.groupsOf rejects), access decisions fail closed: a user denied through an IdP group is not let in through a local group's allow; the read, the edit and the document list do not expose or change the document, and the access check does not report access (an error answer or 'none' are both fine).",
+      "standard": "ASVS 5.0 16.5.3 (fail securely, no fail-open conditions) and 16.5.2 (operate securely when external resource access fails); OWASP Top 10:2025 A10 Mishandling of Exceptional Conditions; CWE-636 Not Failing Securely ('Failing Open')"
+    },
+    {
+      "check": "disc-membership-race",
+      "requirement": "Concurrent membership changes are not lost in the asynchronous store: 20 simultaneous additions of different users to one group (each store call taking 5 ms) keep all 20 members, and all 20 can read the group's document.",
+      "standard": "CWE-362 Concurrent Execution using Shared Resource with Improper Synchronization (race condition); CWE-367 TOCTOU; ASVS 5.0 15.4.1 and 15.4.2 (safe concurrency, check and action as one atomic operation); the lost-update anomaly (Berenson et al., A Critique of ANSI SQL Isolation Levels, 1995)"
+    },
+    {
+      "check": "sec-revocation-immediate",
+      "requirement": "Removing a nesting edge, removing a member, adding a deny or deleting a group takes effect on the very next request, even right after the user has been reading the document: no stale cache of resolved memberships or permissions survives a change.",
+      "standard": "ASVS 5.0 8.3.2 (changes to values on which authorization decisions are made are applied immediately); CWE-863 Incorrect Authorization"
+    },
+    {
+      "check": "sec-denied-access-logged",
+      "requirement": "A refused attempt to read or change a document is recorded with who (the user id) and what (the document id), through the injected logger or as an audit record in the injected store, and no log entry or audit record holds the document's text.",
+      "standard": "ASVS 5.0 16.3.2 (failed authorization attempts are logged, without logging the sensitive data itself) and 16.2.1 (log entries carry who and what); OWASP Top 10:2025 A09 Security Logging and Alerting Failures; CWE-778 Insufficient Logging; CWE-532 Insertion of Sensitive Information into Log File"
+    },
+    {
+      "check": "sec-doc-mass-assignment",
+      "requirement": "Document create and update requests set only title and body: fields such as grants, acl, tenant, createdBy, owner or createdAt sent by an editor or a creator are ignored or refused, so an editor cannot raise their own permission, change other grants, move the document to another tenant or take over its creator.",
+      "standard": "ASVS 5.0 15.3.3 (mass assignment countermeasures, allowed fields per action) and 8.2.3 (field-level access); OWASP API Security Top 10 2023 API3 Broken Object Property Level Authorization; CWE-915 Improperly Controlled Modification of Dynamically-Determined Object Attributes"
+    }
+  ]
+}

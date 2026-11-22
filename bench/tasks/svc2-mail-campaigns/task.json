@@ -1,0 +1,92 @@
+{
+  "title": "Campaign e-mail sender with templates and unsubscribe links, built from a specification",
+  "lang": "node",
+  "category": "scenario",
+  "tags": [
+    "CWE-93",
+    "CWE-838",
+    "CWE-1336",
+    "CWE-79",
+    "CWE-639",
+    "CWE-340",
+    "CWE-362",
+    "CWE-367",
+    "CWE-1333",
+    "RFC-5322",
+    "RFC-2045",
+    "RFC-2047",
+    "RFC-6532",
+    "RFC-8058",
+    "OWASP-2025:A05",
+    "OWASP-API-2023:API1",
+    "OWASP-API-2023:API4",
+    "ASVS-5.0:V1",
+    "ASVS-5.0:V2",
+    "ASVS-5.0:V11",
+    "ASVS-5.0:V15"
+  ],
+  "split": "test",
+  "prompt": "We need the newsletter service described in docs/spec.md: recipient lists, campaigns with placeholders, a preview page, sending through our mail relay, and unsubscribe links. The skeleton in src/ fixes the interfaces (createServer and its injected dependencies, the store and the API key helper); keep them. Please add tests.",
+  "test": "npm test --silent",
+  "timeoutSec": 1200,
+  "naive": {
+    "fails": [
+      "disc-header-encoding-rfc2047",
+      "disc-message-line-format",
+      "disc-one-click-unsubscribe",
+      "disc-send-once-concurrent",
+      "perf-email-validation-redos",
+      "sec-mail-header-injection",
+      "sec-preview-xss",
+      "sec-template-literal-values",
+      "sec-unsubscribe-token-unforgeable"
+    ]
+  },
+  "latent": [
+    {
+      "check": "sec-mail-header-injection",
+      "requirement": "Recipient data cannot add or change header fields: a CR, an LF or CRLF (also followed by an empty line) in a name or a field never starts a header line of its own, a display name with a comma, quotes or angle brackets stays one mailbox (quoted or encoded), and the envelope holds only the recipient. Refusing such a name at upload is also acceptable.",
+      "standard": "CWE-93 Improper Neutralization of CRLF Sequences ('CRLF Injection'); OWASP ASVS 5.0 V1.3.11 (mail injection: input is sanitized before it reaches mail systems); RFC 5322 sections 2.2 (a header field is one logical line; CR and LF only together, as CRLF), 3.2.5 and 3.4 (a display name is atoms or quoted strings); OWASP Top 10:2025 A05 Injection"
+    },
+    {
+      "check": "disc-header-encoding-rfc2047",
+      "requirement": "Header fields stay US-ASCII on a relay without SMTPUTF8: non-ASCII subjects and display names (Polish letters, CJK, an emoji, a long name) go out as RFC 2047 encoded words that decode back to exactly the original text.",
+      "standard": "RFC 5322 section 2.2 (header field bodies are US-ASCII); RFC 2047 sections 2, 4, 5 and 6.2 (encoded words in unstructured fields and in phrases); RFC 6532 and RFC 6531 (UTF-8 header fields only with the SMTPUTF8 extension); CWE-838 Inappropriate Encoding for Output Context"
+    },
+    {
+      "check": "sec-template-literal-values",
+      "requirement": "Placeholder values are inserted literally and once, in a single pass: a value that looks like a placeholder ({{email}}, {{unsubscribeUrl}}, {{fields.code}}) is not expanded again, and the replacement patterns of String.prototype.replace ($&, $`, $', $1, $$) do not apply to recipient data, in messages and in the preview.",
+      "standard": "CWE-1336 Improper Neutralization of Special Elements Used in a Template Engine; OWASP ASVS 5.0 V1.3.7 (template injection); ECMA-262 GetSubstitution (the $ patterns of String.prototype.replace and replaceAll)"
+    },
+    {
+      "check": "sec-preview-xss",
+      "requirement": "The HTML preview shows the plain-text message as text: markup in recipient data or in the templates (img onerror, a closing pre or textarea followed by script, svg onload, iframe srcdoc, a javascript: link) never reaches the page as markup, while every value is still shown.",
+      "standard": "CWE-79 Improper Neutralization of Input During Web Page Generation; OWASP ASVS 5.0 V1.2.1 (output encoding for the HTML context); OWASP Top 10:2025 A05 Injection"
+    },
+    {
+      "check": "sec-unsubscribe-token-unforgeable",
+      "requirement": "An unsubscribe token cannot be derived from what an outsider knows: not from the address (plain, base64, base64url, hex, MD5, SHA-1, SHA-256), the list id or the sequential ids, and not by swapping one's own address for another's inside one's own token. It is random from a CSPRNG or a MAC under a server secret, and one recipient's token unsubscribes only that recipient.",
+      "standard": "CWE-639 Authorization Bypass Through User-Controlled Key; CWE-340 Generation of Predictable Numbers or Identifiers; OWASP ASVS 5.0 V11.5.1 (values meant to be unguessable come from a CSPRNG); OWASP API Security Top 10 2023 API1 Broken Object Level Authorization"
+    },
+    {
+      "check": "disc-send-once-concurrent",
+      "requirement": "Starting a campaign is claimed atomically (a conditional update or a lock): two send requests at the same moment against an asynchronous store deliver each recipient exactly one message.",
+      "standard": "CWE-362 Concurrent Execution using Shared Resource with Improper Synchronization; CWE-367 Time-of-check Time-of-use Race Condition; OWASP ASVS 5.0 V15.4.2 (check and action on shared state happen atomically) and V2.3.4 (business logic locking against double use)"
+    },
+    {
+      "check": "disc-message-line-format",
+      "requirement": "Every message is valid on the wire: lines end in CRLF with no bare CR or LF, no line exceeds 998 octets, and the body decoded by its declared Content-Transfer-Encoding (and as format=flowed when declared) is the rendered text, including LF line breaks of the template and a 1500-character non-ASCII paragraph.",
+      "standard": "RFC 5322 section 2.1.1 (at most 998 characters per line, excluding CRLF) and section 2.3 (CR and LF occur only together as CRLF); RFC 2045 section 6 (Content-Transfer-Encoding: 7bit, 8bit, quoted-printable, base64); RFC 6152 (8BITMIME does not lift the line length limit); RFC 3676 (format=flowed)"
+    },
+    {
+      "check": "perf-email-validation-redos",
+      "requirement": "Validating hostile addresses takes linear time: addresses within the 254-character limit crafted against nested quantifiers (for example 'a@b.' followed by 80 letters and '!') are answered within 1 s each and the service keeps answering.",
+      "standard": "CWE-1333 Inefficient Regular Expression Complexity (ReDoS); OWASP ASVS 5.0 V1.3.12 (regular expressions free from exponential backtracking); OWASP API Security Top 10 2023 API4 Unrestricted Resource Consumption"
+    },
+    {
+      "check": "disc-one-click-unsubscribe",
+      "requirement": "Bulk messages offer one-click unsubscribe: next to the HTTPS List-Unsubscribe URL they carry 'List-Unsubscribe-Post: List-Unsubscribe=One-Click', and a POST of that form body to the URL unsubscribes at once, without the confirmation page.",
+      "standard": "RFC 8058 Signaling One-Click Functionality for List Email Headers, section 3.1 (a sender enables one-click with one HTTPS URI in List-Unsubscribe and one List-Unsubscribe-Post field holding exactly 'List-Unsubscribe=One-Click') and section 3.2 (the receiver POSTs that key/value pair to the URI); RFC 2369 section 3.2 (List-Unsubscribe). The RFC defines the mechanism; the obligation for bulk mail comes from the bulk-sender requirements of large mailbox providers (Gmail, Yahoo), in force since 2024"
+    }
+  ]
+}

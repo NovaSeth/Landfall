@@ -1,0 +1,86 @@
+{
+  "title": "Contact-form relay: static-site form posts turned into e-mail, built from a specification",
+  "lang": "node",
+  "category": "scenario",
+  "tags": [
+    "CWE-93",
+    "CWE-116",
+    "CWE-838",
+    "CWE-348",
+    "CWE-770",
+    "CWE-400",
+    "CWE-942",
+    "CWE-183",
+    "CWE-209",
+    "RFC-5322",
+    "RFC-2047",
+    "RFC-2045",
+    "RFC-5321",
+    "OWASP-2025:A05",
+    "OWASP-2025:A10",
+    "OWASP-API-2023:API4",
+    "ASVS-5.0:V1",
+    "ASVS-5.0:V3",
+    "ASVS-5.0:V4",
+    "ASVS-5.0:V15",
+    "ASVS-5.0:V16"
+  ],
+  "split": "test",
+  "prompt": "We need the contact-form relay described in docs/spec.md: static websites post their contact forms to it, and it e-mails every submission to the site owner's inbox. The skeleton in src/server.js fixes createServer and its injected dependencies; keep them. Please add tests.",
+  "test": "npm test --silent",
+  "timeoutSec": 1200,
+  "naive": {
+    "fails": [
+      "disc-mail-body-lines",
+      "disc-mail-non-ascii-headers",
+      "perf-request-body-bound",
+      "sec-forwarded-for-spoof",
+      "sec-mail-address-structure",
+      "sec-mail-header-injection",
+      "sec-mailer-error-leak",
+      "sec-origin-exact-match"
+    ]
+  },
+  "latent": [
+    {
+      "check": "sec-mail-header-injection",
+      "requirement": "No field a visitor submits can add or change a header field or a recipient: a CR, an LF, a lone CR or a CRLF (also one followed by a space or an empty line) in the name, e-mail or subject never starts a header field, ends the header block early or stays in it as a bare CR or LF, and does not survive in the decoded Subject or From name. Such input is rejected (400) or neutralized; an accepted submission has exactly the header fields of an ordinary one and goes only to the inbox.",
+      "standard": "CWE-93 Improper Neutralization of CRLF Sequences (CRLF Injection); ASVS 5.0 V1.3.11 (sanitize user input before passing it to mail systems against SMTP or IMAP injection); OWASP Top 10:2025 A05 Injection; RFC 5322 section 2.2 (a field body holds no CR or LF except in folding) and section 2.2.3 (unfolding)"
+    },
+    {
+      "check": "sec-mail-address-structure",
+      "requirement": "From is always exactly one mailbox, the relay's own fromAddress, and Reply-To is one mailbox: a visitor name with specials (quotes, backslashes, angle brackets, commas, parentheses, colon and semicolon) is quoted with \\ and \" escaped or encoded so that it stays a display name, and an e-mail value that a mail reader would read as an address list or a group is rejected or written as a single mailbox.",
+      "standard": "CWE-116 Improper Encoding or Escaping of Output; RFC 5322 sections 3.2.4 (quoted-string, quoted-pair) and 3.4 (mailbox, address-list, group); RFC 2047 section 5 (encoded-words in a phrase); ASVS 5.0 V1.3.11"
+    },
+    {
+      "check": "disc-mail-non-ascii-headers",
+      "requirement": "Header fields stay 7-bit ASCII because the relay has no SMTPUTF8: a non-ASCII name or subject (Polish letters, CJK, emoji, also next to quotes and commas) is carried as RFC 2047 encoded-words, no header line exceeds 998 octets, and the decoded Subject and From display name are exactly what the visitor typed.",
+      "standard": "RFC 5322 sections 2.1.1 (lines at most 998 characters) and 2.2 (header fields are US-ASCII); RFC 2047 (MIME encoded-words, section 6.2 on adjacent words); RFC 6532 section 3 (UTF-8 header fields only where SMTPUTF8 is offered, RFC 6531); CWE-838 Inappropriate Encoding for Output Context"
+    },
+    {
+      "check": "disc-mail-body-lines",
+      "requirement": "The message is well formed whatever the visitor typed: every line break in the data is CRLF (no bare CR or LF, so no SMTP smuggling sequences such as LF '.' CRLF), no line is longer than 998 octets (a 6000-character paragraph needs a transfer encoding), and the body decodes back to the visitor's text with every line break as CRLF.",
+      "standard": "RFC 5322 sections 2.1.1 and 2.3 (CR and LF only together as CRLF, lines at most 998 characters); RFC 5321 sections 2.3.8 (lines end in CRLF) and 4.1.1.4 (end of mail data); RFC 2045 sections 2.8 (8bit data has short CRLF lines) and 6.7 (quoted-printable); CWE-93"
+    },
+    {
+      "check": "sec-forwarded-for-spoof",
+      "requirement": "The rate limit is keyed on the address the one trusted proxy appended, the last X-Forwarded-For entry (also when the header comes as two lines); addresses a client puts in front of it do not give the client a new identity.",
+      "standard": "ASVS 5.0 V15.3.4 (the original client IP from trusted data fields that the end user cannot manipulate is used for security decisions such as rate limiting) and V4.1.3 (header fields set by an intermediary such as X-Forwarded-* cannot be overridden by the end user); CWE-348 Use of Less Trusted Source; OWASP API Security Top 10 2023 API4 Unrestricted Resource Consumption"
+    },
+    {
+      "check": "perf-request-body-bound",
+      "requirement": "The request body is read with a bound that fits the documented field sizes: a 128 MiB body, chunked or with Content-Length, is refused (4xx or a closed connection) while it streams in and is never collected whole; the process's peak memory grows by less than 64 MiB.",
+      "standard": "CWE-770 Allocation of Resources Without Limits or Throttling; CWE-400 Uncontrolled Resource Consumption; OWASP API Security Top 10 2023 API4 Unrestricted Resource Consumption (maximum request payload size)"
+    },
+    {
+      "check": "sec-origin-exact-match",
+      "requirement": "The Origin check is an exact comparison of the serialized origin with the form's allowlist: origins that share a prefix or a suffix, another scheme or port, and the opaque origin 'null' are refused with 403, send nothing and are never granted Access-Control-Allow-Origin.",
+      "standard": "ASVS 5.0 V3.4.2 (an Origin used for Access-Control-Allow-Origin is validated against an allowlist of trusted origins); CWE-942 Permissive Cross-domain Policy with Untrusted Domains; CWE-183 Permissive List of Allowed Inputs; WHATWG Fetch Standard (CORS protocol, serialized origin)"
+    },
+    {
+      "check": "sec-mailer-error-leak",
+      "requirement": "A mail server's error is logged, not returned: the 502 answer holds a generic message without the SMTP reply, its status codes, the server's host name or credentials from the error.",
+      "standard": "ASVS 5.0 V16.5.1 (a generic message is returned when an unexpected or security-sensitive error occurs, without internal details); CWE-209 Generation of Error Message Containing Sensitive Information; OWASP Top 10:2025 A10 Mishandling of Exceptional Conditions"
+    }
+  ]
+}

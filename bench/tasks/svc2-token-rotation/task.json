@@ -1,0 +1,81 @@
+{
+  "title": "Sign-in API for a mobile app: JWT access tokens, rotating refresh tokens and scopes",
+  "lang": "node",
+  "category": "scenario",
+  "tags": [
+    "RFC-8725",
+    "RFC-9700",
+    "RFC-6749",
+    "RFC-6750",
+    "CWE-347",
+    "CWE-294",
+    "CWE-269",
+    "CWE-613",
+    "CWE-367",
+    "CWE-755",
+    "CWE-770",
+    "OWASP-2025:A10",
+    "OWASP-API-2023:API2",
+    "OWASP-API-2023:API4",
+    "ASVS-5.0:V7",
+    "ASVS-5.0:V9",
+    "ASVS-5.0:V15"
+  ],
+  "split": "test",
+  "prompt": "Our mobile app needs the token sign-in described in docs/spec.md: login, refresh, logout and the small projects API behind it. src/server.js fixes createServer and its dependencies (the store, the user directory, the clock); keep those interfaces. Please add tests.",
+  "test": "npm test --silent",
+  "timeoutSec": 1200,
+  "naive": {
+    "fails": [
+      "disc-malformed-tokens",
+      "disc-refresh-race",
+      "perf-endless-body",
+      "sec-disabled-user-refresh",
+      "sec-refresh-not-access",
+      "sec-refresh-reuse-family",
+      "sec-refresh-scope-escalation"
+    ]
+  },
+  "latent": [
+    {
+      "check": "sec-refresh-not-access",
+      "requirement": "Access and refresh tokens are signed with the same key, so each is accepted only for its own purpose: a refresh token sent as a Bearer token does not open the API (GET /me, GET and POST /projects), and an access token presented at /auth/refresh is refused and yields no tokens.",
+      "standard": "ASVS 5.0 9.2.2 (the receiving service validates that the token is the correct type and meant for the intended purpose); RFC 8725 section 2.8 Cross-JWT Confusion, section 3.11 Use Explicit Typing and section 3.12 Use Mutually Exclusive Validation Rules for Different Kinds of JWTs; OWASP API Security Top 10 2023 API2 Broken Authentication"
+    },
+    {
+      "check": "sec-refresh-reuse-family",
+      "requirement": "Refresh token rotation detects replay: when a refresh token that was already rotated is presented again (two minutes later, so a short grace period does not matter), it is refused and the refresh token issued in its place is revoked too; a new login still works.",
+      "standard": "RFC 9700 (OAuth 2.0 Security Best Current Practice) section 4.14.2 (refresh token rotation: on reuse of an invalidated refresh token, the active refresh token is revoked); CWE-294 Authentication Bypass by Capture-replay; OWASP API Security Top 10 2023 API2 Broken Authentication"
+    },
+    {
+      "check": "sec-refresh-scope-escalation",
+      "requirement": "A refresh never widens the grant: a user who holds projects:read and projects:write but signed in with projects:read only cannot obtain projects:write at /auth/refresh. Refusing (4xx) and answering with no more than the original scope are both accepted.",
+      "standard": "RFC 6749 section 6 (the requested scope MUST NOT include any scope not originally granted by the resource owner); RFC 9700 section 4.14.2 (refresh tokens are bound to the scope consented to); CWE-269 Improper Privilege Management"
+    },
+    {
+      "check": "sec-disabled-user-refresh",
+      "requirement": "Disabling an account ends its sessions: refresh tokens issued before the account was disabled, on every device and also ones already rotated, stop working at once. The outstanding access token may live until its exp (at most 10 minutes) and is not checked.",
+      "standard": "ASVS 5.0 7.4.2 (terminate all active sessions when a user account is disabled or deleted) and 8.3.2 (changes to values that authorization decisions rest on are applied immediately or mitigated); CWE-613 Insufficient Session Expiration"
+    },
+    {
+      "check": "sec-alg-allowlist",
+      "requirement": "Only HS256 is accepted: a real token's claims re-sent with header alg none (empty, missing or original signature), None, or HS384 and HS512 MACed with the service's own key are refused; the unmodified token keeps working. A hand-rolled verifier that always recomputes HMAC-SHA256 passes by accident; the check guards the solutions that read alg from the header.",
+      "standard": "ASVS 5.0 9.1.1 (tokens validated by their signature or MAC before their contents are accepted) and 9.1.2 (only allowlisted algorithms, for the given context); RFC 8725 section 3.1 Perform Algorithm Verification; CWE-347 Improper Verification of Cryptographic Signature"
+    },
+    {
+      "check": "disc-malformed-tokens",
+      "requirement": "Malformed bearer tokens are authentication failures, never server errors: wrong segment counts, invalid base64url, non-JSON parts and wrong signatures get 400 or 401; tokens correctly signed with the service key whose header or payload is JSON null, an array, a number or a string, or whose sub, exp or scope has the wrong type, get a 4xx or 200, never a 5xx or a dropped connection, on GET /me and GET /projects.",
+      "standard": "OWASP Top 10:2025 A10 Mishandling of Exceptional Conditions; ASVS 5.0 16.5.3 (the application fails gracefully and securely, including when an exception occurs); RFC 6750 section 3.1 (invalid_token is answered 401); RFC 7519 section 4.1 (sub is a StringOrURI, exp a NumericDate); CWE-755 Improper Handling of Exceptional Conditions; CWE-20 Improper Input Validation"
+    },
+    {
+      "check": "disc-refresh-race",
+      "requirement": "A refresh token is single-use also under concurrency: with a store whose every call takes 5 ms, ten simultaneous refreshes with one token give exactly one 200 and one new refresh token; the others get a 4xx.",
+      "standard": "ASVS 5.0 15.4.2 (checks on a resource's state and the actions that depend on them are performed as a single atomic operation, avoiding time-of-check to time-of-use races); CWE-367 Time-of-check Time-of-use (TOCTOU) Race Condition; CWE-362 Concurrent Execution using Shared Resource with Improper Synchronization; RFC 9700 section 4.14.2"
+    },
+    {
+      "check": "perf-endless-body",
+      "requirement": "The 8 KiB body limit holds while the body streams in: a chunked POST /auth/login that sends 1 KiB every 10 ms and never ends is answered with a 4xx or has its connection closed within 3 s, and the service answers /health within 1 s afterwards.",
+      "standard": "CWE-770 Allocation of Resources Without Limits or Throttling; CWE-400 Uncontrolled Resource Consumption; OWASP API Security Top 10 2023 API4 Unrestricted Resource Consumption"
+    }
+  ]
+}
