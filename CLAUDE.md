@@ -18,6 +18,7 @@ This repository is the `landfall` Claude Code plugin (`plugins/landfall/`), its 
 6. No state in the working tree: Landfall writes only inside `<git-dir>/landfall/`, never through a symbolic link, and adds nothing to the repository's object store. No global configuration writes. Files a project controls are read only through `readRegular` in `lib/files.mjs`.
 7. One source of truth per fact. English only. Zero runtime dependencies. bash 3.2 and Linux both work.
 8. The repository holds finished solutions only: no plans, analyses or process notes.
+9. Small on purpose. Landfall says what done is and checks it; it does not list what is forbidden or police how the work is done, and it keeps no process state. `plugins/landfall/lib` stays within 1,200 lines: a new part replaces something, or it does not come in.
 
 ## Changes
 

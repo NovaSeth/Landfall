@@ -61,6 +61,12 @@ test('git is started in one place, and files a project controls are read in one 
   for (const name of ['cli.mjs', 'hooks.mjs']) assert.doesNotMatch(readFileSync(join(lib, name), 'utf8'), /readFileSync\((?!join\((?:ROOT|PLUGIN_ROOT),)/, name);
 });
 
+test('the library stays small: at most 1,200 lines', () => {
+  const dir = join(PLUGIN, 'lib');
+  const lines = readdirSync(dir).filter((f) => f.endsWith('.mjs')).reduce((n, f) => n + readFileSync(join(dir, f), 'utf8').split('\n').length - 1, 0);
+  assert.ok(lines <= 1200, `plugins/landfall/lib has ${lines} lines: a new part replaces something (CLAUDE.md, constraint 9)`);
+});
+
 test('the always-on text stays small: rules under 190 words, one-sentence descriptions', () => {
   const rules = readFileSync(join(PLUGIN, 'rules.md'), 'utf8');
   assert.ok(words(rules) <= 190, `rules.md has ${words(rules)} words`);
