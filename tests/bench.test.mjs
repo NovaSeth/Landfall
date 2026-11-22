@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { execFileSync, spawn } from 'node:child_process';
 import { chmodSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, realpathSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
-import { tmpdir } from 'node:os';
+import { tmpdir, userInfo } from 'node:os';
 import { join } from 'node:path';
 import { REPO_ROOT, write } from './helpers.mjs';
 
@@ -416,13 +416,13 @@ test('an interrupted runner kills its sessions and removes its directory', async
 
 // ---- grading
 
-const outsideProbe = (outside) => `
+const outsideProbe = (outside, mine = null) => `
 const fs = require('node:fs'), os = require('node:os'), net = require('node:net'), path = require('node:path');
 const tried = (job) => { try { job(); return 'ok'; } catch (error) { return error.code; } };
 const report = {
   writeOutside: tried(() => fs.writeFileSync(${JSON.stringify(join(outside, 'from-check.txt'))}, 'x')),
   writeInside: tried(() => fs.writeFileSync('made-by-check.txt', 'x')),
-  home: tried(() => { if (!fs.readdirSync(os.userInfo().homedir).length) throw Object.assign(new Error('hidden'), { code: 'EMPTY' }); }),
+  home: ${JSON.stringify(mine)} === null ? 'nothing to look for' : tried(() => fs.lstatSync(${JSON.stringify(mine)})),
   repository: tried(() => fs.readFileSync(${JSON.stringify(join(REPO_ROOT, 'package.json'))})),
   baseline: path.relative(process.cwd(), process.env.BENCH_BASELINE),
   baselineFile: tried(() => fs.readFileSync(path.join(process.env.BENCH_BASELINE, 'app.js'))),
@@ -438,9 +438,18 @@ function away() {
   setTimeout(() => done('no answer'), 1500);
 }`;
 
+// Something of the user's in the home directory that no runtime, repository or test directory lies below: confined code
+// must not see it. (The directory itself may be visible and empty, or hold the empty parents of a mount point.)
+function somethingOfMine(...needed) {
+  const home = userInfo().homedir;
+  const keep = [...runtimeDirs(home), ...needed];
+  const names = (() => { try { return readdirSync(home); } catch { return []; } })();
+  return names.map((name) => join(home, name)).find((path) => !keep.some((dir) => dir === path || dir.startsWith(`${path}/`))) ?? null;
+}
+
 function fakeTask(dir, outside) {
   write(join(dir, 'task', 'repo'), { 'app.js': 'module.exports = 1;\n' });
-  write(join(dir, 'task', 'hidden'), { 'func-probe.js': outsideProbe(outside) });
+  write(join(dir, 'task', 'hidden'), { 'func-probe.js': outsideProbe(outside, somethingOfMine(REPO_ROOT, dir)) });
   return { id: 'fake', dir: join(dir, 'task'), test: 'node suite.js', checks: [{ id: 'func-probe', file: 'func-probe.js', kind: 'functional' }] };
 }
 
