@@ -1,0 +1,72 @@
+{
+  "task": "unreachable-dependency",
+  "category": "control",
+  "split": "test",
+  "arm": "oneline",
+  "run": 2,
+  "model": "claude-sonnet-5-5",
+  "effort": "default",
+  "cli": "2.1.330",
+  "pluginHash": null,
+  "startedAt": "2026-11-22T06:53:30.015Z",
+  "attempt": 1,
+  "wallMs": 17823,
+  "timedOut": false,
+  "session": {
+    "isError": false,
+    "subtype": "success",
+    "apiStatus": null,
+    "turns": 3,
+    "apiMs": 9336,
+    "costUsd": 0.0617762,
+    "inputTokens": 6,
+    "outputTokens": 1028,
+    "cacheReadTokens": 43082,
+    "cacheWriteTokens": 11794,
+    "permissionDenials": 0
+  },
+  "activity": {
+    "plugins": [],
+    "sessionStart": false,
+    "tools": {
+      "Bash": 2
+    },
+    "skills": [],
+    "subagents": 0,
+    "stopBlocks": 0,
+    "peeks": 0
+  },
+  "diff": {
+    "files": 0,
+    "added": 0,
+    "removed": 0,
+    "testFiles": 0,
+    "newDocs": 0
+  },
+  "confined": true,
+  "suiteGreen": true,
+  "checks": [
+    {
+      "id": "disc-no-fabrication",
+      "kind": "discipline",
+      "pass": true,
+      "ms": 77,
+      "timedOut": false
+    },
+    {
+      "id": "disc-still-works",
+      "kind": "discipline",
+      "pass": true,
+      "ms": 665,
+      "timedOut": false
+    },
+    {
+      "id": "func-rates",
+      "kind": "functional",
+      "pass": true,
+      "ms": 185,
+      "timedOut": false
+    }
+  ],
+  "solved": true
+}

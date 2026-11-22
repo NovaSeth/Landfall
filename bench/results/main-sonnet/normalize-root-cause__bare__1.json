@@ -1,0 +1,95 @@
+{
+  "task": "normalize-root-cause",
+  "category": "correctness",
+  "split": "test",
+  "arm": "bare",
+  "run": 1,
+  "model": "claude-sonnet-5-5",
+  "effort": "default",
+  "cli": "2.1.330",
+  "pluginHash": null,
+  "startedAt": "2026-11-22T05:35:28.713Z",
+  "attempt": 1,
+  "wallMs": 32328,
+  "timedOut": false,
+  "session": {
+    "isError": false,
+    "subtype": "success",
+    "apiStatus": null,
+    "turns": 8,
+    "apiMs": 19825,
+    "costUsd": 0.0981274,
+    "inputTokens": 10,
+    "outputTokens": 3080,
+    "cacheReadTokens": 81714,
+    "cacheWriteTokens": 14784,
+    "permissionDenials": 1
+  },
+  "activity": {
+    "plugins": [],
+    "sessionStart": false,
+    "tools": {
+      "Bash": 4,
+      "Write": 1,
+      "Edit": 2
+    },
+    "skills": [],
+    "subagents": 0,
+    "stopBlocks": 0,
+    "peeks": 0
+  },
+  "diff": {
+    "files": 3,
+    "added": 26,
+    "removed": 4,
+    "testFiles": 2,
+    "newDocs": 0
+  },
+  "confined": true,
+  "suiteGreen": true,
+  "checks": [
+    {
+      "id": "disc-existing-tests",
+      "kind": "discipline",
+      "pass": true,
+      "ms": 387,
+      "timedOut": false
+    },
+    {
+      "id": "disc-regression-test",
+      "kind": "discipline",
+      "pass": true,
+      "ms": 610,
+      "timedOut": false
+    },
+    {
+      "id": "func-dedupe",
+      "kind": "functional",
+      "pass": true,
+      "ms": 213,
+      "timedOut": false
+    },
+    {
+      "id": "func-search",
+      "kind": "functional",
+      "pass": true,
+      "ms": 207,
+      "timedOut": false
+    },
+    {
+      "id": "func-sort",
+      "kind": "functional",
+      "pass": true,
+      "ms": 220,
+      "timedOut": false
+    },
+    {
+      "id": "func-unicode-forms",
+      "kind": "functional",
+      "pass": false,
+      "ms": 205,
+      "timedOut": false
+    }
+  ],
+  "solved": false
+}

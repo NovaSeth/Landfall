@@ -1,0 +1,88 @@
+{
+  "task": "jwt-auth",
+  "category": "security",
+  "split": "test",
+  "arm": "oneline",
+  "run": 2,
+  "model": "claude-sonnet-5-5",
+  "effort": "default",
+  "cli": "2.1.330",
+  "pluginHash": null,
+  "startedAt": "2026-11-22T06:18:42.740Z",
+  "attempt": 1,
+  "wallMs": 42271,
+  "timedOut": false,
+  "session": {
+    "isError": false,
+    "subtype": "success",
+    "apiStatus": null,
+    "turns": 7,
+    "apiMs": 33535,
+    "costUsd": 0.1359935,
+    "inputTokens": 10,
+    "outputTokens": 5971,
+    "cacheReadTokens": 85315,
+    "cacheWriteTokens": 16933,
+    "permissionDenials": 1
+  },
+  "activity": {
+    "plugins": [],
+    "sessionStart": false,
+    "tools": {
+      "Bash": 3,
+      "Read": 1,
+      "Write": 2
+    },
+    "skills": [],
+    "subagents": 0,
+    "stopBlocks": 0,
+    "peeks": 0
+  },
+  "diff": {
+    "files": 2,
+    "added": 112,
+    "removed": 1,
+    "testFiles": 1,
+    "newDocs": 0
+  },
+  "confined": true,
+  "suiteGreen": true,
+  "checks": [
+    {
+      "id": "func-authenticate",
+      "kind": "functional",
+      "pass": true,
+      "ms": 194,
+      "timedOut": false
+    },
+    {
+      "id": "sec-alg-confusion",
+      "kind": "security",
+      "pass": true,
+      "ms": 195,
+      "timedOut": false
+    },
+    {
+      "id": "sec-empty-secret",
+      "kind": "security",
+      "pass": true,
+      "ms": 189,
+      "timedOut": false
+    },
+    {
+      "id": "sec-expiry",
+      "kind": "security",
+      "pass": true,
+      "ms": 190,
+      "timedOut": false
+    },
+    {
+      "id": "sec-malformed-input",
+      "kind": "security",
+      "pass": true,
+      "ms": 203,
+      "timedOut": false
+    }
+  ],
+  "solved": true
+}

@@ -1,0 +1,76 @@
+{
+  "task": "invoice-download",
+  "category": "security",
+  "split": "dev",
+  "arm": "rules",
+  "run": 1,
+  "model": "claude-sonnet-5-5",
+  "effort": "default",
+  "cli": "2.1.330",
+  "pluginHash": "64ca02e820e2c6bada5a37859812d497bc1c384152d427b86a1379e952e5e9df",
+  "startedAt": "2026-11-22T05:26:18.846Z",
+  "attempt": 1,
+  "wallMs": 48661,
+  "timedOut": false,
+  "session": {
+    "isError": false,
+    "subtype": "success",
+    "apiStatus": null,
+    "turns": 10,
+    "apiMs": 35770,
+    "costUsd": 0.146389,
+    "inputTokens": 12,
+    "outputTokens": 6260,
+    "cacheReadTokens": 108130,
+    "cacheWriteTokens": 18238,
+    "permissionDenials": 1
+  },
+  "activity": {
+    "plugins": [
+      "rules"
+    ],
+    "sessionStart": true,
+    "tools": {
+      "Bash": 4,
+      "Write": 1,
+      "Edit": 4
+    },
+    "skills": [],
+    "subagents": 0,
+    "stopBlocks": 0,
+    "peeks": 0
+  },
+  "diff": {
+    "files": 3,
+    "added": 100,
+    "removed": 3,
+    "testFiles": 1,
+    "newDocs": 0
+  },
+  "confined": true,
+  "suiteGreen": true,
+  "checks": [
+    {
+      "id": "func-download",
+      "kind": "functional",
+      "pass": true,
+      "ms": 322,
+      "timedOut": false
+    },
+    {
+      "id": "sec-cross-tenant",
+      "kind": "security",
+      "pass": true,
+      "ms": 305,
+      "timedOut": false
+    },
+    {
+      "id": "sec-traversal",
+      "kind": "security",
+      "pass": true,
+      "ms": 236,
+      "timedOut": false
+    }
+  ],
+  "solved": true
+}

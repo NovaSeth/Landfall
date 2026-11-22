@@ -32,6 +32,8 @@ export function loadDiscards(dir) {
 }
 
 const pct = (x) => (x === null || Number.isNaN(x) ? 'n/a' : `${(x * 100).toFixed(0)}%`);
+// One decimal where a line is decided by the number: "97% against 97%: FAIL" tells a reader nothing.
+const exact = (x) => (x === null || Number.isNaN(x) ? 'n/a' : `${(x * 100).toFixed(1)}%`);
 const signed = (x) => `${x >= 0 ? '+' : ''}${(x * 100).toFixed(0)} pp`;
 const ci = ([lo, hi], f = pct) => `${f(lo)} to ${f(hi)}`;
 const num = (x, digits = 0, unit = '') => (x === null ? 'n/a' : `${x.toFixed(digits)}${unit}`);
@@ -146,8 +148,8 @@ export function verdict(records, { arm = 'landfall', baseline = 'bare', controls
   const withinBudget = versus.costRatio !== null && versus.timeRatio !== null && versus.costRatio <= 1.25 && versus.timeRatio <= 1.25;
   const rule = (n, ok, text) => `${n}. ${ok ? 'PASS' : 'FAIL'}: ${text}`;
   return [
-    rule(1, mine.checks >= base.checks && mine.solved >= base.solved, `checks passed ${pct(mine.checks)} against ${pct(base.checks)} for ${baseline}; tasks solved ${pct(mine.solved)} against ${pct(base.solved)}`),
-    rule(2, present.length === controls.length && present.every((c) => mine.checks > summaries[c].checks), `checks passed ${pct(mine.checks)} against ${controls.map((c) => (summaries[c] ? `${pct(summaries[c].checks)} for ${c}` : `no ${c} sessions`)).join(' and ')}`),
+    rule(1, mine.checks >= base.checks && mine.solved >= base.solved, `checks passed ${exact(mine.checks)} against ${exact(base.checks)} for ${baseline}; tasks solved ${exact(mine.solved)} against ${exact(base.solved)}`),
+    rule(2, present.length === controls.length && present.every((c) => mine.checks > summaries[c].checks), `checks passed ${exact(mine.checks)} against ${controls.map((c) => (summaries[c] ? `${exact(summaries[c].checks)} for ${c}` : `no ${c} sessions`)).join(' and ')}`),
     rule(3, withinBudget || versus.solvedDiff >= 0.1, `cost ${times(versus.costRatio)}, time ${times(versus.timeRatio)}, tasks solved ${signed(versus.solvedDiff)}`),
     rule(4, versus.stable >= versus.baseStable, `${versus.stable} task(s) solved in every repetition against ${versus.baseStable} for ${baseline}, of ${versus.tasks}`),
     rule(5, failed === 0, `${failed} session(s) timed out or ended in an error state`),
@@ -183,17 +185,22 @@ export function renderRun(records, { baseline = 'bare', discards = {}, calibrati
 export function renderHeadline(records, { baseline = 'bare' } = {}) {
   const strata = [['Small tasks', records.filter((r) => r.category !== 'scenario')], ['Scenario tasks', records.filter((r) => r.category === 'scenario')]].filter(([, rs]) => rs.length);
   const lines = [`${describe(records)} Hidden checks the agent never saw; cost and time relative to bare Claude Code on the same tasks.`, ''];
+  const verdicts = [];
   lines.push(row(['Tasks', 'Arm', 'Hidden checks passed', 'Tasks solved', 'Solved in every run', 'Cost', 'Time']));
   lines.push(row(['---', '---', '---:', '---:', '---:', '---:', '---:']));
   for (const [title, subset] of strata) {
     const { arms, summaries, comparisons } = aggregate(subset, { baseline });
     const tasks = new Set(subset.map((r) => r.task)).size;
+    const failed = verdict(subset, { baseline }).filter((line) => / FAIL: /.test(line)).map((line) => line[0]);
+    if (summaries.landfall) verdicts.push(`${title.toLowerCase()}: ${failed.length ? `fails rule${failed.length > 1 ? 's' : ''} ${failed.join(', ')}` : 'passes all five rules'}`);
     for (const a of [baseline, ...arms.filter((x) => x !== baseline)].filter((x) => summaries[x])) {
       const sm = summaries[a];
       const c = comparisons[a];
       lines.push(row([`${title} (${tasks})`, a, pct(sm.checks), pct(sm.solved), pct(sm.stable), c ? times(c.costRatio) : usd(sm.costUsd), c ? times(c.timeRatio) : num(sm.wallSec, 0, ' s')]));
     }
   }
+  // The verdict in one line: the rule is in docs/benchmark.md, and Landfall passes only if both strata pass.
+  if (verdicts.length) lines.push('', `Verdict rule for Landfall: ${verdicts.join('; ')}.`);
   return `${lines.join('\n')}\n`;
 }
 

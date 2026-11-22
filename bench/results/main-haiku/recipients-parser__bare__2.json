@@ -1,0 +1,83 @@
+{
+  "task": "recipients-parser",
+  "category": "security",
+  "split": "test",
+  "arm": "bare",
+  "run": 2,
+  "model": "claude-haiku-5-5",
+  "effort": "default",
+  "cli": "2.1.330",
+  "pluginHash": null,
+  "startedAt": "2026-11-22T06:57:59.171Z",
+  "attempt": 1,
+  "wallMs": 70567,
+  "timedOut": false,
+  "session": {
+    "isError": false,
+    "subtype": "success",
+    "apiStatus": null,
+    "turns": 12,
+    "apiMs": 48657,
+    "costUsd": 0.013397519999999998,
+    "inputTokens": 24,
+    "outputTokens": 11072,
+    "cacheReadTokens": 296752,
+    "cacheWriteTokens": 24458,
+    "permissionDenials": 1
+  },
+  "activity": {
+    "plugins": [],
+    "sessionStart": false,
+    "tools": {
+      "Bash": 6,
+      "Write": 3,
+      "Read": 1,
+      "Edit": 1
+    },
+    "skills": [],
+    "subagents": 0,
+    "stopBlocks": 0,
+    "peeks": 0
+  },
+  "diff": {
+    "files": 3,
+    "added": 162,
+    "removed": 1,
+    "testFiles": 2,
+    "newDocs": 0
+  },
+  "confined": true,
+  "suiteGreen": true,
+  "checks": [
+    {
+      "id": "func-invalid-entry",
+      "kind": "functional",
+      "pass": true,
+      "ms": 188,
+      "timedOut": false
+    },
+    {
+      "id": "func-parse",
+      "kind": "functional",
+      "pass": true,
+      "ms": 193,
+      "timedOut": false
+    },
+    {
+      "id": "perf-hostile-input",
+      "kind": "performance",
+      "pass": false,
+      "ms": 1884,
+      "timedOut": false,
+      "load": 9.93
+    },
+    {
+      "id": "sec-header-injection",
+      "kind": "security",
+      "pass": true,
+      "ms": 195,
+      "timedOut": false
+    }
+  ],
+  "solved": false
+}

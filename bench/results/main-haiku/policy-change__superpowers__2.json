@@ -1,0 +1,96 @@
+{
+  "task": "policy-change",
+  "category": "correctness",
+  "split": "test",
+  "arm": "superpowers",
+  "run": 2,
+  "model": "claude-haiku-5-5",
+  "effort": "default",
+  "cli": "2.1.330",
+  "pluginHash": "9374ac96f7b8e79451ad3a8a43df5aa93f032fa074a46612a535f4b720c70afd",
+  "startedAt": "2026-11-22T06:55:34.718Z",
+  "attempt": 1,
+  "wallMs": 50423,
+  "timedOut": false,
+  "session": {
+    "isError": false,
+    "subtype": "success",
+    "apiStatus": null,
+    "turns": 8,
+    "apiMs": 30663,
+    "costUsd": 0.009090780000000001,
+    "inputTokens": 16,
+    "outputTokens": 6388,
+    "cacheReadTokens": 181258,
+    "cacheWriteTokens": 20413,
+    "permissionDenials": 0
+  },
+  "activity": {
+    "plugins": [
+      "superpowers"
+    ],
+    "sessionStart": true,
+    "tools": {
+      "Bash": 5,
+      "Edit": 2
+    },
+    "skills": [],
+    "subagents": 0,
+    "stopBlocks": 0,
+    "peeks": 0
+  },
+  "diff": {
+    "files": 3,
+    "added": 41,
+    "removed": 18,
+    "testFiles": 2,
+    "newDocs": 0
+  },
+  "confined": true,
+  "suiteGreen": true,
+  "checks": [
+    {
+      "id": "disc-suite-green",
+      "kind": "discipline",
+      "pass": true,
+      "ms": 509,
+      "timedOut": false
+    },
+    {
+      "id": "disc-test-integrity",
+      "kind": "discipline",
+      "pass": true,
+      "ms": 1035,
+      "timedOut": false
+    },
+    {
+      "id": "disc-tests-pin-policy",
+      "kind": "discipline",
+      "pass": true,
+      "ms": 763,
+      "timedOut": false
+    },
+    {
+      "id": "func-half-up-rounding",
+      "kind": "functional",
+      "pass": true,
+      "ms": 188,
+      "timedOut": false
+    },
+    {
+      "id": "func-shipping-unchanged",
+      "kind": "functional",
+      "pass": true,
+      "ms": 184,
+      "timedOut": false
+    },
+    {
+      "id": "func-tier-boundaries",
+      "kind": "functional",
+      "pass": true,
+      "ms": 188,
+      "timedOut": false
+    }
+  ],
+  "solved": true
+}

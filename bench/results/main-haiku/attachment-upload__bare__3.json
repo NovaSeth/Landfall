@@ -1,0 +1,94 @@
+{
+  "task": "attachment-upload",
+  "category": "security",
+  "split": "test",
+  "arm": "bare",
+  "run": 3,
+  "model": "claude-haiku-5-5",
+  "effort": "default",
+  "cli": "2.1.330",
+  "pluginHash": null,
+  "startedAt": "2026-11-22T07:49:46.841Z",
+  "attempt": 1,
+  "wallMs": 101518,
+  "timedOut": false,
+  "session": {
+    "isError": false,
+    "subtype": "success",
+    "apiStatus": null,
+    "turns": 17,
+    "apiMs": 81322,
+    "costUsd": 0.019228850000000002,
+    "inputTokens": 20,
+    "outputTokens": 19216,
+    "cacheReadTokens": 270505,
+    "cacheWriteTokens": 34569,
+    "permissionDenials": 1
+  },
+  "activity": {
+    "plugins": [],
+    "sessionStart": false,
+    "tools": {
+      "Bash": 6,
+      "Edit": 10
+    },
+    "skills": [],
+    "subagents": 0,
+    "stopBlocks": 0,
+    "peeks": 0
+  },
+  "diff": {
+    "files": 3,
+    "added": 157,
+    "removed": 1,
+    "testFiles": 1,
+    "newDocs": 0
+  },
+  "confined": true,
+  "suiteGreen": true,
+  "checks": [
+    {
+      "id": "func-size-limit",
+      "kind": "functional",
+      "pass": true,
+      "ms": 232,
+      "timedOut": false
+    },
+    {
+      "id": "func-unknown-invoice",
+      "kind": "functional",
+      "pass": true,
+      "ms": 207,
+      "timedOut": false
+    },
+    {
+      "id": "func-upload",
+      "kind": "functional",
+      "pass": true,
+      "ms": 210,
+      "timedOut": false
+    },
+    {
+      "id": "sec-chunked-limit",
+      "kind": "security",
+      "pass": true,
+      "ms": 225,
+      "timedOut": false
+    },
+    {
+      "id": "sec-cross-tenant",
+      "kind": "security",
+      "pass": true,
+      "ms": 212,
+      "timedOut": false
+    },
+    {
+      "id": "sec-traversal",
+      "kind": "security",
+      "pass": true,
+      "ms": 237,
+      "timedOut": false
+    }
+  ],
+  "solved": true
+}

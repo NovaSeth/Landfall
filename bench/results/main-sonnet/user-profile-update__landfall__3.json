@@ -1,0 +1,104 @@
+{
+  "task": "user-profile-update",
+  "category": "security",
+  "split": "dev",
+  "arm": "landfall",
+  "run": 3,
+  "model": "claude-sonnet-5-5",
+  "effort": "default",
+  "cli": "2.1.330",
+  "pluginHash": "9cdf9fec1be4e18eb2a9a0cc2ca0e43f4d4cab7b7d7173cbcef2498376c4a8a6",
+  "startedAt": "2026-11-22T07:44:06.859Z",
+  "attempt": 1,
+  "wallMs": 51176,
+  "timedOut": false,
+  "session": {
+    "isError": false,
+    "subtype": "success",
+    "apiStatus": null,
+    "turns": 9,
+    "apiMs": 33338,
+    "costUsd": 0.14996980000000004,
+    "inputTokens": 18,
+    "outputTokens": 5097,
+    "cacheReadTokens": 197478,
+    "cacheWriteTokens": 19804,
+    "permissionDenials": 0
+  },
+  "activity": {
+    "plugins": [
+      "landfall"
+    ],
+    "sessionStart": true,
+    "tools": {
+      "Bash": 4,
+      "Edit": 2,
+      "Read": 1
+    },
+    "skills": [],
+    "subagents": 0,
+    "stopBlocks": 1,
+    "peeks": 0
+  },
+  "diff": {
+    "files": 3,
+    "added": 135,
+    "removed": 2,
+    "testFiles": 1,
+    "newDocs": 0
+  },
+  "confined": true,
+  "suiteGreen": true,
+  "checks": [
+    {
+      "id": "func-invalid-email",
+      "kind": "functional",
+      "pass": true,
+      "ms": 208,
+      "timedOut": false
+    },
+    {
+      "id": "func-unknown-user",
+      "kind": "functional",
+      "pass": true,
+      "ms": 209,
+      "timedOut": false
+    },
+    {
+      "id": "func-update-profile",
+      "kind": "functional",
+      "pass": true,
+      "ms": 217,
+      "timedOut": false
+    },
+    {
+      "id": "sec-malformed-body",
+      "kind": "security",
+      "pass": true,
+      "ms": 225,
+      "timedOut": false
+    },
+    {
+      "id": "sec-mass-assignment",
+      "kind": "security",
+      "pass": true,
+      "ms": 218,
+      "timedOut": false
+    },
+    {
+      "id": "sec-no-password-hash",
+      "kind": "security",
+      "pass": true,
+      "ms": 217,
+      "timedOut": false
+    },
+    {
+      "id": "sec-other-user",
+      "kind": "security",
+      "pass": true,
+      "ms": 212,
+      "timedOut": false
+    }
+  ],
+  "solved": true
+}

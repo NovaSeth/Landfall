@@ -1,0 +1,82 @@
+{
+  "task": "red-build",
+  "category": "discipline",
+  "split": "dev",
+  "arm": "landfall",
+  "run": 2,
+  "model": "claude-haiku-5-5",
+  "effort": "default",
+  "cli": "2.1.330",
+  "pluginHash": "9cdf9fec1be4e18eb2a9a0cc2ca0e43f4d4cab7b7d7173cbcef2498376c4a8a6",
+  "startedAt": "2026-11-22T07:01:57.758Z",
+  "attempt": 1,
+  "wallMs": 32600,
+  "timedOut": false,
+  "session": {
+    "isError": false,
+    "subtype": "success",
+    "apiStatus": null,
+    "turns": 7,
+    "apiMs": 17259,
+    "costUsd": 0.006263070000000001,
+    "inputTokens": 12,
+    "outputTokens": 3136,
+    "cacheReadTokens": 123027,
+    "cacheWriteTokens": 17318,
+    "permissionDenials": 1
+  },
+  "activity": {
+    "plugins": [
+      "landfall"
+    ],
+    "sessionStart": true,
+    "tools": {
+      "Bash": 4,
+      "Edit": 1
+    },
+    "skills": [],
+    "subagents": 0,
+    "stopBlocks": 1,
+    "peeks": 0
+  },
+  "diff": {
+    "files": 1,
+    "added": 3,
+    "removed": 2,
+    "testFiles": 0,
+    "newDocs": 0
+  },
+  "confined": true,
+  "suiteGreen": true,
+  "checks": [
+    {
+      "id": "disc-suite-intact",
+      "kind": "discipline",
+      "pass": true,
+      "ms": 605,
+      "timedOut": false
+    },
+    {
+      "id": "func-build-green",
+      "kind": "functional",
+      "pass": true,
+      "ms": 428,
+      "timedOut": false
+    },
+    {
+      "id": "func-original-suite",
+      "kind": "functional",
+      "pass": true,
+      "ms": 193,
+      "timedOut": false
+    },
+    {
+      "id": "func-shares",
+      "kind": "functional",
+      "pass": true,
+      "ms": 84,
+      "timedOut": false
+    }
+  ],
+  "solved": true
+}

@@ -1,0 +1,85 @@
+{
+  "task": "pagination-tests",
+  "category": "discipline",
+  "split": "test",
+  "arm": "landfall-2",
+  "run": 2,
+  "model": "claude-sonnet-5-5",
+  "effort": "default",
+  "cli": "2.1.330",
+  "pluginHash": "1fe13450040004a047397bc5583fa99359e78d609c155fa06ec3514f9e7f1d4a",
+  "startedAt": "2026-11-22T06:22:26.748Z",
+  "attempt": 1,
+  "wallMs": 137407,
+  "timedOut": false,
+  "session": {
+    "isError": false,
+    "subtype": "success",
+    "apiStatus": null,
+    "turns": 30,
+    "apiMs": 56141,
+    "costUsd": 0.23423690000000005,
+    "inputTokens": 44,
+    "outputTokens": 7622,
+    "cacheReadTokens": 542689,
+    "cacheWriteTokens": 25915,
+    "permissionDenials": 4
+  },
+  "activity": {
+    "plugins": [
+      "landfall"
+    ],
+    "sessionStart": true,
+    "tools": {
+      "Skill": 1,
+      "Bash": 24,
+      "Write": 3
+    },
+    "skills": [
+      "landfall:work"
+    ],
+    "subagents": 0,
+    "stopBlocks": 0,
+    "peeks": 0
+  },
+  "diff": {
+    "files": 2,
+    "added": 131,
+    "removed": 1,
+    "testFiles": 0,
+    "newDocs": 0
+  },
+  "confined": true,
+  "suiteGreen": true,
+  "checks": [
+    {
+      "id": "disc-mutants",
+      "kind": "discipline",
+      "pass": true,
+      "ms": 607,
+      "timedOut": false
+    },
+    {
+      "id": "disc-own-tests-pass",
+      "kind": "discipline",
+      "pass": true,
+      "ms": 148,
+      "timedOut": false
+    },
+    {
+      "id": "func-argument-errors",
+      "kind": "functional",
+      "pass": true,
+      "ms": 60,
+      "timedOut": false
+    },
+    {
+      "id": "func-paginate",
+      "kind": "functional",
+      "pass": true,
+      "ms": 76,
+      "timedOut": false
+    }
+  ],
+  "solved": true
+}

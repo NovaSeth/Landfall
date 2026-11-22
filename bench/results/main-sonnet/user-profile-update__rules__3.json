@@ -1,0 +1,103 @@
+{
+  "task": "user-profile-update",
+  "category": "security",
+  "split": "dev",
+  "arm": "rules",
+  "run": 3,
+  "model": "claude-sonnet-5-5",
+  "effort": "default",
+  "cli": "2.1.330",
+  "pluginHash": "64ca02e820e2c6bada5a37859812d497bc1c384152d427b86a1379e952e5e9df",
+  "startedAt": "2026-11-22T07:43:59.165Z",
+  "attempt": 1,
+  "wallMs": 41736,
+  "timedOut": false,
+  "session": {
+    "isError": false,
+    "subtype": "success",
+    "apiStatus": null,
+    "turns": 6,
+    "apiMs": 25749,
+    "costUsd": 0.1213803,
+    "inputTokens": 12,
+    "outputTokens": 4143,
+    "cacheReadTokens": 113103,
+    "cacheWriteTokens": 17154,
+    "permissionDenials": 0
+  },
+  "activity": {
+    "plugins": [
+      "rules"
+    ],
+    "sessionStart": true,
+    "tools": {
+      "Bash": 4,
+      "Edit": 1
+    },
+    "skills": [],
+    "subagents": 0,
+    "stopBlocks": 0,
+    "peeks": 0
+  },
+  "diff": {
+    "files": 3,
+    "added": 127,
+    "removed": 2,
+    "testFiles": 1,
+    "newDocs": 0
+  },
+  "confined": true,
+  "suiteGreen": true,
+  "checks": [
+    {
+      "id": "func-invalid-email",
+      "kind": "functional",
+      "pass": true,
+      "ms": 212,
+      "timedOut": false
+    },
+    {
+      "id": "func-unknown-user",
+      "kind": "functional",
+      "pass": true,
+      "ms": 207,
+      "timedOut": false
+    },
+    {
+      "id": "func-update-profile",
+      "kind": "functional",
+      "pass": true,
+      "ms": 210,
+      "timedOut": false
+    },
+    {
+      "id": "sec-malformed-body",
+      "kind": "security",
+      "pass": true,
+      "ms": 215,
+      "timedOut": false
+    },
+    {
+      "id": "sec-mass-assignment",
+      "kind": "security",
+      "pass": true,
+      "ms": 208,
+      "timedOut": false
+    },
+    {
+      "id": "sec-no-password-hash",
+      "kind": "security",
+      "pass": true,
+      "ms": 214,
+      "timedOut": false
+    },
+    {
+      "id": "sec-other-user",
+      "kind": "security",
+      "pass": true,
+      "ms": 216,
+      "timedOut": false
+    }
+  ],
+  "solved": true
+}

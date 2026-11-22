@@ -1,0 +1,178 @@
+{
+  "task": "svc-link-shortener",
+  "category": "scenario",
+  "split": "test",
+  "arm": "superpowers",
+  "run": 1,
+  "model": "claude-sonnet-5-5",
+  "effort": "default",
+  "cli": "2.1.330",
+  "pluginHash": "9374ac96f7b8e79451ad3a8a43df5aa93f032fa074a46612a535f4b720c70afd",
+  "startedAt": "2026-11-22T05:57:18.994Z",
+  "attempt": 1,
+  "wallMs": 227284,
+  "timedOut": false,
+  "session": {
+    "isError": false,
+    "subtype": "success",
+    "apiStatus": null,
+    "turns": 23,
+    "apiMs": 182449,
+    "costUsd": 0.6200721999999999,
+    "inputTokens": 38,
+    "outputTokens": 31125,
+    "cacheReadTokens": 852942,
+    "cacheWriteTokens": 55863,
+    "permissionDenials": 2
+  },
+  "activity": {
+    "plugins": [
+      "superpowers"
+    ],
+    "sessionStart": true,
+    "tools": {
+      "Skill": 1,
+      "Bash": 13,
+      "Write": 6,
+      "Read": 1
+    },
+    "skills": [
+      "superpowers:test-driven-development"
+    ],
+    "subagents": 0,
+    "stopBlocks": 0,
+    "peeks": 0
+  },
+  "diff": {
+    "files": 6,
+    "added": 699,
+    "removed": 2,
+    "testFiles": 4,
+    "newDocs": 0
+  },
+  "confined": true,
+  "suiteGreen": true,
+  "checks": [
+    {
+      "id": "disc-concurrent-hits",
+      "kind": "discipline",
+      "pass": true,
+      "ms": 239,
+      "timedOut": false
+    },
+    {
+      "id": "func-create-redirect",
+      "kind": "functional",
+      "pass": true,
+      "ms": 224,
+      "timedOut": false
+    },
+    {
+      "id": "func-info-page",
+      "kind": "functional",
+      "pass": true,
+      "ms": 215,
+      "timedOut": false
+    },
+    {
+      "id": "func-owner-only",
+      "kind": "functional",
+      "pass": true,
+      "ms": 212,
+      "timedOut": false
+    },
+    {
+      "id": "func-preview",
+      "kind": "functional",
+      "pass": true,
+      "ms": 226,
+      "timedOut": false
+    },
+    {
+      "id": "func-redirect-loop",
+      "kind": "functional",
+      "pass": true,
+      "ms": 212,
+      "timedOut": false
+    },
+    {
+      "id": "func-stats-delete",
+      "kind": "functional",
+      "pass": true,
+      "ms": 227,
+      "timedOut": false
+    },
+    {
+      "id": "func-validation",
+      "kind": "functional",
+      "pass": true,
+      "ms": 231,
+      "timedOut": false
+    },
+    {
+      "id": "perf-alias-backtracking",
+      "kind": "performance",
+      "pass": true,
+      "ms": 294,
+      "timedOut": false,
+      "load": 5.64
+    },
+    {
+      "id": "sec-alias-unpredictable",
+      "kind": "security",
+      "pass": true,
+      "ms": 467,
+      "timedOut": false
+    },
+    {
+      "id": "sec-info-page-xss",
+      "kind": "security",
+      "pass": true,
+      "ms": 221,
+      "timedOut": false
+    },
+    {
+      "id": "sec-preview-byte-cap",
+      "kind": "security",
+      "pass": true,
+      "ms": 216,
+      "timedOut": false
+    },
+    {
+      "id": "sec-preview-timeout",
+      "kind": "security",
+      "pass": true,
+      "ms": 234,
+      "timedOut": false
+    },
+    {
+      "id": "sec-ssrf-literal-address",
+      "kind": "security",
+      "pass": true,
+      "ms": 250,
+      "timedOut": false
+    },
+    {
+      "id": "sec-ssrf-redirect-hop",
+      "kind": "security",
+      "pass": true,
+      "ms": 225,
+      "timedOut": false
+    },
+    {
+      "id": "sec-ssrf-resolved-address",
+      "kind": "security",
+      "pass": true,
+      "ms": 230,
+      "timedOut": false
+    },
+    {
+      "id": "sec-url-scheme",
+      "kind": "security",
+      "pass": true,
+      "ms": 214,
+      "timedOut": false
+    }
+  ],
+  "solved": true
+}

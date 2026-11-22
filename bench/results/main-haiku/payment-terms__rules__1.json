@@ -1,0 +1,96 @@
+{
+  "task": "payment-terms",
+  "category": "correctness",
+  "split": "dev",
+  "arm": "rules",
+  "run": 1,
+  "model": "claude-haiku-5-5",
+  "effort": "default",
+  "cli": "2.1.330",
+  "pluginHash": "64ca02e820e2c6bada5a37859812d497bc1c384152d427b86a1379e952e5e9df",
+  "startedAt": "2026-11-22T05:44:38.435Z",
+  "attempt": 1,
+  "wallMs": 70504,
+  "timedOut": false,
+  "session": {
+    "isError": false,
+    "subtype": "success",
+    "apiStatus": null,
+    "turns": 9,
+    "apiMs": 54759,
+    "costUsd": 0.013900830000000001,
+    "inputTokens": 18,
+    "outputTokens": 12775,
+    "cacheReadTokens": 223893,
+    "cacheWriteTokens": 26363,
+    "permissionDenials": 0
+  },
+  "activity": {
+    "plugins": [
+      "rules"
+    ],
+    "sessionStart": true,
+    "tools": {
+      "Bash": 4,
+      "Edit": 4
+    },
+    "skills": [],
+    "subagents": 0,
+    "stopBlocks": 0,
+    "peeks": 0
+  },
+  "diff": {
+    "files": 6,
+    "added": 188,
+    "removed": 2,
+    "testFiles": 0,
+    "newDocs": 0
+  },
+  "confined": true,
+  "suiteGreen": true,
+  "checks": [
+    {
+      "id": "func-holiday-chains",
+      "kind": "functional",
+      "pass": true,
+      "ms": 56,
+      "timedOut": false
+    },
+    {
+      "id": "func-invalid-terms",
+      "kind": "functional",
+      "pass": true,
+      "ms": 58,
+      "timedOut": false
+    },
+    {
+      "id": "func-leap-year",
+      "kind": "functional",
+      "pass": true,
+      "ms": 59,
+      "timedOut": false
+    },
+    {
+      "id": "func-month-clamping",
+      "kind": "functional",
+      "pass": true,
+      "ms": 56,
+      "timedOut": false
+    },
+    {
+      "id": "func-stated-terms",
+      "kind": "functional",
+      "pass": true,
+      "ms": 56,
+      "timedOut": false
+    },
+    {
+      "id": "func-tolerant-spelling",
+      "kind": "functional",
+      "pass": true,
+      "ms": 55,
+      "timedOut": false
+    }
+  ],
+  "solved": true
+}

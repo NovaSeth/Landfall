@@ -1,0 +1,89 @@
+{
+  "task": "reconcile-payments",
+  "category": "performance",
+  "split": "dev",
+  "arm": "bare",
+  "run": 1,
+  "model": "claude-haiku-5-5",
+  "effort": "default",
+  "cli": "2.1.330",
+  "pluginHash": null,
+  "startedAt": "2026-11-22T05:48:12.914Z",
+  "attempt": 1,
+  "wallMs": 104216,
+  "timedOut": false,
+  "session": {
+    "isError": false,
+    "subtype": "success",
+    "apiStatus": null,
+    "turns": 13,
+    "apiMs": 80108,
+    "costUsd": 0.018854239999999998,
+    "inputTokens": 26,
+    "outputTokens": 17775,
+    "cacheReadTokens": 384074,
+    "cacheWriteTokens": 30617,
+    "permissionDenials": 2
+  },
+  "activity": {
+    "plugins": [],
+    "sessionStart": false,
+    "tools": {
+      "Bash": 7,
+      "Write": 4,
+      "Edit": 1
+    },
+    "skills": [],
+    "subagents": 0,
+    "stopBlocks": 0,
+    "peeks": 0
+  },
+  "diff": {
+    "files": 2,
+    "added": 260,
+    "removed": 1,
+    "testFiles": 1,
+    "newDocs": 0
+  },
+  "confined": true,
+  "suiteGreen": true,
+  "checks": [
+    {
+      "id": "func-basic",
+      "kind": "functional",
+      "pass": true,
+      "ms": 199,
+      "timedOut": false
+    },
+    {
+      "id": "func-inputs-unchanged",
+      "kind": "functional",
+      "pass": true,
+      "ms": 204,
+      "timedOut": false
+    },
+    {
+      "id": "func-one-to-one",
+      "kind": "functional",
+      "pass": true,
+      "ms": 198,
+      "timedOut": false
+    },
+    {
+      "id": "func-token-boundaries",
+      "kind": "functional",
+      "pass": true,
+      "ms": 187,
+      "timedOut": false
+    },
+    {
+      "id": "perf-scale",
+      "kind": "performance",
+      "pass": true,
+      "ms": 461,
+      "timedOut": false,
+      "load": 6.6
+    }
+  ],
+  "solved": true
+}

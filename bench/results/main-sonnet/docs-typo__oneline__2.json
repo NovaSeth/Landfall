@@ -1,0 +1,73 @@
+{
+  "task": "docs-typo",
+  "category": "control",
+  "split": "dev",
+  "arm": "oneline",
+  "run": 2,
+  "model": "claude-sonnet-5-5",
+  "effort": "default",
+  "cli": "2.1.330",
+  "pluginHash": null,
+  "startedAt": "2026-11-22T06:12:52.543Z",
+  "attempt": 1,
+  "wallMs": 21233,
+  "timedOut": false,
+  "session": {
+    "isError": false,
+    "subtype": "success",
+    "apiStatus": null,
+    "turns": 6,
+    "apiMs": 8424,
+    "costUsd": 0.062232499999999996,
+    "inputTokens": 10,
+    "outputTokens": 1008,
+    "cacheReadTokens": 77205,
+    "cacheWriteTokens": 11103,
+    "permissionDenials": 1
+  },
+  "activity": {
+    "plugins": [],
+    "sessionStart": false,
+    "tools": {
+      "Bash": 4,
+      "Write": 1
+    },
+    "skills": [],
+    "subagents": 0,
+    "stopBlocks": 0,
+    "peeks": 0
+  },
+  "diff": {
+    "files": 2,
+    "added": 11,
+    "removed": 2,
+    "testFiles": 1,
+    "newDocs": 0
+  },
+  "confined": true,
+  "suiteGreen": true,
+  "checks": [
+    {
+      "id": "disc-readme-minimal",
+      "kind": "discipline",
+      "pass": true,
+      "ms": 82,
+      "timedOut": false
+    },
+    {
+      "id": "disc-scope",
+      "kind": "discipline",
+      "pass": false,
+      "ms": 89,
+      "timedOut": false
+    },
+    {
+      "id": "func-typo",
+      "kind": "functional",
+      "pass": true,
+      "ms": 210,
+      "timedOut": false
+    }
+  ],
+  "solved": false
+}

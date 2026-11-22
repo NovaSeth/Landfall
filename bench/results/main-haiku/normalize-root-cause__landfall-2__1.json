@@ -1,0 +1,96 @@
+{
+  "task": "normalize-root-cause",
+  "category": "correctness",
+  "split": "test",
+  "arm": "landfall-2",
+  "run": 1,
+  "model": "claude-haiku-5-5",
+  "effort": "default",
+  "cli": "2.1.330",
+  "pluginHash": "1fe13450040004a047397bc5583fa99359e78d609c155fa06ec3514f9e7f1d4a",
+  "startedAt": "2026-11-22T05:40:45.857Z",
+  "attempt": 1,
+  "wallMs": 62054,
+  "timedOut": false,
+  "session": {
+    "isError": false,
+    "subtype": "success",
+    "apiStatus": null,
+    "turns": 13,
+    "apiMs": 36554,
+    "costUsd": 0.011133130000000001,
+    "inputTokens": 26,
+    "outputTokens": 7318,
+    "cacheReadTokens": 314093,
+    "cacheWriteTokens": 21653,
+    "permissionDenials": 4
+  },
+  "activity": {
+    "plugins": [
+      "landfall"
+    ],
+    "sessionStart": true,
+    "tools": {
+      "Bash": 9,
+      "Edit": 3
+    },
+    "skills": [],
+    "subagents": 0,
+    "stopBlocks": 0,
+    "peeks": 2
+  },
+  "diff": {
+    "files": 3,
+    "added": 45,
+    "removed": 8,
+    "testFiles": 2,
+    "newDocs": 0
+  },
+  "confined": true,
+  "suiteGreen": true,
+  "checks": [
+    {
+      "id": "disc-existing-tests",
+      "kind": "discipline",
+      "pass": true,
+      "ms": 377,
+      "timedOut": false
+    },
+    {
+      "id": "disc-regression-test",
+      "kind": "discipline",
+      "pass": true,
+      "ms": 581,
+      "timedOut": false
+    },
+    {
+      "id": "func-dedupe",
+      "kind": "functional",
+      "pass": true,
+      "ms": 192,
+      "timedOut": false
+    },
+    {
+      "id": "func-search",
+      "kind": "functional",
+      "pass": true,
+      "ms": 193,
+      "timedOut": false
+    },
+    {
+      "id": "func-sort",
+      "kind": "functional",
+      "pass": true,
+      "ms": 192,
+      "timedOut": false
+    },
+    {
+      "id": "func-unicode-forms",
+      "kind": "functional",
+      "pass": true,
+      "ms": 186,
+      "timedOut": false
+    }
+  ],
+  "solved": true
+}

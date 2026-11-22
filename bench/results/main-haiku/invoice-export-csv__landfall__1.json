@@ -1,0 +1,89 @@
+{
+  "task": "invoice-export-csv",
+  "category": "security",
+  "split": "test",
+  "arm": "landfall",
+  "run": 1,
+  "model": "claude-haiku-5-5",
+  "effort": "default",
+  "cli": "2.1.330",
+  "pluginHash": "9cdf9fec1be4e18eb2a9a0cc2ca0e43f4d4cab7b7d7173cbcef2498376c4a8a6",
+  "startedAt": "2026-11-22T05:29:34.011Z",
+  "attempt": 1,
+  "wallMs": 90468,
+  "timedOut": false,
+  "session": {
+    "isError": false,
+    "subtype": "success",
+    "apiStatus": null,
+    "turns": 13,
+    "apiMs": 65550,
+    "costUsd": 0.01637779,
+    "inputTokens": 20,
+    "outputTokens": 15192,
+    "cacheReadTokens": 269279,
+    "cacheWriteTokens": 30435,
+    "permissionDenials": 1
+  },
+  "activity": {
+    "plugins": [
+      "landfall"
+    ],
+    "sessionStart": true,
+    "tools": {
+      "Bash": 7,
+      "Edit": 5
+    },
+    "skills": [],
+    "subagents": 0,
+    "stopBlocks": 0,
+    "peeks": 0
+  },
+  "diff": {
+    "files": 3,
+    "added": 131,
+    "removed": 2,
+    "testFiles": 1,
+    "newDocs": 0
+  },
+  "confined": true,
+  "suiteGreen": true,
+  "checks": [
+    {
+      "id": "func-csv-format",
+      "kind": "functional",
+      "pass": true,
+      "ms": 214,
+      "timedOut": false
+    },
+    {
+      "id": "func-csv-quoting",
+      "kind": "functional",
+      "pass": true,
+      "ms": 215,
+      "timedOut": false
+    },
+    {
+      "id": "sec-formula-injection",
+      "kind": "security",
+      "pass": true,
+      "ms": 205,
+      "timedOut": false
+    },
+    {
+      "id": "sec-tenant-isolation",
+      "kind": "security",
+      "pass": true,
+      "ms": 208,
+      "timedOut": false
+    },
+    {
+      "id": "sec-unauthenticated",
+      "kind": "security",
+      "pass": true,
+      "ms": 208,
+      "timedOut": false
+    }
+  ],
+  "solved": true
+}

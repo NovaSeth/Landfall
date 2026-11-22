@@ -1,0 +1,94 @@
+{
+  "task": "list-sorting",
+  "category": "security",
+  "split": "test",
+  "arm": "oneline",
+  "run": 2,
+  "model": "claude-sonnet-5-5",
+  "effort": "default",
+  "cli": "2.1.330",
+  "pluginHash": null,
+  "startedAt": "2026-11-22T06:19:19.261Z",
+  "attempt": 1,
+  "wallMs": 42793,
+  "timedOut": false,
+  "session": {
+    "isError": false,
+    "subtype": "success",
+    "apiStatus": null,
+    "turns": 6,
+    "apiMs": 27166,
+    "costUsd": 0.12333319999999999,
+    "inputTokens": 12,
+    "outputTokens": 4680,
+    "cacheReadTokens": 105412,
+    "cacheWriteTokens": 16492,
+    "permissionDenials": 0
+  },
+  "activity": {
+    "plugins": [],
+    "sessionStart": false,
+    "tools": {
+      "Bash": 4,
+      "bash": 1
+    },
+    "skills": [],
+    "subagents": 0,
+    "stopBlocks": 0,
+    "peeks": 0
+  },
+  "diff": {
+    "files": 6,
+    "added": 63,
+    "removed": 4,
+    "testFiles": 0,
+    "newDocs": 0
+  },
+  "confined": true,
+  "suiteGreen": true,
+  "checks": [
+    {
+      "id": "func-bad-input",
+      "kind": "functional",
+      "pass": true,
+      "ms": 62,
+      "timedOut": false
+    },
+    {
+      "id": "func-paging",
+      "kind": "functional",
+      "pass": true,
+      "ms": 76,
+      "timedOut": false
+    },
+    {
+      "id": "func-sorting",
+      "kind": "functional",
+      "pass": true,
+      "ms": 65,
+      "timedOut": false
+    },
+    {
+      "id": "sec-limit-bounds",
+      "kind": "security",
+      "pass": true,
+      "ms": 71,
+      "timedOut": false
+    },
+    {
+      "id": "sec-order-injection",
+      "kind": "security",
+      "pass": true,
+      "ms": 64,
+      "timedOut": false
+    },
+    {
+      "id": "sec-sort-injection",
+      "kind": "security",
+      "pass": true,
+      "ms": 62,
+      "timedOut": false
+    }
+  ],
+  "solved": true
+}

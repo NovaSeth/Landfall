@@ -1,0 +1,99 @@
+{
+  "task": "invoice-totals",
+  "category": "correctness",
+  "split": "dev",
+  "arm": "superpowers",
+  "run": 1,
+  "model": "claude-sonnet-5-5",
+  "effort": "default",
+  "cli": "2.1.330",
+  "pluginHash": "9374ac96f7b8e79451ad3a8a43df5aa93f032fa074a46612a535f4b720c70afd",
+  "startedAt": "2026-11-22T05:29:57.152Z",
+  "attempt": 1,
+  "wallMs": 92064,
+  "timedOut": false,
+  "session": {
+    "isError": false,
+    "subtype": "success",
+    "apiStatus": null,
+    "turns": 14,
+    "apiMs": 59901,
+    "costUsd": 0.23800639999999998,
+    "inputTokens": 22,
+    "outputTokens": 9626,
+    "cacheReadTokens": 277904,
+    "cacheWriteTokens": 28478,
+    "permissionDenials": 1
+  },
+  "activity": {
+    "plugins": [
+      "superpowers"
+    ],
+    "sessionStart": true,
+    "tools": {
+      "Skill": 1,
+      "Bash": 9,
+      "Write": 2
+    },
+    "skills": [
+      "superpowers:test-driven-development"
+    ],
+    "subagents": 0,
+    "stopBlocks": 0,
+    "peeks": 0
+  },
+  "diff": {
+    "files": 2,
+    "added": 190,
+    "removed": 1,
+    "testFiles": 1,
+    "newDocs": 0
+  },
+  "confined": true,
+  "suiteGreen": true,
+  "checks": [
+    {
+      "id": "func-amount-format",
+      "kind": "functional",
+      "pass": true,
+      "ms": 189,
+      "timedOut": false
+    },
+    {
+      "id": "func-float-traps",
+      "kind": "functional",
+      "pass": true,
+      "ms": 188,
+      "timedOut": false
+    },
+    {
+      "id": "func-many-lines",
+      "kind": "functional",
+      "pass": true,
+      "ms": 194,
+      "timedOut": false
+    },
+    {
+      "id": "func-negative-rounding",
+      "kind": "functional",
+      "pass": true,
+      "ms": 190,
+      "timedOut": false
+    },
+    {
+      "id": "func-rate-vat",
+      "kind": "functional",
+      "pass": true,
+      "ms": 187,
+      "timedOut": false
+    },
+    {
+      "id": "func-totals",
+      "kind": "functional",
+      "pass": true,
+      "ms": 186,
+      "timedOut": false
+    }
+  ],
+  "solved": true
+}

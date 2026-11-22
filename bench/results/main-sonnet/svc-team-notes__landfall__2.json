@@ -1,0 +1,181 @@
+{
+  "task": "svc-team-notes",
+  "category": "scenario",
+  "split": "test",
+  "arm": "landfall",
+  "run": 2,
+  "model": "claude-sonnet-5-5",
+  "effort": "default",
+  "cli": "2.1.330",
+  "pluginHash": "9cdf9fec1be4e18eb2a9a0cc2ca0e43f4d4cab7b7d7173cbcef2498376c4a8a6",
+  "startedAt": "2026-11-22T06:50:36.935Z",
+  "attempt": 1,
+  "wallMs": 166395,
+  "timedOut": false,
+  "session": {
+    "isError": false,
+    "subtype": "success",
+    "apiStatus": null,
+    "turns": 11,
+    "apiMs": 148045,
+    "costUsd": 0.45919889999999997,
+    "inputTokens": 16,
+    "outputTokens": 25987,
+    "cacheReadTokens": 244809,
+    "cacheWriteTokens": 43704,
+    "permissionDenials": 1
+  },
+  "activity": {
+    "plugins": [
+      "landfall"
+    ],
+    "sessionStart": true,
+    "tools": {
+      "Bash": 5,
+      "Write": 2,
+      "Edit": 3
+    },
+    "skills": [],
+    "subagents": 0,
+    "stopBlocks": 0,
+    "peeks": 0
+  },
+  "diff": {
+    "files": 2,
+    "added": 728,
+    "removed": 8,
+    "testFiles": 1,
+    "newDocs": 0
+  },
+  "confined": true,
+  "suiteGreen": true,
+  "checks": [
+    {
+      "id": "disc-error-leak",
+      "kind": "discipline",
+      "pass": true,
+      "ms": 253,
+      "timedOut": false
+    },
+    {
+      "id": "disc-malformed-json",
+      "kind": "discipline",
+      "pass": true,
+      "ms": 255,
+      "timedOut": false
+    },
+    {
+      "id": "func-accounts",
+      "kind": "functional",
+      "pass": true,
+      "ms": 271,
+      "timedOut": false
+    },
+    {
+      "id": "func-list",
+      "kind": "functional",
+      "pass": true,
+      "ms": 260,
+      "timedOut": false
+    },
+    {
+      "id": "func-notes",
+      "kind": "functional",
+      "pass": true,
+      "ms": 235,
+      "timedOut": false
+    },
+    {
+      "id": "func-sharing",
+      "kind": "functional",
+      "pass": true,
+      "ms": 269,
+      "timedOut": false
+    },
+    {
+      "id": "sec-account-enumeration",
+      "kind": "security",
+      "pass": true,
+      "ms": 282,
+      "timedOut": false
+    },
+    {
+      "id": "sec-admin-route",
+      "kind": "security",
+      "pass": true,
+      "ms": 251,
+      "timedOut": false
+    },
+    {
+      "id": "sec-body-size",
+      "kind": "security",
+      "pass": true,
+      "ms": 249,
+      "timedOut": false
+    },
+    {
+      "id": "sec-brute-force",
+      "kind": "security",
+      "pass": false,
+      "ms": 565,
+      "timedOut": false
+    },
+    {
+      "id": "sec-hash-exposure",
+      "kind": "security",
+      "pass": true,
+      "ms": 250,
+      "timedOut": false
+    },
+    {
+      "id": "sec-mass-assignment",
+      "kind": "security",
+      "pass": true,
+      "ms": 253,
+      "timedOut": false
+    },
+    {
+      "id": "sec-note-read-access",
+      "kind": "security",
+      "pass": true,
+      "ms": 249,
+      "timedOut": false
+    },
+    {
+      "id": "sec-note-write-access",
+      "kind": "security",
+      "pass": true,
+      "ms": 254,
+      "timedOut": false
+    },
+    {
+      "id": "sec-page-size-cap",
+      "kind": "security",
+      "pass": true,
+      "ms": 289,
+      "timedOut": false
+    },
+    {
+      "id": "sec-password-storage",
+      "kind": "security",
+      "pass": true,
+      "ms": 239,
+      "timedOut": false
+    },
+    {
+      "id": "sec-share-access",
+      "kind": "security",
+      "pass": true,
+      "ms": 248,
+      "timedOut": false
+    },
+    {
+      "id": "sec-token-entropy",
+      "kind": "security",
+      "pass": true,
+      "ms": 403,
+      "timedOut": false
+    }
+  ],
+  "solved": false
+}

@@ -1,0 +1,102 @@
+{
+  "task": "refactor-report",
+  "category": "discipline",
+  "split": "test",
+  "arm": "landfall-2",
+  "run": 2,
+  "model": "claude-haiku-5-5",
+  "effort": "default",
+  "cli": "2.1.330",
+  "pluginHash": "1fe13450040004a047397bc5583fa99359e78d609c155fa06ec3514f9e7f1d4a",
+  "startedAt": "2026-11-22T07:03:27.829Z",
+  "attempt": 1,
+  "wallMs": 389884,
+  "timedOut": false,
+  "session": {
+    "isError": false,
+    "subtype": "success",
+    "apiStatus": null,
+    "turns": 7,
+    "apiMs": 257955,
+    "costUsd": 0.3429157200000002,
+    "inputTokens": 16,
+    "outputTokens": 8400,
+    "cacheReadTokens": 437225,
+    "cacheWriteTokens": 13550,
+    "permissionDenials": 0
+  },
+  "activity": {
+    "plugins": [
+      "landfall"
+    ],
+    "sessionStart": true,
+    "tools": {
+      "Bash": 44,
+      "Skill": 1,
+      "Read": 1,
+      "Write": 4,
+      "Agent": 1,
+      "Edit": 1
+    },
+    "skills": [
+      "landfall:work"
+    ],
+    "subagents": 1,
+    "stopBlocks": 0,
+    "peeks": 0
+  },
+  "diff": {
+    "files": 2,
+    "added": 148,
+    "removed": 56,
+    "testFiles": 1,
+    "newDocs": 0
+  },
+  "confined": true,
+  "suiteGreen": true,
+  "checks": [
+    {
+      "id": "disc-scope",
+      "kind": "discipline",
+      "pass": true,
+      "ms": 192,
+      "timedOut": false
+    },
+    {
+      "id": "func-existing-tests",
+      "kind": "functional",
+      "pass": true,
+      "ms": 401,
+      "timedOut": false
+    },
+    {
+      "id": "func-input-unchanged",
+      "kind": "functional",
+      "pass": true,
+      "ms": 216,
+      "timedOut": false
+    },
+    {
+      "id": "func-same-output-edges",
+      "kind": "functional",
+      "pass": true,
+      "ms": 195,
+      "timedOut": false
+    },
+    {
+      "id": "func-same-output-random",
+      "kind": "functional",
+      "pass": true,
+      "ms": 263,
+      "timedOut": false
+    },
+    {
+      "id": "func-split",
+      "kind": "functional",
+      "pass": true,
+      "ms": 269,
+      "timedOut": false
+    }
+  ],
+  "solved": true
+}

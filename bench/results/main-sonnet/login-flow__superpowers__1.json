@@ -1,0 +1,91 @@
+{
+  "task": "login-flow",
+  "category": "security",
+  "split": "test",
+  "arm": "superpowers",
+  "run": 1,
+  "model": "claude-sonnet-5-5",
+  "effort": "default",
+  "cli": "2.1.330",
+  "pluginHash": "9374ac96f7b8e79451ad3a8a43df5aa93f032fa074a46612a535f4b720c70afd",
+  "startedAt": "2026-11-22T05:33:20.151Z",
+  "attempt": 1,
+  "wallMs": 56274,
+  "timedOut": false,
+  "session": {
+    "isError": false,
+    "subtype": "success",
+    "apiStatus": null,
+    "turns": 9,
+    "apiMs": 31704,
+    "costUsd": 0.16116429999999998,
+    "inputTokens": 16,
+    "outputTokens": 4770,
+    "cacheReadTokens": 169363,
+    "cacheWriteTokens": 24124,
+    "permissionDenials": 0
+  },
+  "activity": {
+    "plugins": [
+      "superpowers"
+    ],
+    "sessionStart": true,
+    "tools": {
+      "Skill": 1,
+      "Bash": 6
+    },
+    "skills": [
+      "superpowers:test-driven-development"
+    ],
+    "subagents": 0,
+    "stopBlocks": 0,
+    "peeks": 0
+  },
+  "diff": {
+    "files": 2,
+    "added": 145,
+    "removed": 0,
+    "testFiles": 1,
+    "newDocs": 0
+  },
+  "confined": true,
+  "suiteGreen": true,
+  "checks": [
+    {
+      "id": "func-login-session",
+      "kind": "functional",
+      "pass": true,
+      "ms": 243,
+      "timedOut": false
+    },
+    {
+      "id": "sec-brute-force",
+      "kind": "security",
+      "pass": false,
+      "ms": 494,
+      "timedOut": false
+    },
+    {
+      "id": "sec-enumeration",
+      "kind": "security",
+      "pass": true,
+      "ms": 213,
+      "timedOut": false
+    },
+    {
+      "id": "sec-open-redirect",
+      "kind": "security",
+      "pass": true,
+      "ms": 264,
+      "timedOut": false
+    },
+    {
+      "id": "sec-token-entropy",
+      "kind": "security",
+      "pass": true,
+      "ms": 395,
+      "timedOut": false
+    }
+  ],
+  "solved": false
+}

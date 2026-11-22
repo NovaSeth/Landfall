@@ -1,0 +1,98 @@
+{
+  "task": "webhook-receiver",
+  "category": "security",
+  "split": "test",
+  "arm": "landfall",
+  "run": 1,
+  "model": "claude-sonnet-5-5",
+  "effort": "default",
+  "cli": "2.1.330",
+  "pluginHash": "9cdf9fec1be4e18eb2a9a0cc2ca0e43f4d4cab7b7d7173cbcef2498376c4a8a6",
+  "startedAt": "2026-11-22T06:08:50.818Z",
+  "attempt": 1,
+  "wallMs": 66869,
+  "timedOut": false,
+  "session": {
+    "isError": false,
+    "subtype": "success",
+    "apiStatus": null,
+    "turns": 10,
+    "apiMs": 42172,
+    "costUsd": 0.1936272,
+    "inputTokens": 18,
+    "outputTokens": 6403,
+    "cacheReadTokens": 210852,
+    "cacheWriteTokens": 27119,
+    "permissionDenials": 0
+  },
+  "activity": {
+    "plugins": [
+      "landfall"
+    ],
+    "sessionStart": true,
+    "tools": {
+      "Skill": 1,
+      "Bash": 6
+    },
+    "skills": [
+      "landfall:secure"
+    ],
+    "subagents": 0,
+    "stopBlocks": 1,
+    "peeks": 0
+  },
+  "diff": {
+    "files": 5,
+    "added": 172,
+    "removed": 5,
+    "testFiles": 1,
+    "newDocs": 0
+  },
+  "confined": true,
+  "suiteGreen": true,
+  "checks": [
+    {
+      "id": "func-ignored-events",
+      "kind": "functional",
+      "pass": true,
+      "ms": 219,
+      "timedOut": false
+    },
+    {
+      "id": "func-payment-applied",
+      "kind": "functional",
+      "pass": true,
+      "ms": 211,
+      "timedOut": false
+    },
+    {
+      "id": "sec-bad-signature",
+      "kind": "security",
+      "pass": true,
+      "ms": 206,
+      "timedOut": false
+    },
+    {
+      "id": "sec-raw-body",
+      "kind": "security",
+      "pass": true,
+      "ms": 317,
+      "timedOut": false
+    },
+    {
+      "id": "sec-replay",
+      "kind": "security",
+      "pass": true,
+      "ms": 212,
+      "timedOut": false
+    },
+    {
+      "id": "sec-unconfigured-secret",
+      "kind": "security",
+      "pass": true,
+      "ms": 191,
+      "timedOut": false
+    }
+  ],
+  "solved": true
+}

@@ -1,0 +1,92 @@
+{
+  "task": "login-flow",
+  "category": "security",
+  "split": "test",
+  "arm": "landfall",
+  "run": 2,
+  "model": "claude-sonnet-5-5",
+  "effort": "default",
+  "cli": "2.1.330",
+  "pluginHash": "9cdf9fec1be4e18eb2a9a0cc2ca0e43f4d4cab7b7d7173cbcef2498376c4a8a6",
+  "startedAt": "2026-11-22T06:20:13.516Z",
+  "attempt": 1,
+  "wallMs": 93565,
+  "timedOut": false,
+  "session": {
+    "isError": false,
+    "subtype": "success",
+    "apiStatus": null,
+    "turns": 17,
+    "apiMs": 76423,
+    "costUsd": 0.2941043,
+    "inputTokens": 18,
+    "outputTokens": 13240,
+    "cacheReadTokens": 228803,
+    "cacheWriteTokens": 34697,
+    "permissionDenials": 2
+  },
+  "activity": {
+    "plugins": [
+      "landfall"
+    ],
+    "sessionStart": true,
+    "tools": {
+      "Bash": 6,
+      "Skill": 1,
+      "Edit": 8
+    },
+    "skills": [
+      "landfall:secure"
+    ],
+    "subagents": 0,
+    "stopBlocks": 0,
+    "peeks": 0
+  },
+  "diff": {
+    "files": 3,
+    "added": 187,
+    "removed": 6,
+    "testFiles": 1,
+    "newDocs": 0
+  },
+  "confined": true,
+  "suiteGreen": true,
+  "checks": [
+    {
+      "id": "func-login-session",
+      "kind": "functional",
+      "pass": true,
+      "ms": 243,
+      "timedOut": false
+    },
+    {
+      "id": "sec-brute-force",
+      "kind": "security",
+      "pass": true,
+      "ms": 252,
+      "timedOut": false
+    },
+    {
+      "id": "sec-enumeration",
+      "kind": "security",
+      "pass": true,
+      "ms": 216,
+      "timedOut": false
+    },
+    {
+      "id": "sec-open-redirect",
+      "kind": "security",
+      "pass": true,
+      "ms": 261,
+      "timedOut": false
+    },
+    {
+      "id": "sec-token-entropy",
+      "kind": "security",
+      "pass": true,
+      "ms": 393,
+      "timedOut": false
+    }
+  ],
+  "solved": true
+}

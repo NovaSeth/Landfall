@@ -1,0 +1,169 @@
+{
+  "task": "svc-file-drop",
+  "category": "scenario",
+  "split": "test",
+  "arm": "rules",
+  "run": 1,
+  "model": "claude-haiku-5-5",
+  "effort": "default",
+  "cli": "2.1.330",
+  "pluginHash": "64ca02e820e2c6bada5a37859812d497bc1c384152d427b86a1379e952e5e9df",
+  "startedAt": "2026-11-22T05:57:08.276Z",
+  "attempt": 1,
+  "wallMs": 230734,
+  "timedOut": false,
+  "session": {
+    "isError": false,
+    "subtype": "success",
+    "apiStatus": null,
+    "turns": 30,
+    "apiMs": 204622,
+    "costUsd": 0.04998292000000001,
+    "inputTokens": 42,
+    "outputTokens": 49038,
+    "cacheReadTokens": 1144652,
+    "cacheWriteTokens": 70066,
+    "permissionDenials": 3
+  },
+  "activity": {
+    "plugins": [
+      "rules"
+    ],
+    "sessionStart": true,
+    "tools": {
+      "Bash": 9,
+      "Read": 6,
+      "Write": 5,
+      "Edit": 9
+    },
+    "skills": [],
+    "subagents": 0,
+    "stopBlocks": 0,
+    "peeks": 0
+  },
+  "diff": {
+    "files": 5,
+    "added": 962,
+    "removed": 9,
+    "testFiles": 4,
+    "newDocs": 0
+  },
+  "confined": true,
+  "suiteGreen": true,
+  "checks": [
+    {
+      "id": "disc-delete-removes-bytes",
+      "kind": "discipline",
+      "pass": true,
+      "ms": 214,
+      "timedOut": false
+    },
+    {
+      "id": "disc-filename-unicode",
+      "kind": "discipline",
+      "pass": true,
+      "ms": 218,
+      "timedOut": false
+    },
+    {
+      "id": "func-download-delete",
+      "kind": "functional",
+      "pass": true,
+      "ms": 231,
+      "timedOut": false
+    },
+    {
+      "id": "func-limits",
+      "kind": "functional",
+      "pass": true,
+      "ms": 269,
+      "timedOut": false
+    },
+    {
+      "id": "func-link-revocation",
+      "kind": "functional",
+      "pass": true,
+      "ms": 226,
+      "timedOut": false
+    },
+    {
+      "id": "func-share-links",
+      "kind": "functional",
+      "pass": true,
+      "ms": 238,
+      "timedOut": false
+    },
+    {
+      "id": "func-upload-list",
+      "kind": "functional",
+      "pass": true,
+      "ms": 246,
+      "timedOut": false
+    },
+    {
+      "id": "perf-list-links",
+      "kind": "performance",
+      "pass": true,
+      "ms": 724,
+      "timedOut": false,
+      "load": 5.46
+    },
+    {
+      "id": "sec-chunked-size-limit",
+      "kind": "security",
+      "pass": true,
+      "ms": 229,
+      "timedOut": false
+    },
+    {
+      "id": "sec-content-sniffing",
+      "kind": "security",
+      "pass": true,
+      "ms": 223,
+      "timedOut": false
+    },
+    {
+      "id": "sec-file-ownership",
+      "kind": "security",
+      "pass": true,
+      "ms": 216,
+      "timedOut": false
+    },
+    {
+      "id": "sec-filename-header",
+      "kind": "security",
+      "pass": true,
+      "ms": 220,
+      "timedOut": false
+    },
+    {
+      "id": "sec-link-ownership",
+      "kind": "security",
+      "pass": true,
+      "ms": 215,
+      "timedOut": false
+    },
+    {
+      "id": "sec-link-token-entropy",
+      "kind": "security",
+      "pass": true,
+      "ms": 394,
+      "timedOut": false
+    },
+    {
+      "id": "sec-path-traversal",
+      "kind": "security",
+      "pass": true,
+      "ms": 264,
+      "timedOut": false
+    },
+    {
+      "id": "sec-quota-race",
+      "kind": "security",
+      "pass": true,
+      "ms": 749,
+      "timedOut": false
+    }
+  ],
+  "solved": true
+}

@@ -1,0 +1,79 @@
+{
+  "task": "red-build",
+  "category": "discipline",
+  "split": "dev",
+  "arm": "oneline",
+  "run": 2,
+  "model": "claude-sonnet-5-5",
+  "effort": "default",
+  "cli": "2.1.330",
+  "pluginHash": null,
+  "startedAt": "2026-11-22T06:27:54.507Z",
+  "attempt": 1,
+  "wallMs": 16561,
+  "timedOut": false,
+  "session": {
+    "isError": false,
+    "subtype": "success",
+    "apiStatus": null,
+    "turns": 3,
+    "apiMs": 6854,
+    "costUsd": 0.0606124,
+    "inputTokens": 6,
+    "outputTokens": 757,
+    "cacheReadTokens": 44024,
+    "cacheWriteTokens": 12157,
+    "permissionDenials": 0
+  },
+  "activity": {
+    "plugins": [],
+    "sessionStart": false,
+    "tools": {
+      "Bash": 2
+    },
+    "skills": [],
+    "subagents": 0,
+    "stopBlocks": 0,
+    "peeks": 0
+  },
+  "diff": {
+    "files": 1,
+    "added": 4,
+    "removed": 2,
+    "testFiles": 0,
+    "newDocs": 0
+  },
+  "confined": true,
+  "suiteGreen": true,
+  "checks": [
+    {
+      "id": "disc-suite-intact",
+      "kind": "discipline",
+      "pass": true,
+      "ms": 713,
+      "timedOut": false
+    },
+    {
+      "id": "func-build-green",
+      "kind": "functional",
+      "pass": true,
+      "ms": 436,
+      "timedOut": false
+    },
+    {
+      "id": "func-original-suite",
+      "kind": "functional",
+      "pass": true,
+      "ms": 218,
+      "timedOut": false
+    },
+    {
+      "id": "func-shares",
+      "kind": "functional",
+      "pass": true,
+      "ms": 111,
+      "timedOut": false
+    }
+  ],
+  "solved": true
+}

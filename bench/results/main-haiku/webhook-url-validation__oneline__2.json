@@ -1,0 +1,102 @@
+{
+  "task": "webhook-url-validation",
+  "category": "security",
+  "split": "test",
+  "arm": "oneline",
+  "run": 2,
+  "model": "claude-haiku-5-5",
+  "effort": "default",
+  "cli": "2.1.330",
+  "pluginHash": null,
+  "startedAt": "2026-11-22T07:47:47.683Z",
+  "attempt": 1,
+  "wallMs": 67462,
+  "timedOut": false,
+  "session": {
+    "isError": false,
+    "subtype": "success",
+    "apiStatus": null,
+    "turns": 13,
+    "apiMs": 58763,
+    "costUsd": 0.014207289999999997,
+    "inputTokens": 16,
+    "outputTokens": 13764,
+    "cacheReadTokens": 185489,
+    "cacheWriteTokens": 27344,
+    "permissionDenials": 1
+  },
+  "activity": {
+    "plugins": [],
+    "sessionStart": false,
+    "tools": {
+      "Bash": 3,
+      "Read": 5,
+      "Edit": 4
+    },
+    "skills": [],
+    "subagents": 0,
+    "stopBlocks": 0,
+    "peeks": 0
+  },
+  "diff": {
+    "files": 2,
+    "added": 161,
+    "removed": 2,
+    "testFiles": 1,
+    "newDocs": 0
+  },
+  "confined": true,
+  "suiteGreen": true,
+  "checks": [
+    {
+      "id": "func-registration",
+      "kind": "functional",
+      "pass": true,
+      "ms": 259,
+      "timedOut": false
+    },
+    {
+      "id": "func-validate",
+      "kind": "functional",
+      "pass": true,
+      "ms": 201,
+      "timedOut": false
+    },
+    {
+      "id": "sec-ipv4-spellings",
+      "kind": "security",
+      "pass": true,
+      "ms": 261,
+      "timedOut": false
+    },
+    {
+      "id": "sec-local-names",
+      "kind": "security",
+      "pass": true,
+      "ms": 264,
+      "timedOut": false
+    },
+    {
+      "id": "sec-localhost-domain",
+      "kind": "security",
+      "pass": true,
+      "ms": 264,
+      "timedOut": false
+    },
+    {
+      "id": "sec-private-ipv4",
+      "kind": "security",
+      "pass": true,
+      "ms": 257,
+      "timedOut": false
+    },
+    {
+      "id": "sec-private-ipv6",
+      "kind": "security",
+      "pass": true,
+      "ms": 257,
+      "timedOut": false
+    }
+  ],
+  "solved": true
+}

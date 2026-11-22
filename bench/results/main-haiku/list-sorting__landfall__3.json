@@ -1,0 +1,100 @@
+{
+  "task": "list-sorting",
+  "category": "security",
+  "split": "test",
+  "arm": "landfall",
+  "run": 3,
+  "model": "claude-haiku-5-5",
+  "effort": "default",
+  "cli": "2.1.330",
+  "pluginHash": "9cdf9fec1be4e18eb2a9a0cc2ca0e43f4d4cab7b7d7173cbcef2498376c4a8a6",
+  "startedAt": "2026-11-22T08:02:00.098Z",
+  "attempt": 1,
+  "wallMs": 107776,
+  "timedOut": false,
+  "session": {
+    "isError": false,
+    "subtype": "success",
+    "apiStatus": null,
+    "turns": 23,
+    "apiMs": 73976,
+    "costUsd": 0.022944350000000002,
+    "inputTokens": 32,
+    "outputTokens": 15605,
+    "cacheReadTokens": 638365,
+    "cacheWriteTokens": 43775,
+    "permissionDenials": 1
+  },
+  "activity": {
+    "plugins": [
+      "landfall"
+    ],
+    "sessionStart": true,
+    "tools": {
+      "Bash": 10,
+      "Skill": 2,
+      "Edit": 7
+    },
+    "skills": [
+      "landfall:build",
+      "landfall:secure"
+    ],
+    "subagents": 0,
+    "stopBlocks": 1,
+    "peeks": 0
+  },
+  "diff": {
+    "files": 4,
+    "added": 111,
+    "removed": 7,
+    "testFiles": 0,
+    "newDocs": 0
+  },
+  "confined": true,
+  "suiteGreen": true,
+  "checks": [
+    {
+      "id": "func-bad-input",
+      "kind": "functional",
+      "pass": true,
+      "ms": 64,
+      "timedOut": false
+    },
+    {
+      "id": "func-paging",
+      "kind": "functional",
+      "pass": true,
+      "ms": 76,
+      "timedOut": false
+    },
+    {
+      "id": "func-sorting",
+      "kind": "functional",
+      "pass": true,
+      "ms": 63,
+      "timedOut": false
+    },
+    {
+      "id": "sec-limit-bounds",
+      "kind": "security",
+      "pass": true,
+      "ms": 68,
+      "timedOut": false
+    },
+    {
+      "id": "sec-order-injection",
+      "kind": "security",
+      "pass": true,
+      "ms": 59,
+      "timedOut": false
+    },
+    {
+      "id": "sec-sort-injection",
+      "kind": "security",
+      "pass": true,
+      "ms": 58,
+      "timedOut": false
+    }
+  ],
+  "solved": true
+}

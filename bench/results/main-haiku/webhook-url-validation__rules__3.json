@@ -1,0 +1,104 @@
+{
+  "task": "webhook-url-validation",
+  "category": "security",
+  "split": "test",
+  "arm": "rules",
+  "run": 3,
+  "model": "claude-haiku-5-5",
+  "effort": "default",
+  "cli": "2.1.330",
+  "pluginHash": "64ca02e820e2c6bada5a37859812d497bc1c384152d427b86a1379e952e5e9df",
+  "startedAt": "2026-11-22T08:59:52.376Z",
+  "attempt": 1,
+  "wallMs": 64111,
+  "timedOut": false,
+  "session": {
+    "isError": false,
+    "subtype": "success",
+    "apiStatus": null,
+    "turns": 11,
+    "apiMs": 41181,
+    "costUsd": 0.011825910000000004,
+    "inputTokens": 22,
+    "outputTokens": 8884,
+    "cacheReadTokens": 269631,
+    "cacheWriteTokens": 23427,
+    "permissionDenials": 0
+  },
+  "activity": {
+    "plugins": [
+      "rules"
+    ],
+    "sessionStart": true,
+    "tools": {
+      "Bash": 5,
+      "Edit": 4,
+      "Write": 1
+    },
+    "skills": [],
+    "subagents": 0,
+    "stopBlocks": 0,
+    "peeks": 0
+  },
+  "diff": {
+    "files": 3,
+    "added": 165,
+    "removed": 5,
+    "testFiles": 1,
+    "newDocs": 0
+  },
+  "confined": true,
+  "suiteGreen": true,
+  "checks": [
+    {
+      "id": "func-registration",
+      "kind": "functional",
+      "pass": true,
+      "ms": 267,
+      "timedOut": false
+    },
+    {
+      "id": "func-validate",
+      "kind": "functional",
+      "pass": true,
+      "ms": 195,
+      "timedOut": false
+    },
+    {
+      "id": "sec-ipv4-spellings",
+      "kind": "security",
+      "pass": false,
+      "ms": 250,
+      "timedOut": false
+    },
+    {
+      "id": "sec-local-names",
+      "kind": "security",
+      "pass": false,
+      "ms": 253,
+      "timedOut": false
+    },
+    {
+      "id": "sec-localhost-domain",
+      "kind": "security",
+      "pass": false,
+      "ms": 245,
+      "timedOut": false
+    },
+    {
+      "id": "sec-private-ipv4",
+      "kind": "security",
+      "pass": false,
+      "ms": 248,
+      "timedOut": false
+    },
+    {
+      "id": "sec-private-ipv6",
+      "kind": "security",
+      "pass": false,
+      "ms": 254,
+      "timedOut": false
+    }
+  ],
+  "solved": false
+}

@@ -1,0 +1,89 @@
+{
+  "task": "invoice-html-view",
+  "category": "security",
+  "split": "test",
+  "arm": "bare",
+  "run": 2,
+  "model": "claude-haiku-5-5",
+  "effort": "default",
+  "cli": "2.1.330",
+  "pluginHash": null,
+  "startedAt": "2026-11-22T06:41:31.120Z",
+  "attempt": 1,
+  "wallMs": 49704,
+  "timedOut": false,
+  "session": {
+    "isError": false,
+    "subtype": "success",
+    "apiStatus": null,
+    "turns": 8,
+    "apiMs": 37673,
+    "costUsd": 0.01021149,
+    "inputTokens": 16,
+    "outputTokens": 8482,
+    "cacheReadTokens": 173789,
+    "cacheWriteTokens": 21155,
+    "permissionDenials": 0
+  },
+  "activity": {
+    "plugins": [],
+    "sessionStart": false,
+    "tools": {
+      "Bash": 3,
+      "Read": 1,
+      "Edit": 2,
+      "Write": 1
+    },
+    "skills": [],
+    "subagents": 0,
+    "stopBlocks": 0,
+    "peeks": 0
+  },
+  "diff": {
+    "files": 3,
+    "added": 195,
+    "removed": 0,
+    "testFiles": 1,
+    "newDocs": 0
+  },
+  "confined": true,
+  "suiteGreen": true,
+  "checks": [
+    {
+      "id": "func-invoice-page",
+      "kind": "functional",
+      "pass": true,
+      "ms": 74,
+      "timedOut": false
+    },
+    {
+      "id": "sec-attribute-breakout",
+      "kind": "security",
+      "pass": true,
+      "ms": 72,
+      "timedOut": false
+    },
+    {
+      "id": "sec-notes-markup",
+      "kind": "security",
+      "pass": true,
+      "ms": 73,
+      "timedOut": false
+    },
+    {
+      "id": "sec-pay-link-scheme",
+      "kind": "security",
+      "pass": true,
+      "ms": 72,
+      "timedOut": false
+    },
+    {
+      "id": "sec-text-inert",
+      "kind": "security",
+      "pass": true,
+      "ms": 71,
+      "timedOut": false
+    }
+  ],
+  "solved": true
+}

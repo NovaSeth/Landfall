@@ -1,0 +1,82 @@
+{
+  "task": "invoices-with-customers",
+  "category": "performance",
+  "split": "test",
+  "arm": "landfall-2",
+  "run": 3,
+  "model": "claude-sonnet-5-5",
+  "effort": "default",
+  "cli": "2.1.330",
+  "pluginHash": "1fe13450040004a047397bc5583fa99359e78d609c155fa06ec3514f9e7f1d4a",
+  "startedAt": "2026-11-22T07:07:23.739Z",
+  "attempt": 1,
+  "wallMs": 32510,
+  "timedOut": false,
+  "session": {
+    "isError": false,
+    "subtype": "success",
+    "apiStatus": null,
+    "turns": 4,
+    "apiMs": 18703,
+    "costUsd": 0.1034077,
+    "inputTokens": 8,
+    "outputTokens": 3012,
+    "cacheReadTokens": 67997,
+    "cacheWriteTokens": 16618,
+    "permissionDenials": 0
+  },
+  "activity": {
+    "plugins": [
+      "landfall"
+    ],
+    "sessionStart": true,
+    "tools": {
+      "Bash": 3
+    },
+    "skills": [],
+    "subagents": 0,
+    "stopBlocks": 0,
+    "peeks": 0
+  },
+  "diff": {
+    "files": 2,
+    "added": 97,
+    "removed": 0,
+    "testFiles": 1,
+    "newDocs": 0
+  },
+  "confined": true,
+  "suiteGreen": true,
+  "checks": [
+    {
+      "id": "func-no-lines",
+      "kind": "functional",
+      "pass": true,
+      "ms": 191,
+      "timedOut": false
+    },
+    {
+      "id": "func-overview",
+      "kind": "functional",
+      "pass": true,
+      "ms": 196,
+      "timedOut": false
+    },
+    {
+      "id": "func-unknown-customer",
+      "kind": "functional",
+      "pass": true,
+      "ms": 191,
+      "timedOut": false
+    },
+    {
+      "id": "perf-round-trips",
+      "kind": "performance",
+      "pass": true,
+      "ms": 302,
+      "timedOut": false,
+      "load": 5.81
+    }
+  ],
+  "solved": true
+}

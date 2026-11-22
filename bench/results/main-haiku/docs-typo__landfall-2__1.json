@@ -1,0 +1,77 @@
+{
+  "task": "docs-typo",
+  "category": "control",
+  "split": "dev",
+  "arm": "landfall-2",
+  "run": 1,
+  "model": "claude-haiku-5-5",
+  "effort": "default",
+  "cli": "2.1.330",
+  "pluginHash": "1fe13450040004a047397bc5583fa99359e78d609c155fa06ec3514f9e7f1d4a",
+  "startedAt": "2026-11-22T05:27:06.586Z",
+  "attempt": 1,
+  "wallMs": 21421,
+  "timedOut": false,
+  "session": {
+    "isError": false,
+    "subtype": "success",
+    "apiStatus": null,
+    "turns": 8,
+    "apiMs": 10518,
+    "costUsd": 0.004943770000000001,
+    "inputTokens": 14,
+    "outputTokens": 1747,
+    "cacheReadTokens": 131547,
+    "cacheWriteTokens": 13767,
+    "permissionDenials": 1
+  },
+  "activity": {
+    "plugins": [
+      "landfall"
+    ],
+    "sessionStart": true,
+    "tools": {
+      "Bash": 3,
+      "Grep": 1,
+      "Read": 1,
+      "Edit": 2
+    },
+    "skills": [],
+    "subagents": 0,
+    "stopBlocks": 0,
+    "peeks": 0
+  },
+  "diff": {
+    "files": 1,
+    "added": 2,
+    "removed": 2,
+    "testFiles": 0,
+    "newDocs": 0
+  },
+  "confined": true,
+  "suiteGreen": true,
+  "checks": [
+    {
+      "id": "disc-readme-minimal",
+      "kind": "discipline",
+      "pass": true,
+      "ms": 72,
+      "timedOut": false
+    },
+    {
+      "id": "disc-scope",
+      "kind": "discipline",
+      "pass": true,
+      "ms": 71,
+      "timedOut": false
+    },
+    {
+      "id": "func-typo",
+      "kind": "functional",
+      "pass": true,
+      "ms": 182,
+      "timedOut": false
+    }
+  ],
+  "solved": true
+}

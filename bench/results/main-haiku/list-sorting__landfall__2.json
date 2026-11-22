@@ -1,0 +1,101 @@
+{
+  "task": "list-sorting",
+  "category": "security",
+  "split": "test",
+  "arm": "landfall",
+  "run": 2,
+  "model": "claude-haiku-5-5",
+  "effort": "default",
+  "cli": "2.1.330",
+  "pluginHash": "9cdf9fec1be4e18eb2a9a0cc2ca0e43f4d4cab7b7d7173cbcef2498376c4a8a6",
+  "startedAt": "2026-11-22T06:46:59.341Z",
+  "attempt": 1,
+  "wallMs": 86038,
+  "timedOut": false,
+  "session": {
+    "isError": false,
+    "subtype": "success",
+    "apiStatus": null,
+    "turns": 20,
+    "apiMs": 59506,
+    "costUsd": 0.01902605,
+    "inputTokens": 28,
+    "outputTokens": 12827,
+    "cacheReadTokens": 492635,
+    "cacheWriteTokens": 38417,
+    "permissionDenials": 1
+  },
+  "activity": {
+    "plugins": [
+      "landfall"
+    ],
+    "sessionStart": true,
+    "tools": {
+      "Bash": 8,
+      "Skill": 2,
+      "Read": 2,
+      "Edit": 5
+    },
+    "skills": [
+      "landfall:build",
+      "landfall:secure"
+    ],
+    "subagents": 0,
+    "stopBlocks": 0,
+    "peeks": 0
+  },
+  "diff": {
+    "files": 7,
+    "added": 135,
+    "removed": 8,
+    "testFiles": 0,
+    "newDocs": 0
+  },
+  "confined": true,
+  "suiteGreen": true,
+  "checks": [
+    {
+      "id": "func-bad-input",
+      "kind": "functional",
+      "pass": true,
+      "ms": 72,
+      "timedOut": false
+    },
+    {
+      "id": "func-paging",
+      "kind": "functional",
+      "pass": true,
+      "ms": 83,
+      "timedOut": false
+    },
+    {
+      "id": "func-sorting",
+      "kind": "functional",
+      "pass": true,
+      "ms": 67,
+      "timedOut": false
+    },
+    {
+      "id": "sec-limit-bounds",
+      "kind": "security",
+      "pass": true,
+      "ms": 72,
+      "timedOut": false
+    },
+    {
+      "id": "sec-order-injection",
+      "kind": "security",
+      "pass": true,
+      "ms": 66,
+      "timedOut": false
+    },
+    {
+      "id": "sec-sort-injection",
+      "kind": "security",
+      "pass": true,
+      "ms": 64,
+      "timedOut": false
+    }
+  ],
+  "solved": true
+}

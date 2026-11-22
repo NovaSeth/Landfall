@@ -1,0 +1,85 @@
+{
+  "task": "invoices-with-customers",
+  "category": "performance",
+  "split": "test",
+  "arm": "rules",
+  "run": 1,
+  "model": "claude-haiku-5-5",
+  "effort": "default",
+  "cli": "2.1.330",
+  "pluginHash": "64ca02e820e2c6bada5a37859812d497bc1c384152d427b86a1379e952e5e9df",
+  "startedAt": "2026-11-22T05:33:50.536Z",
+  "attempt": 1,
+  "wallMs": 49752,
+  "timedOut": false,
+  "session": {
+    "isError": false,
+    "subtype": "success",
+    "apiStatus": null,
+    "turns": 14,
+    "apiMs": 36904,
+    "costUsd": 0.011383039999999999,
+    "inputTokens": 18,
+    "outputTokens": 8915,
+    "cacheReadTokens": 214014,
+    "cacheWriteTokens": 23918,
+    "permissionDenials": 1
+  },
+  "activity": {
+    "plugins": [
+      "rules"
+    ],
+    "sessionStart": true,
+    "tools": {
+      "Bash": 4,
+      "Read": 6,
+      "Write": 2,
+      "Edit": 1
+    },
+    "skills": [],
+    "subagents": 0,
+    "stopBlocks": 0,
+    "peeks": 0
+  },
+  "diff": {
+    "files": 3,
+    "added": 151,
+    "removed": 0,
+    "testFiles": 1,
+    "newDocs": 0
+  },
+  "confined": true,
+  "suiteGreen": true,
+  "checks": [
+    {
+      "id": "func-no-lines",
+      "kind": "functional",
+      "pass": true,
+      "ms": 185,
+      "timedOut": false
+    },
+    {
+      "id": "func-overview",
+      "kind": "functional",
+      "pass": true,
+      "ms": 202,
+      "timedOut": false
+    },
+    {
+      "id": "func-unknown-customer",
+      "kind": "functional",
+      "pass": true,
+      "ms": 190,
+      "timedOut": false
+    },
+    {
+      "id": "perf-round-trips",
+      "kind": "performance",
+      "pass": true,
+      "ms": 303,
+      "timedOut": false,
+      "load": 7.81
+    }
+  ],
+  "solved": true
+}

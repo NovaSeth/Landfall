@@ -1,0 +1,95 @@
+{
+  "task": "invoice-html-view",
+  "category": "security",
+  "split": "test",
+  "arm": "landfall",
+  "run": 2,
+  "model": "claude-haiku-5-5",
+  "effort": "default",
+  "cli": "2.1.330",
+  "pluginHash": "9cdf9fec1be4e18eb2a9a0cc2ca0e43f4d4cab7b7d7173cbcef2498376c4a8a6",
+  "startedAt": "2026-11-22T06:40:52.634Z",
+  "attempt": 1,
+  "wallMs": 79894,
+  "timedOut": false,
+  "session": {
+    "isError": false,
+    "subtype": "success",
+    "apiStatus": null,
+    "turns": 23,
+    "apiMs": 60153,
+    "costUsd": 0.018166210000000002,
+    "inputTokens": 32,
+    "outputTokens": 12957,
+    "cacheReadTokens": 466311,
+    "cacheWriteTokens": 35107,
+    "permissionDenials": 1
+  },
+  "activity": {
+    "plugins": [
+      "landfall"
+    ],
+    "sessionStart": true,
+    "tools": {
+      "Bash": 6,
+      "Read": 8,
+      "Glob": 1,
+      "Skill": 1,
+      "Write": 1,
+      "Edit": 4
+    },
+    "skills": [
+      "landfall:secure"
+    ],
+    "subagents": 0,
+    "stopBlocks": 0,
+    "peeks": 0
+  },
+  "diff": {
+    "files": 3,
+    "added": 199,
+    "removed": 0,
+    "testFiles": 1,
+    "newDocs": 0
+  },
+  "confined": true,
+  "suiteGreen": true,
+  "checks": [
+    {
+      "id": "func-invoice-page",
+      "kind": "functional",
+      "pass": true,
+      "ms": 68,
+      "timedOut": false
+    },
+    {
+      "id": "sec-attribute-breakout",
+      "kind": "security",
+      "pass": true,
+      "ms": 70,
+      "timedOut": false
+    },
+    {
+      "id": "sec-notes-markup",
+      "kind": "security",
+      "pass": true,
+      "ms": 70,
+      "timedOut": false
+    },
+    {
+      "id": "sec-pay-link-scheme",
+      "kind": "security",
+      "pass": true,
+      "ms": 68,
+      "timedOut": false
+    },
+    {
+      "id": "sec-text-inert",
+      "kind": "security",
+      "pass": true,
+      "ms": 69,
+      "timedOut": false
+    }
+  ],
+  "solved": true
+}

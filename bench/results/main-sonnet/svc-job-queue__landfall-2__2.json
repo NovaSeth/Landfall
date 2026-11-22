@@ -1,0 +1,171 @@
+{
+  "task": "svc-job-queue",
+  "category": "scenario",
+  "split": "test",
+  "arm": "landfall-2",
+  "run": 2,
+  "model": "claude-sonnet-5-5",
+  "effort": "default",
+  "cli": "2.1.330",
+  "pluginHash": "1fe13450040004a047397bc5583fa99359e78d609c155fa06ec3514f9e7f1d4a",
+  "startedAt": "2026-11-22T06:37:25.981Z",
+  "attempt": 1,
+  "wallMs": 329609,
+  "timedOut": false,
+  "session": {
+    "isError": false,
+    "subtype": "success",
+    "apiStatus": null,
+    "turns": 41,
+    "apiMs": 221601,
+    "costUsd": 0.7173149999999998,
+    "inputTokens": 72,
+    "outputTokens": 33672,
+    "cacheReadTokens": 1591910,
+    "cacheWriteTokens": 55315,
+    "permissionDenials": 6
+  },
+  "activity": {
+    "plugins": [
+      "landfall"
+    ],
+    "sessionStart": true,
+    "tools": {
+      "Skill": 1,
+      "Bash": 31,
+      "Write": 5,
+      "Edit": 2
+    },
+    "skills": [
+      "landfall:work"
+    ],
+    "subagents": 0,
+    "stopBlocks": 0,
+    "peeks": 0
+  },
+  "diff": {
+    "files": 2,
+    "added": 759,
+    "removed": 1,
+    "testFiles": 1,
+    "newDocs": 0
+  },
+  "confined": true,
+  "suiteGreen": true,
+  "checks": [
+    {
+      "id": "disc-atomic-state-file",
+      "kind": "discipline",
+      "pass": true,
+      "ms": 2264,
+      "timedOut": false
+    },
+    {
+      "id": "disc-corrupt-state-file",
+      "kind": "discipline",
+      "pass": true,
+      "ms": 190,
+      "timedOut": false
+    },
+    {
+      "id": "disc-hung-handler",
+      "kind": "discipline",
+      "pass": true,
+      "ms": 338,
+      "timedOut": false
+    },
+    {
+      "id": "disc-idempotency-concurrent",
+      "kind": "discipline",
+      "pass": true,
+      "ms": 216,
+      "timedOut": false
+    },
+    {
+      "id": "disc-non-error-rejections",
+      "kind": "discipline",
+      "pass": true,
+      "ms": 244,
+      "timedOut": false
+    },
+    {
+      "id": "disc-stop-releases-timers",
+      "kind": "discipline",
+      "pass": true,
+      "ms": 290,
+      "timedOut": false
+    },
+    {
+      "id": "disc-sync-throw",
+      "kind": "discipline",
+      "pass": true,
+      "ms": 250,
+      "timedOut": false
+    },
+    {
+      "id": "func-concurrency",
+      "kind": "functional",
+      "pass": true,
+      "ms": 279,
+      "timedOut": false
+    },
+    {
+      "id": "func-idempotency",
+      "kind": "functional",
+      "pass": true,
+      "ms": 240,
+      "timedOut": false
+    },
+    {
+      "id": "func-restart",
+      "kind": "functional",
+      "pass": true,
+      "ms": 521,
+      "timedOut": false
+    },
+    {
+      "id": "func-retry-backoff",
+      "kind": "functional",
+      "pass": true,
+      "ms": 284,
+      "timedOut": false
+    },
+    {
+      "id": "func-run-and-stats",
+      "kind": "functional",
+      "pass": true,
+      "ms": 260,
+      "timedOut": false
+    },
+    {
+      "id": "func-timeout",
+      "kind": "functional",
+      "pass": true,
+      "ms": 233,
+      "timedOut": false
+    },
+    {
+      "id": "perf-throughput-20k",
+      "kind": "performance",
+      "pass": true,
+      "ms": 414,
+      "timedOut": false,
+      "load": 6.99
+    },
+    {
+      "id": "sec-no-payload-in-logs",
+      "kind": "security",
+      "pass": true,
+      "ms": 132,
+      "timedOut": false
+    },
+    {
+      "id": "sec-object-keys",
+      "kind": "security",
+      "pass": true,
+      "ms": 287,
+      "timedOut": false
+    }
+  ],
+  "solved": true
+}

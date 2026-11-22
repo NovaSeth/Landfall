@@ -7,10 +7,57 @@ Landfall is a small Claude Code plugin. It gives the model a short set of workin
 ## Does it help?
 
 <!-- results:start -->
-The main run has not finished yet.
+**Sonnet 5.5.** Model `claude-sonnet-5-5`, effort `default`, Claude Code `2.1.330`, 36 tasks, 648 sessions, 2026-11-22. Hidden checks the agent never saw; cost and time relative to bare Claude Code on the same tasks.
+
+| Tasks | Arm | Hidden checks passed | Tasks solved | Solved in every run | Cost | Time |
+| --- | --- | ---: | ---: | ---: | ---: | ---: |
+| Small tasks (28) | bare | 98% | 92% | 89% | $0.129 | 44 s |
+| Small tasks (28) | landfall-2 | 99% | 93% | 89% | x1.34 | x1.44 |
+| Small tasks (28) | landfall | 99% | 96% | 93% | x1.20 | x1.16 |
+| Small tasks (28) | oneline | 97% | 89% | 89% | x0.94 | x0.95 |
+| Small tasks (28) | rules | 97% | 88% | 86% | x1.11 | x1.11 |
+| Small tasks (28) | superpowers | 98% | 92% | 89% | x1.28 | x1.22 |
+| Scenario tasks (8) | bare | 97% | 58% | 50% | $0.436 | 164 s |
+| Scenario tasks (8) | landfall-2 | 97% | 54% | 38% | x1.69 | x2.29 |
+| Scenario tasks (8) | landfall | 97% | 79% | 63% | x1.12 | x1.10 |
+| Scenario tasks (8) | oneline | 98% | 67% | 50% | x0.91 | x0.92 |
+| Scenario tasks (8) | rules | 97% | 63% | 63% | x1.01 | x1.02 |
+| Scenario tasks (8) | superpowers | 97% | 54% | 38% | x1.17 | x1.22 |
+
+Verdict rule for Landfall: small tasks: passes all five rules; scenario tasks: fails rules 1, 2.
+
+**Haiku 5.5.** Model `claude-haiku-5-5`, effort `default`, Claude Code `2.1.330`, 36 tasks, 648 sessions, 2026-11-22. Hidden checks the agent never saw; cost and time relative to bare Claude Code on the same tasks.
+
+| Tasks | Arm | Hidden checks passed | Tasks solved | Solved in every run | Cost | Time |
+| --- | --- | ---: | ---: | ---: | ---: | ---: |
+| Small tasks (28) | bare | 95% | 87% | 82% | $0.010 | 52 s |
+| Small tasks (28) | landfall-2 | 89% | 81% | 68% | x3.22 | x1.85 |
+| Small tasks (28) | landfall | 100% | 98% | 93% | x1.52 | x1.56 |
+| Small tasks (28) | oneline | 96% | 88% | 86% | x1.07 | x1.09 |
+| Small tasks (28) | rules | 95% | 86% | 82% | x1.25 | x1.28 |
+| Small tasks (28) | superpowers | 95% | 87% | 86% | x1.17 | x1.10 |
+| Scenario tasks (8) | bare | 94% | 25% | 13% | $0.057 | 265 s |
+| Scenario tasks (8) | landfall-2 | 91% | 29% | 25% | x4.34 | x1.32 |
+| Scenario tasks (8) | landfall | 99% | 79% | 63% | x1.17 | x1.03 |
+| Scenario tasks (8) | oneline | 95% | 29% | 13% | x0.83 | x0.92 |
+| Scenario tasks (8) | rules | 96% | 33% | 25% | x1.36 | x1.16 |
+| Scenario tasks (8) | superpowers | 94% | 38% | 38% | x0.69 | x0.74 |
+
+Verdict rule for Landfall: small tasks: passes all five rules; scenario tasks: passes all five rules.
 <!-- results:end -->
 
-How these numbers were produced, what was fixed before the first session, and what they do not show: [docs/benchmark.md](docs/benchmark.md). Re-run them yourself: `node bench/run.mjs --out bench/results/mine --arms bare,landfall --tasks main`.
+The arms: `bare` is Claude Code alone, `oneline` adds one sentence to the request, `rules` is an eight-line rules prompt, `superpowers` is the Superpowers plugin, `landfall-2` is Landfall 2.7.7 and `landfall` is this plugin. Landfall passes its own benchmark only if every line of its verdict rule holds on both kinds of task; the line under each table says whether it did. On Sonnet 5.5 it did not. The rule and the amendments made to it, the full tables with intervals, and what the numbers do not show: [docs/benchmark.md](docs/benchmark.md). Re-run them yourself: `node bench/run.mjs --out bench/results/mine --arms bare,landfall --tasks all`.
+
+### What was measured, and what was not
+
+| Part | Status |
+|---|---|
+| The rules at session start, the `secure` checklist, the gate and the Stop reminder | Measured together, as the arm `landfall`. No arm runs without one of them, so their separate effects are unmeasured. How many sessions used each is in the session table of [docs/benchmark.md](docs/benchmark.md). |
+| `build` | Offered to every `landfall` session and loaded by few. Its own effect is unmeasured. |
+| `design`, `prototype` | Unmeasured. The tasks are single requests that come with a specification. |
+| `review`, `security-reviewer`, `code-reviewer` | Unmeasured. The arm `landfall-review` is defined and was not run. |
+| `owasp` | Unmeasured. |
+| `landfall secrets`, `landfall stats` | Not part of a session. Covered by tests, unmeasured by the benchmark. |
 
 ## How it works
 

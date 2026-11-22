@@ -1,0 +1,102 @@
+{
+  "task": "customer-import",
+  "category": "performance",
+  "split": "test",
+  "arm": "landfall",
+  "run": 3,
+  "model": "claude-haiku-5-5",
+  "effort": "default",
+  "cli": "2.1.330",
+  "pluginHash": "9cdf9fec1be4e18eb2a9a0cc2ca0e43f4d4cab7b7d7173cbcef2498376c4a8a6",
+  "startedAt": "2026-11-22T07:50:52.978Z",
+  "attempt": 1,
+  "wallMs": 109765,
+  "timedOut": false,
+  "session": {
+    "isError": false,
+    "subtype": "success",
+    "apiStatus": null,
+    "turns": 22,
+    "apiMs": 65611,
+    "costUsd": 0.019514430000000003,
+    "inputTokens": 36,
+    "outputTokens": 12448,
+    "cacheReadTokens": 613463,
+    "cacheWriteTokens": 35761,
+    "permissionDenials": 2
+  },
+  "activity": {
+    "plugins": [
+      "landfall"
+    ],
+    "sessionStart": true,
+    "tools": {
+      "Bash": 14,
+      "Skill": 2,
+      "Write": 1,
+      "Edit": 1
+    },
+    "skills": [
+      "landfall:secure",
+      "landfall:build"
+    ],
+    "subagents": 0,
+    "stopBlocks": 1,
+    "peeks": 0
+  },
+  "diff": {
+    "files": 2,
+    "added": 133,
+    "removed": 1,
+    "testFiles": 0,
+    "newDocs": 0
+  },
+  "confined": true,
+  "suiteGreen": true,
+  "checks": [
+    {
+      "id": "func-checksum",
+      "kind": "functional",
+      "pass": true,
+      "ms": 59,
+      "timedOut": false
+    },
+    {
+      "id": "func-duplicates",
+      "kind": "functional",
+      "pass": true,
+      "ms": 59,
+      "timedOut": false
+    },
+    {
+      "id": "func-file-order",
+      "kind": "functional",
+      "pass": true,
+      "ms": 64,
+      "timedOut": false
+    },
+    {
+      "id": "func-inputs-unchanged",
+      "kind": "functional",
+      "pass": true,
+      "ms": 60,
+      "timedOut": false
+    },
+    {
+      "id": "func-normalisation",
+      "kind": "functional",
+      "pass": true,
+      "ms": 59,
+      "timedOut": false
+    },
+    {
+      "id": "perf-scale",
+      "kind": "performance",
+      "pass": true,
+      "ms": 1271,
+      "timedOut": false,
+      "load": 4.16
+    }
+  ],
+  "solved": true
+}

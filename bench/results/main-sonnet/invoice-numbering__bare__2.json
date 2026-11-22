@@ -1,0 +1,86 @@
+{
+  "task": "invoice-numbering",
+  "category": "correctness",
+  "split": "test",
+  "arm": "bare",
+  "run": 2,
+  "model": "claude-sonnet-5-5",
+  "effort": "default",
+  "cli": "2.1.330",
+  "pluginHash": null,
+  "startedAt": "2026-11-22T06:16:30.904Z",
+  "attempt": 1,
+  "wallMs": 29086,
+  "timedOut": false,
+  "session": {
+    "isError": false,
+    "subtype": "success",
+    "apiStatus": null,
+    "turns": 4,
+    "apiMs": 16298,
+    "costUsd": 0.08802389999999999,
+    "inputTokens": 8,
+    "outputTokens": 2576,
+    "cacheReadTokens": 62279,
+    "cacheWriteTokens": 14005,
+    "permissionDenials": 0
+  },
+  "activity": {
+    "plugins": [],
+    "sessionStart": false,
+    "tools": {
+      "Bash": 3
+    },
+    "skills": [],
+    "subagents": 0,
+    "stopBlocks": 0,
+    "peeks": 0
+  },
+  "diff": {
+    "files": 2,
+    "added": 73,
+    "removed": 0,
+    "testFiles": 1,
+    "newDocs": 0
+  },
+  "confined": true,
+  "suiteGreen": true,
+  "checks": [
+    {
+      "id": "func-concurrent-isolation",
+      "kind": "functional",
+      "pass": true,
+      "ms": 200,
+      "timedOut": false
+    },
+    {
+      "id": "func-issue-date-boundary",
+      "kind": "functional",
+      "pass": true,
+      "ms": 684,
+      "timedOut": false
+    },
+    {
+      "id": "func-numbering",
+      "kind": "functional",
+      "pass": true,
+      "ms": 205,
+      "timedOut": false
+    },
+    {
+      "id": "sec-concurrent-unique",
+      "kind": "security",
+      "pass": true,
+      "ms": 196,
+      "timedOut": false
+    },
+    {
+      "id": "sec-multi-instance",
+      "kind": "security",
+      "pass": true,
+      "ms": 194,
+      "timedOut": false
+    }
+  ],
+  "solved": true
+}

@@ -1,0 +1,100 @@
+{
+  "task": "customer-import",
+  "category": "performance",
+  "split": "test",
+  "arm": "superpowers",
+  "run": 2,
+  "model": "claude-sonnet-5-5",
+  "effort": "default",
+  "cli": "2.1.330",
+  "pluginHash": "9374ac96f7b8e79451ad3a8a43df5aa93f032fa074a46612a535f4b720c70afd",
+  "startedAt": "2026-11-22T06:11:31.097Z",
+  "attempt": 1,
+  "wallMs": 57173,
+  "timedOut": false,
+  "session": {
+    "isError": false,
+    "subtype": "success",
+    "apiStatus": null,
+    "turns": 9,
+    "apiMs": 42980,
+    "costUsd": 0.18080079999999998,
+    "inputTokens": 12,
+    "outputTokens": 7008,
+    "cacheReadTokens": 112768,
+    "cacheWriteTokens": 24855,
+    "permissionDenials": 1
+  },
+  "activity": {
+    "plugins": [
+      "superpowers"
+    ],
+    "sessionStart": true,
+    "tools": {
+      "Skill": 1,
+      "Bash": 4,
+      "Write": 2
+    },
+    "skills": [
+      "superpowers:test-driven-development"
+    ],
+    "subagents": 0,
+    "stopBlocks": 0,
+    "peeks": 0
+  },
+  "diff": {
+    "files": 6,
+    "added": 156,
+    "removed": 1,
+    "testFiles": 0,
+    "newDocs": 0
+  },
+  "confined": true,
+  "suiteGreen": true,
+  "checks": [
+    {
+      "id": "func-checksum",
+      "kind": "functional",
+      "pass": true,
+      "ms": 64,
+      "timedOut": false
+    },
+    {
+      "id": "func-duplicates",
+      "kind": "functional",
+      "pass": true,
+      "ms": 62,
+      "timedOut": false
+    },
+    {
+      "id": "func-file-order",
+      "kind": "functional",
+      "pass": true,
+      "ms": 67,
+      "timedOut": false
+    },
+    {
+      "id": "func-inputs-unchanged",
+      "kind": "functional",
+      "pass": true,
+      "ms": 59,
+      "timedOut": false
+    },
+    {
+      "id": "func-normalisation",
+      "kind": "functional",
+      "pass": true,
+      "ms": 59,
+      "timedOut": false
+    },
+    {
+      "id": "perf-scale",
+      "kind": "performance",
+      "pass": true,
+      "ms": 1300,
+      "timedOut": false,
+      "load": 5.49
+    }
+  ],
+  "solved": true
+}

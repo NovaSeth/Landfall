@@ -1,0 +1,101 @@
+{
+  "task": "customer-import",
+  "category": "performance",
+  "split": "test",
+  "arm": "landfall-2",
+  "run": 3,
+  "model": "claude-sonnet-5-5",
+  "effort": "default",
+  "cli": "2.1.330",
+  "pluginHash": "1fe13450040004a047397bc5583fa99359e78d609c155fa06ec3514f9e7f1d4a",
+  "startedAt": "2026-11-22T06:59:38.193Z",
+  "attempt": 1,
+  "wallMs": 127134,
+  "timedOut": false,
+  "session": {
+    "isError": false,
+    "subtype": "success",
+    "apiStatus": null,
+    "turns": 25,
+    "apiMs": 75543,
+    "costUsd": 0.27127399999999996,
+    "inputTokens": 40,
+    "outputTokens": 10581,
+    "cacheReadTokens": 517840,
+    "cacheWriteTokens": 28400,
+    "permissionDenials": 6
+  },
+  "activity": {
+    "plugins": [
+      "landfall"
+    ],
+    "sessionStart": true,
+    "tools": {
+      "Bash": 17,
+      "Skill": 1,
+      "Read": 1,
+      "Write": 4
+    },
+    "skills": [
+      "landfall:work"
+    ],
+    "subagents": 0,
+    "stopBlocks": 0,
+    "peeks": 0
+  },
+  "diff": {
+    "files": 3,
+    "added": 163,
+    "removed": 1,
+    "testFiles": 0,
+    "newDocs": 0
+  },
+  "confined": true,
+  "suiteGreen": true,
+  "checks": [
+    {
+      "id": "func-checksum",
+      "kind": "functional",
+      "pass": true,
+      "ms": 55,
+      "timedOut": false
+    },
+    {
+      "id": "func-duplicates",
+      "kind": "functional",
+      "pass": true,
+      "ms": 54,
+      "timedOut": false
+    },
+    {
+      "id": "func-file-order",
+      "kind": "functional",
+      "pass": true,
+      "ms": 59,
+      "timedOut": false
+    },
+    {
+      "id": "func-inputs-unchanged",
+      "kind": "functional",
+      "pass": true,
+      "ms": 55,
+      "timedOut": false
+    },
+    {
+      "id": "func-normalisation",
+      "kind": "functional",
+      "pass": true,
+      "ms": 54,
+      "timedOut": false
+    },
+    {
+      "id": "perf-scale",
+      "kind": "performance",
+      "pass": true,
+      "ms": 1250,
+      "timedOut": false,
+      "load": 8.93
+    }
+  ],
+  "solved": true
+}

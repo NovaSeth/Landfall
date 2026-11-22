@@ -1,0 +1,107 @@
+{
+  "task": "webhook-url-validation",
+  "category": "security",
+  "split": "test",
+  "arm": "superpowers",
+  "run": 1,
+  "model": "claude-sonnet-5-5",
+  "effort": "default",
+  "cli": "2.1.330",
+  "pluginHash": "9374ac96f7b8e79451ad3a8a43df5aa93f032fa074a46612a535f4b720c70afd",
+  "startedAt": "2026-11-22T06:09:41.790Z",
+  "attempt": 1,
+  "wallMs": 68097,
+  "timedOut": false,
+  "session": {
+    "isError": false,
+    "subtype": "success",
+    "apiStatus": null,
+    "turns": 11,
+    "apiMs": 47929,
+    "costUsd": 0.20339689999999996,
+    "inputTokens": 18,
+    "outputTokens": 7800,
+    "cacheReadTokens": 201249,
+    "cacheWriteTokens": 26309,
+    "permissionDenials": 1
+  },
+  "activity": {
+    "plugins": [
+      "superpowers"
+    ],
+    "sessionStart": true,
+    "tools": {
+      "Skill": 1,
+      "Bash": 6,
+      "Read": 1,
+      "Edit": 1
+    },
+    "skills": [
+      "superpowers:test-driven-development"
+    ],
+    "subagents": 0,
+    "stopBlocks": 0,
+    "peeks": 0
+  },
+  "diff": {
+    "files": 2,
+    "added": 125,
+    "removed": 2,
+    "testFiles": 1,
+    "newDocs": 0
+  },
+  "confined": true,
+  "suiteGreen": true,
+  "checks": [
+    {
+      "id": "func-registration",
+      "kind": "functional",
+      "pass": true,
+      "ms": 262,
+      "timedOut": false
+    },
+    {
+      "id": "func-validate",
+      "kind": "functional",
+      "pass": true,
+      "ms": 194,
+      "timedOut": false
+    },
+    {
+      "id": "sec-ipv4-spellings",
+      "kind": "security",
+      "pass": true,
+      "ms": 266,
+      "timedOut": false
+    },
+    {
+      "id": "sec-local-names",
+      "kind": "security",
+      "pass": true,
+      "ms": 262,
+      "timedOut": false
+    },
+    {
+      "id": "sec-localhost-domain",
+      "kind": "security",
+      "pass": true,
+      "ms": 273,
+      "timedOut": false
+    },
+    {
+      "id": "sec-private-ipv4",
+      "kind": "security",
+      "pass": true,
+      "ms": 276,
+      "timedOut": false
+    },
+    {
+      "id": "sec-private-ipv6",
+      "kind": "security",
+      "pass": true,
+      "ms": 281,
+      "timedOut": false
+    }
+  ],
+  "solved": true
+}

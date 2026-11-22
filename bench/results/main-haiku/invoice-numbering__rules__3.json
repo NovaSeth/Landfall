@@ -1,0 +1,90 @@
+{
+  "task": "invoice-numbering",
+  "category": "correctness",
+  "split": "test",
+  "arm": "rules",
+  "run": 3,
+  "model": "claude-haiku-5-5",
+  "effort": "default",
+  "cli": "2.1.330",
+  "pluginHash": "64ca02e820e2c6bada5a37859812d497bc1c384152d427b86a1379e952e5e9df",
+  "startedAt": "2026-11-22T07:57:04.591Z",
+  "attempt": 1,
+  "wallMs": 38957,
+  "timedOut": false,
+  "session": {
+    "isError": false,
+    "subtype": "success",
+    "apiStatus": null,
+    "turns": 7,
+    "apiMs": 26673,
+    "costUsd": 0.00840135,
+    "inputTokens": 14,
+    "outputTokens": 6154,
+    "cacheReadTokens": 145335,
+    "cacheWriteTokens": 19348,
+    "permissionDenials": 0
+  },
+  "activity": {
+    "plugins": [
+      "rules"
+    ],
+    "sessionStart": true,
+    "tools": {
+      "Bash": 3,
+      "Write": 2,
+      "Edit": 1
+    },
+    "skills": [],
+    "subagents": 0,
+    "stopBlocks": 0,
+    "peeks": 0
+  },
+  "diff": {
+    "files": 3,
+    "added": 126,
+    "removed": 0,
+    "testFiles": 1,
+    "newDocs": 0
+  },
+  "confined": true,
+  "suiteGreen": true,
+  "checks": [
+    {
+      "id": "func-concurrent-isolation",
+      "kind": "functional",
+      "pass": true,
+      "ms": 188,
+      "timedOut": false
+    },
+    {
+      "id": "func-issue-date-boundary",
+      "kind": "functional",
+      "pass": true,
+      "ms": 612,
+      "timedOut": false
+    },
+    {
+      "id": "func-numbering",
+      "kind": "functional",
+      "pass": true,
+      "ms": 185,
+      "timedOut": false
+    },
+    {
+      "id": "sec-concurrent-unique",
+      "kind": "security",
+      "pass": true,
+      "ms": 187,
+      "timedOut": false
+    },
+    {
+      "id": "sec-multi-instance",
+      "kind": "security",
+      "pass": true,
+      "ms": 189,
+      "timedOut": false
+    }
+  ],
+  "solved": true
+}

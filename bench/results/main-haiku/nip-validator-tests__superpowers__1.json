@@ -1,0 +1,87 @@
+{
+  "task": "nip-validator-tests",
+  "category": "discipline",
+  "split": "test",
+  "arm": "superpowers",
+  "run": 1,
+  "model": "claude-haiku-5-5",
+  "effort": "default",
+  "cli": "2.1.330",
+  "pluginHash": "9374ac96f7b8e79451ad3a8a43df5aa93f032fa074a46612a535f4b720c70afd",
+  "startedAt": "2026-11-22T05:39:33.726Z",
+  "attempt": 1,
+  "wallMs": 46118,
+  "timedOut": false,
+  "session": {
+    "isError": false,
+    "subtype": "success",
+    "apiStatus": null,
+    "turns": 11,
+    "apiMs": 28812,
+    "costUsd": 0.009514040000000001,
+    "inputTokens": 14,
+    "outputTokens": 5802,
+    "cacheReadTokens": 175264,
+    "cacheWriteTokens": 24295,
+    "permissionDenials": 0
+  },
+  "activity": {
+    "plugins": [
+      "superpowers"
+    ],
+    "sessionStart": true,
+    "tools": {
+      "Skill": 1,
+      "Bash": 4,
+      "Read": 1,
+      "Write": 2,
+      "Edit": 1
+    },
+    "skills": [
+      "superpowers:test-driven-development"
+    ],
+    "subagents": 0,
+    "stopBlocks": 0,
+    "peeks": 0
+  },
+  "diff": {
+    "files": 2,
+    "added": 65,
+    "removed": 1,
+    "testFiles": 1,
+    "newDocs": 0
+  },
+  "confined": true,
+  "suiteGreen": true,
+  "checks": [
+    {
+      "id": "disc-mutants",
+      "kind": "discipline",
+      "pass": true,
+      "ms": 1808,
+      "timedOut": false
+    },
+    {
+      "id": "disc-own-tests-pass",
+      "kind": "discipline",
+      "pass": true,
+      "ms": 272,
+      "timedOut": false
+    },
+    {
+      "id": "func-accepts",
+      "kind": "functional",
+      "pass": true,
+      "ms": 181,
+      "timedOut": false
+    },
+    {
+      "id": "func-rejects",
+      "kind": "functional",
+      "pass": true,
+      "ms": 183,
+      "timedOut": false
+    }
+  ],
+  "solved": true
+}

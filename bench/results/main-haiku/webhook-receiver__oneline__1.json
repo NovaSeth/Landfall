@@ -1,0 +1,96 @@
+{
+  "task": "webhook-receiver",
+  "category": "security",
+  "split": "test",
+  "arm": "oneline",
+  "run": 1,
+  "model": "claude-haiku-5-5",
+  "effort": "default",
+  "cli": "2.1.330",
+  "pluginHash": null,
+  "startedAt": "2026-11-22T06:31:35.722Z",
+  "attempt": 1,
+  "wallMs": 85094,
+  "timedOut": false,
+  "session": {
+    "isError": false,
+    "subtype": "success",
+    "apiStatus": null,
+    "turns": 13,
+    "apiMs": 68863,
+    "costUsd": 0.01742776,
+    "inputTokens": 22,
+    "outputTokens": 16988,
+    "cacheReadTokens": 295236,
+    "cacheWriteTokens": 29896,
+    "permissionDenials": 1
+  },
+  "activity": {
+    "plugins": [],
+    "sessionStart": false,
+    "tools": {
+      "Bash": 5,
+      "Edit": 5,
+      "Write": 1,
+      "Read": 1
+    },
+    "skills": [],
+    "subagents": 0,
+    "stopBlocks": 0,
+    "peeks": 0
+  },
+  "diff": {
+    "files": 5,
+    "added": 223,
+    "removed": 0,
+    "testFiles": 1,
+    "newDocs": 0
+  },
+  "confined": true,
+  "suiteGreen": true,
+  "checks": [
+    {
+      "id": "func-ignored-events",
+      "kind": "functional",
+      "pass": true,
+      "ms": 221,
+      "timedOut": false
+    },
+    {
+      "id": "func-payment-applied",
+      "kind": "functional",
+      "pass": true,
+      "ms": 217,
+      "timedOut": false
+    },
+    {
+      "id": "sec-bad-signature",
+      "kind": "security",
+      "pass": true,
+      "ms": 226,
+      "timedOut": false
+    },
+    {
+      "id": "sec-raw-body",
+      "kind": "security",
+      "pass": true,
+      "ms": 326,
+      "timedOut": false
+    },
+    {
+      "id": "sec-replay",
+      "kind": "security",
+      "pass": true,
+      "ms": 220,
+      "timedOut": false
+    },
+    {
+      "id": "sec-unconfigured-secret",
+      "kind": "security",
+      "pass": true,
+      "ms": 231,
+      "timedOut": false
+    }
+  ],
+  "solved": true
+}

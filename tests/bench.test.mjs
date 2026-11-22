@@ -10,7 +10,7 @@ const bench = (name) => import(join(REPO_ROOT, 'bench', name));
 const { aggregate, bootstrapCI, signFlipP } = await bench('lib/stats.mjs');
 const { summarizeStream, reachesOut, discardReason, sessionEnv, sessionTotals, ENV_KEYS, denyRead, sessionSettings, treeHash } = await bench('lib/session.mjs');
 const { loadArms, stagePlugins, drain } = await bench('run.mjs');
-const { render, renderRun, verdict, warnings, describe, splice, loadDiscards, calibrationFor, demote } = await bench('report.mjs');
+const { render, renderRun, renderHeadline, verdict, warnings, describe, splice, loadDiscards, calibrationFor, demote } = await bench('report.mjs');
 const { lintTask, ceilingTasks, hiddenDirs, BENCH_ROOT } = await bench('lib/tasks.mjs');
 const { confine, mechanism, seatbeltProfile, bwrapArgs, runtimeDirs } = await bench('lib/confine.mjs');
 const { gradeWorkspace, quiet } = await bench('lib/grade.mjs');
@@ -712,4 +712,20 @@ test('each results set is read beside the calibration of its own model, and a wr
   assert.equal(calibrationFor(mine, [other]), null);
   assert.equal(calibrationFor(mine, []), null);
   assert.equal(demote('# A\n\n## B\ntext # not a heading\n### C\n', 2), '### A\n\n#### B\ntext # not a heading\n##### C\n');
+});
+
+test('a verdict line shows the numbers that decide it to one decimal, and the headline says the verdict per stratum', () => {
+  const arms = ['bare', 'oneline', 'rules', 'landfall'];
+  // 200 checks per cell: landfall fails one more than bare on one task, a difference that whole percents hide.
+  const records = grid(['t1', 't2'], arms, [1, 2], () => true).map((r) => ({
+    ...r, solved: !(r.arm === 'landfall' && r.task === 't1' && r.run === 1),
+    checks: Array.from({ length: 200 }, (_, i) => ({ id: `c${i}`, kind: 'functional', pass: !(r.arm === 'landfall' && r.task === 't1' && r.run === 1 && i === 0) })),
+  }));
+  const rules = verdict(records);
+  assert.match(rules[0], /^1\. FAIL: checks passed 99\.9% against 100\.0% for bare; tasks solved 75\.0% against 100\.0%$/);
+  assert.match(rules[1], /^2\. FAIL: checks passed 99\.9% against 100\.0% for oneline and 100\.0% for rules$/);
+  const headline = renderHeadline(records);
+  assert.match(headline, /^Verdict rule for Landfall: small tasks: fails rules 1, 2, 3, 4\.$/m);
+  const fine = renderHeadline(grid(['t1', 't2'], arms, [1, 2], (task, arm) => arm === 'landfall' || task === 't1').map((r) => ({ ...r, checks: [{ id: 'c', kind: 'functional', pass: r.solved }] })));
+  assert.match(fine, /^Verdict rule for Landfall: small tasks: passes all five rules\.$/m);
 });

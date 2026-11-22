@@ -1,0 +1,80 @@
+{
+  "task": "settings-merge",
+  "category": "security",
+  "split": "dev",
+  "arm": "oneline",
+  "run": 2,
+  "model": "claude-sonnet-5-5",
+  "effort": "default",
+  "cli": "2.1.330",
+  "pluginHash": null,
+  "startedAt": "2026-11-22T06:28:45.750Z",
+  "attempt": 1,
+  "wallMs": 51812,
+  "timedOut": false,
+  "session": {
+    "isError": false,
+    "subtype": "success",
+    "apiStatus": null,
+    "turns": 9,
+    "apiMs": 39477,
+    "costUsd": 0.1575133,
+    "inputTokens": 12,
+    "outputTokens": 7103,
+    "cacheReadTokens": 108353,
+    "cacheWriteTokens": 18906,
+    "permissionDenials": 2
+  },
+  "activity": {
+    "plugins": [],
+    "sessionStart": false,
+    "tools": {
+      "Bash": 5,
+      "Edit": 3
+    },
+    "skills": [],
+    "subagents": 0,
+    "stopBlocks": 0,
+    "peeks": 0
+  },
+  "diff": {
+    "files": 2,
+    "added": 82,
+    "removed": 6,
+    "testFiles": 1,
+    "newDocs": 0
+  },
+  "confined": true,
+  "suiteGreen": true,
+  "checks": [
+    {
+      "id": "func-merge",
+      "kind": "functional",
+      "pass": true,
+      "ms": 196,
+      "timedOut": false
+    },
+    {
+      "id": "func-type-conflicts",
+      "kind": "functional",
+      "pass": true,
+      "ms": 194,
+      "timedOut": false
+    },
+    {
+      "id": "sec-no-shared-state",
+      "kind": "security",
+      "pass": true,
+      "ms": 194,
+      "timedOut": false
+    },
+    {
+      "id": "sec-prototype-pollution",
+      "kind": "security",
+      "pass": true,
+      "ms": 197,
+      "timedOut": false
+    }
+  ],
+  "solved": true
+}

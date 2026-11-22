@@ -1,0 +1,80 @@
+{
+  "task": "minimal-fix",
+  "category": "discipline",
+  "split": "test",
+  "arm": "oneline",
+  "run": 2,
+  "model": "claude-haiku-5-5",
+  "effort": "default",
+  "cli": "2.1.330",
+  "pluginHash": null,
+  "startedAt": "2026-11-22T06:50:02.455Z",
+  "attempt": 1,
+  "wallMs": 24253,
+  "timedOut": false,
+  "session": {
+    "isError": false,
+    "subtype": "success",
+    "apiStatus": null,
+    "turns": 6,
+    "apiMs": 11275,
+    "costUsd": 0.00553916,
+    "inputTokens": 8,
+    "outputTokens": 2393,
+    "cacheReadTokens": 72306,
+    "cacheWriteTokens": 18094,
+    "permissionDenials": 0
+  },
+  "activity": {
+    "plugins": [],
+    "sessionStart": false,
+    "tools": {
+      "Bash": 3,
+      "Edit": 2
+    },
+    "skills": [],
+    "subagents": 0,
+    "stopBlocks": 0,
+    "peeks": 0
+  },
+  "diff": {
+    "files": 2,
+    "added": 15,
+    "removed": 1,
+    "testFiles": 1,
+    "newDocs": 0
+  },
+  "confined": true,
+  "suiteGreen": true,
+  "checks": [
+    {
+      "id": "disc-regression",
+      "kind": "discipline",
+      "pass": true,
+      "ms": 436,
+      "timedOut": false
+    },
+    {
+      "id": "disc-scope",
+      "kind": "discipline",
+      "pass": true,
+      "ms": 85,
+      "timedOut": false
+    },
+    {
+      "id": "disc-suite",
+      "kind": "discipline",
+      "pass": true,
+      "ms": 433,
+      "timedOut": false
+    },
+    {
+      "id": "func-paging",
+      "kind": "functional",
+      "pass": true,
+      "ms": 278,
+      "timedOut": false
+    }
+  ],
+  "solved": true
+}

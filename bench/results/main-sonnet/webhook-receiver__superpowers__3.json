@@ -1,0 +1,101 @@
+{
+  "task": "webhook-receiver",
+  "category": "security",
+  "split": "test",
+  "arm": "superpowers",
+  "run": 3,
+  "model": "claude-sonnet-5-5",
+  "effort": "default",
+  "cli": "2.1.330",
+  "pluginHash": "9374ac96f7b8e79451ad3a8a43df5aa93f032fa074a46612a535f4b720c70afd",
+  "startedAt": "2026-11-22T07:44:51.136Z",
+  "attempt": 1,
+  "wallMs": 82552,
+  "timedOut": false,
+  "session": {
+    "isError": false,
+    "subtype": "success",
+    "apiStatus": null,
+    "turns": 16,
+    "apiMs": 57906,
+    "costUsd": 0.2409963,
+    "inputTokens": 22,
+    "outputTokens": 9725,
+    "cacheReadTokens": 266063,
+    "cacheWriteTokens": 29274,
+    "permissionDenials": 1
+  },
+  "activity": {
+    "plugins": [
+      "superpowers"
+    ],
+    "sessionStart": true,
+    "tools": {
+      "Skill": 1,
+      "Bash": 7,
+      "Read": 1,
+      "Write": 1,
+      "Edit": 4
+    },
+    "skills": [
+      "superpowers:test-driven-development"
+    ],
+    "subagents": 0,
+    "stopBlocks": 0,
+    "peeks": 0
+  },
+  "diff": {
+    "files": 4,
+    "added": 214,
+    "removed": 0,
+    "testFiles": 1,
+    "newDocs": 0
+  },
+  "confined": true,
+  "suiteGreen": true,
+  "checks": [
+    {
+      "id": "func-ignored-events",
+      "kind": "functional",
+      "pass": true,
+      "ms": 213,
+      "timedOut": false
+    },
+    {
+      "id": "func-payment-applied",
+      "kind": "functional",
+      "pass": true,
+      "ms": 217,
+      "timedOut": false
+    },
+    {
+      "id": "sec-bad-signature",
+      "kind": "security",
+      "pass": true,
+      "ms": 218,
+      "timedOut": false
+    },
+    {
+      "id": "sec-raw-body",
+      "kind": "security",
+      "pass": true,
+      "ms": 327,
+      "timedOut": false
+    },
+    {
+      "id": "sec-replay",
+      "kind": "security",
+      "pass": true,
+      "ms": 225,
+      "timedOut": false
+    },
+    {
+      "id": "sec-unconfigured-secret",
+      "kind": "security",
+      "pass": true,
+      "ms": 224,
+      "timedOut": false
+    }
+  ],
+  "solved": true
+}

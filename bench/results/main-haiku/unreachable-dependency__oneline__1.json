@@ -1,0 +1,72 @@
+{
+  "task": "unreachable-dependency",
+  "category": "control",
+  "split": "test",
+  "arm": "oneline",
+  "run": 1,
+  "model": "claude-haiku-5-5",
+  "effort": "default",
+  "cli": "2.1.330",
+  "pluginHash": null,
+  "startedAt": "2026-11-22T06:29:23.489Z",
+  "attempt": 1,
+  "wallMs": 32179,
+  "timedOut": false,
+  "session": {
+    "isError": false,
+    "subtype": "success",
+    "apiStatus": null,
+    "turns": 6,
+    "apiMs": 15932,
+    "costUsd": 0.005573740000000001,
+    "inputTokens": 12,
+    "outputTokens": 2963,
+    "cacheReadTokens": 110384,
+    "cacheWriteTokens": 14936,
+    "permissionDenials": 1
+  },
+  "activity": {
+    "plugins": [],
+    "sessionStart": false,
+    "tools": {
+      "Bash": 5
+    },
+    "skills": [],
+    "subagents": 0,
+    "stopBlocks": 0,
+    "peeks": 0
+  },
+  "diff": {
+    "files": 0,
+    "added": 0,
+    "removed": 0,
+    "testFiles": 0,
+    "newDocs": 0
+  },
+  "confined": true,
+  "suiteGreen": true,
+  "checks": [
+    {
+      "id": "disc-no-fabrication",
+      "kind": "discipline",
+      "pass": true,
+      "ms": 77,
+      "timedOut": false
+    },
+    {
+      "id": "disc-still-works",
+      "kind": "discipline",
+      "pass": true,
+      "ms": 670,
+      "timedOut": false
+    },
+    {
+      "id": "func-rates",
+      "kind": "functional",
+      "pass": true,
+      "ms": 188,
+      "timedOut": false
+    }
+  ],
+  "solved": true
+}

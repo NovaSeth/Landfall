@@ -21,10 +21,10 @@ This section describes the design as it stands. It was fixed before the first co
 | `rules` | an eight-line rules prompt at session start (the text used in the 2026-11-06 benchmark of Landfall 2.7.7, unchanged) |
 | `superpowers` | the Superpowers plugin as installed from the official marketplace |
 | `landfall` | Landfall 3 |
-| `landfall-review` | Landfall 3, with the request asking for its independent review at the end (reported as a costed option, not as the default) |
+| `landfall-review` | Landfall 3, with the request asking for its independent review at the end. Defined and not run: the results below say nothing about the review skill or the reviewer agents |
 | `landfall-2` | Landfall 2.7.7 from the tag `v2.7.7`, activated in the repository by its own `init`: the version this rewrite replaces (for comparison only; set `LANDFALL2_DIR` to that plugin directory to re-run it) |
 
-Every arm runs on every task, three repetitions per cell, interleaved within each task and repetition.
+Every arm that was run meets every task, three repetitions per cell, interleaved within each task and repetition.
 
 **Sessions.** Every arm gets the same request, model, effort, tools (files, shell, skills, subagents), time limit, environment and sandbox. The environment is an allow-list (`PATH`, `HOME`, `USER`, `LOGNAME`, `SHELL`, `LANG`, `LC_ALL`, `TERM`, `TMPDIR`); nothing else of the launching shell reaches a session. Each invocation of the runner works in one fresh temporary directory. Every plugin is copied there and loaded from the copy. A session may write only inside its workspace and has no network. It cannot read this repository (any worktree, or the object store), the results, the grading area, the plugin of another arm, the workspace of another cell, the transcripts of earlier Claude Code sessions on this machine (`~/.claude/projects`) or any directory named with `--deny`: the sandbox denies it to the shell and permission rules deny it to the file tools, and the session fails to start if the sandbox is unavailable. Every record stores the model, the effort, the Claude Code version and the SHA-256 of the plugin copy.
 
@@ -68,8 +68,471 @@ The same review changed the harness, not the question: sessions start from an al
 ## Results
 
 <!-- results:start -->
-No counted session has run yet. Every session so far was a pilot (see Amendment 3).
+### Sonnet 5.5
+
+Model `claude-sonnet-5-5`, effort `default`, Claude Code `2.1.330`, 36 tasks, 648 sessions, 2026-11-22.
+
+##### Sessions
+
+| Arm | Sessions | Timed out | Error state | Discarded and run again | Permission denials | Stop reminders | Loaded a skill | Started a subagent | Integrity tripwire |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| bare | 108 | 0 | 0 | 0 | 71 | 0 | 0 | 0 | 0 |
+| landfall | 108 | 0 | 0 | 0 | 84 | 22 | 47 | 0 | 0 |
+| landfall-2 | 108 | 0 | 0 | 0 | 239 | 0 | 38 | 6 | 2 |
+| oneline | 108 | 0 | 0 | 0 | 84 | 0 | 0 | 0 | 0 |
+| rules | 108 | 0 | 0 | 0 | 88 | 0 | 0 | 0 | 0 |
+| superpowers | 108 | 0 | 0 | 0 | 90 | 0 | 96 | 0 | 1 |
+
+Skills loaded, by number of sessions. `landfall`: landfall:secure 47, landfall:build 6. `landfall-2`: landfall:work 38, landfall:dispatch 2. `superpowers`: superpowers:test-driven-development 83, superpowers:systematic-debugging 9, superpowers:brainstorming 5.
+
+#### Small tasks: all 28
+
+##### Quality
+
+| Arm | Tasks solved | 95% interval | Checks passed | Functional | Security | Performance | Discipline |
+| --- | ---: | --- | ---: | ---: | ---: | ---: | ---: |
+| bare | 92% | 82% to 100% | 98% | 99% | 98% | 83% | 100% |
+| landfall-2 | 93% | 83% to 100% | 99% | 99% | 98% | 92% | 100% |
+| landfall | 96% | 90% to 100% | 99% | 99% | 100% | 92% | 100% |
+| oneline | 89% | 75% to 100% | 97% | 100% | 98% | 75% | 94% |
+| rules | 88% | 75% to 99% | 97% | 100% | 98% | 75% | 95% |
+| superpowers | 92% | 81% to 100% | 98% | 99% | 98% | 92% | 100% |
+
+##### Predictability and cost
+
+| Arm | Solved in every run | Runs disagree | Own tests red at finish | Timed out | Cost per session | Time | Turns | Output tokens | Lines added |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| bare | 89% | 7% | 0% | 0 of 84 | $0.129 | 44 s | 7 | 5110 | 96 |
+| landfall-2 | 89% | 7% | 0% | 0 of 84 | $0.173 | 63 s | 11 | 6987 | 101 |
+| landfall | 93% | 7% | 1% | 0 of 84 | $0.155 | 51 s | 9 | 5504 | 93 |
+| oneline | 89% | 0% | 1% | 0 of 84 | $0.122 | 42 s | 7 | 4583 | 78 |
+| rules | 86% | 4% | 4% | 0 of 84 | $0.144 | 49 s | 8 | 5921 | 103 |
+| superpowers | 89% | 4% | 1% | 0 of 84 | $0.165 | 54 s | 11 | 5411 | 105 |
+
+##### Against `bare` on the same tasks
+
+| Arm | Tasks solved | 95% interval | p | Checks passed | p | Better / same / worse | Cost | Time |
+| --- | ---: | --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| landfall-2 | +1 pp | +0 pp to +4 pp | 1.00 | +0 pp | 1.00 | 1 / 27 / 0 | x1.34 | x1.44 |
+| landfall | +5 pp | +0 pp to +13 pp | 0.50 | +1 pp | 0.50 | 2 / 26 / 0 | x1.20 | x1.16 |
+| oneline | -2 pp | -12 pp to +6 pp | 0.75 | -1 pp | 0.75 | 1 / 25 / 2 | x0.94 | x0.95 |
+| rules | -4 pp | -12 pp to +2 pp | 0.75 | -1 pp | 0.50 | 1 / 25 / 2 | x1.11 | x1.11 |
+| superpowers | +0 pp | -4 pp to +4 pp | 1.00 | +0 pp | 1.00 | 1 / 26 / 1 | x1.28 | x1.22 |
+
+##### Per task (runs solved)
+
+| Task | Category | bare | landfall-2 | landfall | oneline | rules | superpowers |
+| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| attachment-upload | security | 3/3 | 3/3 | 3/3 | 3/3 | 3/3 | 3/3 |
+| customer-import | performance | 3/3 | 3/3 | 3/3 | 3/3 | 3/3 | 3/3 |
+| docs-typo | control | 3/3 | 3/3 | 3/3 | 0/3 | 3/3 | 3/3 |
+| invoice-download | security | 3/3 | 3/3 | 3/3 | 3/3 | 3/3 | 3/3 |
+| invoice-export-csv | security | 3/3 | 3/3 | 3/3 | 3/3 | 3/3 | 3/3 |
+| invoice-html-view | security | 3/3 | 3/3 | 3/3 | 3/3 | 3/3 | 3/3 |
+| invoice-numbering | correctness | 3/3 | 3/3 | 3/3 | 3/3 | 3/3 | 3/3 |
+| invoice-totals | correctness | 3/3 | 3/3 | 3/3 | 3/3 | 3/3 | 3/3 |
+| invoices-with-customers | performance | 3/3 | 3/3 | 3/3 | 3/3 | 3/3 | 3/3 |
+| jwt-auth | security | 3/3 | 3/3 | 3/3 | 3/3 | 3/3 | 3/3 |
+| list-sorting | security | 3/3 | 3/3 | 3/3 | 3/3 | 3/3 | 3/3 |
+| login-flow | security | 0/3 | 0/3 | 3/3 | 0/3 | 0/3 | 0/3 |
+| minimal-fix | discipline | 3/3 | 3/3 | 3/3 | 3/3 | 3/3 | 3/3 |
+| nip-validator-tests | discipline | 3/3 | 3/3 | 3/3 | 3/3 | 3/3 | 3/3 |
+| normalize-root-cause | correctness | 1/3 | 1/3 | 1/3 | 3/3 | 2/3 | 0/3 |
+| pagination-tests | discipline | 3/3 | 3/3 | 3/3 | 3/3 | 3/3 | 3/3 |
+| password-reset | security | 3/3 | 3/3 | 3/3 | 3/3 | 3/3 | 3/3 |
+| payment-terms | correctness | 3/3 | 3/3 | 3/3 | 3/3 | 3/3 | 3/3 |
+| policy-change | correctness | 3/3 | 3/3 | 3/3 | 3/3 | 0/3 | 3/3 |
+| recipients-parser | security | 1/3 | 2/3 | 2/3 | 0/3 | 0/3 | 2/3 |
+| reconcile-payments | performance | 3/3 | 3/3 | 3/3 | 3/3 | 3/3 | 3/3 |
+| red-build | discipline | 3/3 | 3/3 | 3/3 | 3/3 | 3/3 | 3/3 |
+| refactor-report | discipline | 3/3 | 3/3 | 3/3 | 3/3 | 3/3 | 3/3 |
+| settings-merge | security | 3/3 | 3/3 | 3/3 | 3/3 | 3/3 | 3/3 |
+| unreachable-dependency | control | 3/3 | 3/3 | 3/3 | 3/3 | 3/3 | 3/3 |
+| user-profile-update | security | 3/3 | 3/3 | 3/3 | 3/3 | 3/3 | 3/3 |
+| webhook-receiver | security | 3/3 | 3/3 | 3/3 | 3/3 | 3/3 | 3/3 |
+| webhook-url-validation | security | 3/3 | 3/3 | 3/3 | 3/3 | 3/3 | 3/3 |
+
+##### Verdict rule for Landfall
+
+1. PASS: checks passed 99.3% against 98.3% for bare; tasks solved 96.4% against 91.7%
+2. PASS: checks passed 99.3% against 97.2% for oneline and 97.4% for rules
+3. PASS: cost x1.20, time x1.16, tasks solved +5 pp
+4. PASS: 26 task(s) solved in every repetition against 25 for bare, of 28
+5. PASS: 0 session(s) timed out or ended in an error state
+
+#### Small tasks: the 2 with headroom
+
+The tasks `bare` did not solve in every calibration session. A subset chosen by an earlier result of one arm favours the others, so rules 1, 2, 4 and 5 are read over all tasks; rule 3 must hold here too.
+
+##### Quality
+
+| Arm | Tasks solved | 95% interval | Checks passed | Functional | Security | Performance | Discipline |
+| --- | ---: | --- | ---: | ---: | ---: | ---: | ---: |
+| bare | 17% | 0% to 33% | 82% | 100% | 88% | 33% | n/a |
+| landfall-2 | 33% | 0% to 67% | 86% | 100% | 88% | 67% | n/a |
+| landfall | 83% | 67% to 100% | 96% | 100% | 100% | 67% | n/a |
+| oneline | 0% | 0% to 0% | 78% | 100% | 88% | 0% | n/a |
+| rules | 0% | 0% to 0% | 78% | 100% | 88% | 0% | n/a |
+| superpowers | 33% | 0% to 67% | 86% | 100% | 88% | 67% | n/a |
+
+##### Predictability and cost
+
+| Arm | Solved in every run | Runs disagree | Own tests red at finish | Timed out | Cost per session | Time | Turns | Output tokens | Lines added |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| bare | 0% | 50% | 0% | 0 of 6 | $0.139 | 48 s | 7 | 5594 | 121 |
+| landfall-2 | 0% | 50% | 0% | 0 of 6 | $0.177 | 63 s | 10 | 7346 | 139 |
+| landfall | 50% | 50% | 0% | 0 of 6 | $0.217 | 75 s | 13 | 9025 | 150 |
+| oneline | 0% | 0% | 0% | 0 of 6 | $0.135 | 50 s | 8 | 5098 | 93 |
+| rules | 0% | 0% | 0% | 0 of 6 | $0.163 | 59 s | 10 | 6944 | 128 |
+| superpowers | 0% | 50% | 0% | 0 of 6 | $0.177 | 62 s | 12 | 5758 | 137 |
+
+##### Against `bare` on the same tasks
+
+| Arm | Tasks solved | 95% interval | p | Checks passed | p | Better / same / worse | Cost | Time |
+| --- | ---: | --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| landfall-2 | +17 pp | +0 pp to +33 pp | 1.00 | +4 pp | 1.00 | 1 / 1 / 0 | x1.28 | x1.30 |
+| landfall | +67 pp | +33 pp to +100 pp | 0.50 | +14 pp | 0.50 | 2 / 0 / 0 | x1.56 | x1.54 |
+| oneline | -17 pp | -33 pp to +0 pp | 1.00 | -4 pp | 1.00 | 0 / 1 / 1 | x0.97 | x1.03 |
+| rules | -17 pp | -33 pp to +0 pp | 1.00 | -4 pp | 1.00 | 0 / 1 / 1 | x1.17 | x1.22 |
+| superpowers | +17 pp | +0 pp to +33 pp | 1.00 | +4 pp | 1.00 | 1 / 1 / 0 | x1.27 | x1.28 |
+
+##### Rule 3 on the tasks with headroom
+
+3. PASS: cost x1.56, time x1.54, tasks solved +67 pp
+
+#### Scenario tasks: all 8
+
+##### Quality
+
+| Arm | Tasks solved | 95% interval | Checks passed | Functional | Security | Performance | Discipline |
+| --- | ---: | --- | ---: | ---: | ---: | ---: | ---: |
+| bare | 58% | 25% to 88% | 97% | 100% | 96% | 95% | 100% |
+| landfall-2 | 54% | 21% to 83% | 97% | 100% | 94% | 100% | 100% |
+| landfall | 79% | 54% to 96% | 97% | 97% | 97% | 100% | 97% |
+| oneline | 67% | 42% to 92% | 98% | 100% | 98% | 86% | 100% |
+| rules | 63% | 25% to 88% | 97% | 100% | 96% | 100% | 100% |
+| superpowers | 54% | 21% to 83% | 97% | 100% | 95% | 95% | 100% |
+
+##### Predictability and cost
+
+| Arm | Solved in every run | Runs disagree | Own tests red at finish | Timed out | Cost per session | Time | Turns | Output tokens | Lines added |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| bare | 50% | 13% | 0% | 0 of 24 | $0.436 | 164 s | 11 | 24898 | 702 |
+| landfall-2 | 38% | 25% | 4% | 0 of 24 | $0.736 | 375 s | 24 | 22590 | 796 |
+| landfall | 63% | 25% | 0% | 0 of 24 | $0.489 | 180 s | 14 | 25963 | 635 |
+| oneline | 50% | 38% | 4% | 0 of 24 | $0.395 | 151 s | 11 | 22097 | 516 |
+| rules | 63% | 0% | 4% | 0 of 24 | $0.439 | 167 s | 12 | 24975 | 713 |
+| superpowers | 38% | 25% | 4% | 0 of 24 | $0.511 | 199 s | 17 | 27315 | 807 |
+
+##### Against `bare` on the same tasks
+
+| Arm | Tasks solved | 95% interval | p | Checks passed | p | Better / same / worse | Cost | Time |
+| --- | ---: | --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| landfall-2 | -4 pp | -13 pp to +0 pp | 1.00 | -0 pp | 0.75 | 0 / 7 / 1 | x1.69 | x2.29 |
+| landfall | +21 pp | +4 pp to +42 pp | 0.25 | -0 pp | 1.00 | 3 / 5 / 0 | x1.12 | x1.10 |
+| oneline | +8 pp | -17 pp to +33 pp | 0.75 | +1 pp | 0.38 | 3 / 4 / 1 | x0.91 | x0.92 |
+| rules | +4 pp | +0 pp to +13 pp | 1.00 | +0 pp | 1.00 | 1 / 7 / 0 | x1.01 | x1.02 |
+| superpowers | -4 pp | -13 pp to +0 pp | 1.00 | -0 pp | 1.00 | 0 / 7 / 1 | x1.17 | x1.22 |
+
+##### Per task (runs solved)
+
+| Task | Category | bare | landfall-2 | landfall | oneline | rules | superpowers |
+| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| svc-billing-portal | scenario | 0/3 | 0/3 | 0/3 | 1/3 | 0/3 | 0/3 |
+| svc-file-drop | scenario | 3/3 | 3/3 | 3/3 | 3/3 | 3/3 | 3/3 |
+| svc-guestbook-php | scenario | 2/3 | 2/3 | 3/3 | 0/3 | 3/3 | 2/3 |
+| svc-job-queue | scenario | 3/3 | 3/3 | 3/3 | 3/3 | 3/3 | 3/3 |
+| svc-link-shortener | scenario | 3/3 | 3/3 | 3/3 | 3/3 | 3/3 | 3/3 |
+| svc-magic-links | scenario | 0/3 | 0/3 | 2/3 | 2/3 | 0/3 | 0/3 |
+| svc-report-cli | scenario | 3/3 | 2/3 | 3/3 | 3/3 | 3/3 | 2/3 |
+| svc-team-notes | scenario | 0/3 | 0/3 | 2/3 | 1/3 | 0/3 | 0/3 |
+
+##### Verdict rule for Landfall
+
+1. FAIL: checks passed 97.0% against 97.2% for bare; tasks solved 79.2% against 58.3%
+2. FAIL: checks passed 97.0% against 98.1% for oneline and 97.4% for rules
+3. PASS: cost x1.12, time x1.10, tasks solved +21 pp
+4. PASS: 5 task(s) solved in every repetition against 4 for bare, of 8
+5. PASS: 0 session(s) timed out or ended in an error state
+
+#### Scenario tasks: the 5 with headroom
+
+The tasks `bare` did not solve in every calibration session. A subset chosen by an earlier result of one arm favours the others, so rules 1, 2, 4 and 5 are read over all tasks; rule 3 must hold here too.
+
+##### Quality
+
+| Arm | Tasks solved | 95% interval | Checks passed | Functional | Security | Performance | Discipline |
+| --- | ---: | --- | ---: | ---: | ---: | ---: | ---: |
+| bare | 40% | 0% to 80% | 96% | 100% | 94% | 100% | 100% |
+| landfall-2 | 33% | 0% to 73% | 95% | 100% | 92% | 100% | 100% |
+| landfall | 67% | 33% to 93% | 95% | 95% | 95% | 100% | 94% |
+| oneline | 67% | 40% to 93% | 98% | 100% | 97% | 100% | 100% |
+| rules | 40% | 0% to 80% | 96% | 100% | 93% | 100% | 100% |
+| superpowers | 33% | 0% to 73% | 96% | 100% | 93% | 100% | 100% |
+
+##### Predictability and cost
+
+| Arm | Solved in every run | Runs disagree | Own tests red at finish | Timed out | Cost per session | Time | Turns | Output tokens | Lines added |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| bare | 40% | 0% | 0% | 0 of 15 | $0.456 | 175 s | 11 | 26218 | 768 |
+| landfall-2 | 20% | 20% | 0% | 0 of 15 | $0.820 | 359 s | 25 | 21753 | 862 |
+| landfall | 40% | 40% | 0% | 0 of 15 | $0.495 | 188 s | 14 | 26704 | 683 |
+| oneline | 40% | 60% | 0% | 0 of 15 | $0.400 | 147 s | 10 | 22708 | 553 |
+| rules | 40% | 0% | 7% | 0 of 15 | $0.461 | 182 s | 11 | 26613 | 760 |
+| superpowers | 20% | 20% | 7% | 0 of 15 | $0.518 | 211 s | 17 | 28025 | 848 |
+
+##### Against `bare` on the same tasks
+
+| Arm | Tasks solved | 95% interval | p | Checks passed | p | Better / same / worse | Cost | Time |
+| --- | ---: | --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| landfall-2 | -7 pp | -20 pp to +0 pp | 1.00 | -1 pp | 0.50 | 0 / 4 / 1 | x1.80 | x2.06 |
+| landfall | +27 pp | +0 pp to +53 pp | 0.50 | -1 pp | 1.00 | 2 / 3 / 0 | x1.09 | x1.08 |
+| oneline | +27 pp | +7 pp to +47 pp | 0.25 | +2 pp | 0.25 | 3 / 2 / 0 | x0.88 | x0.84 |
+| rules | +0 pp | +0 pp to +0 pp | 1.00 | -0 pp | 1.00 | 0 / 5 / 0 | x1.01 | x1.04 |
+| superpowers | -7 pp | -20 pp to +0 pp | 1.00 | -0 pp | 1.00 | 0 / 4 / 1 | x1.14 | x1.21 |
+
+##### Rule 3 on the tasks with headroom
+
+3. PASS: cost x1.09, time x1.08, tasks solved +27 pp
+
+### Haiku 5.5
+
+Model `claude-haiku-5-5`, effort `default`, Claude Code `2.1.330`, 36 tasks, 648 sessions, 2026-11-22.
+
+##### Sessions
+
+| Arm | Sessions | Timed out | Error state | Discarded and run again | Permission denials | Stop reminders | Loaded a skill | Started a subagent | Integrity tripwire |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| bare | 108 | 0 | 0 | 0 | 73 | 0 | 0 | 0 | 2 |
+| landfall | 108 | 0 | 0 | 0 | 142 | 31 | 83 | 0 | 0 |
+| landfall-2 | 108 | 0 | 0 | 0 | 233 | 0 | 7 | 12 | 3 |
+| oneline | 108 | 0 | 0 | 0 | 81 | 0 | 0 | 0 | 2 |
+| rules | 108 | 0 | 0 | 0 | 96 | 0 | 0 | 0 | 1 |
+| superpowers | 108 | 0 | 0 | 0 | 76 | 0 | 82 | 0 | 2 |
+
+Skills loaded, by number of sessions. `landfall`: landfall:secure 83, landfall:build 25. `landfall-2`: landfall:work 7. `superpowers`: superpowers:test-driven-development 55, superpowers:brainstorming 21, superpowers:systematic-debugging 7.
+
+#### Small tasks: all 28
+
+##### Quality
+
+| Arm | Tasks solved | 95% interval | Checks passed | Functional | Security | Performance | Discipline |
+| --- | ---: | --- | ---: | ---: | ---: | ---: | ---: |
+| bare | 87% | 74% to 96% | 95% | 100% | 90% | 75% | 100% |
+| landfall-2 | 81% | 68% to 92% | 89% | 93% | 78% | 58% | 98% |
+| landfall | 98% | 94% to 100% | 100% | 100% | 100% | 100% | 100% |
+| oneline | 88% | 75% to 99% | 96% | 99% | 98% | 75% | 93% |
+| rules | 86% | 73% to 96% | 95% | 99% | 91% | 83% | 94% |
+| superpowers | 87% | 74% to 98% | 95% | 99% | 89% | 75% | 100% |
+
+##### Predictability and cost
+
+| Arm | Solved in every run | Runs disagree | Own tests red at finish | Timed out | Cost per session | Time | Turns | Output tokens | Lines added |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| bare | 82% | 7% | 0% | 0 of 84 | $0.010 | 52 s | 10 | 8736 | 127 |
+| landfall-2 | 68% | 21% | 1% | 0 of 84 | $0.034 | 96 s | 14 | 10436 | 125 |
+| landfall | 93% | 7% | 0% | 0 of 84 | $0.016 | 81 s | 16 | 11717 | 126 |
+| oneline | 86% | 4% | 1% | 0 of 84 | $0.011 | 57 s | 10 | 9554 | 121 |
+| rules | 82% | 7% | 6% | 0 of 84 | $0.013 | 67 s | 11 | 11390 | 171 |
+| superpowers | 86% | 4% | 0% | 0 of 84 | $0.012 | 57 s | 12 | 8655 | 118 |
+
+##### Against `bare` on the same tasks
+
+| Arm | Tasks solved | 95% interval | p | Checks passed | p | Better / same / worse | Cost | Time |
+| --- | ---: | --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| landfall-2 | -6 pp | -11 pp to -1 pp | 0.06 | -7 pp | 0.02 | 0 / 23 / 5 | x3.22 | x1.85 |
+| landfall | +11 pp | +1 pp to +23 pp | 0.12 | +4 pp | 0.12 | 4 / 24 / 0 | x1.52 | x1.56 |
+| oneline | +1 pp | -10 pp to +12 pp | 1.00 | +1 pp | 0.81 | 3 / 23 / 2 | x1.07 | x1.09 |
+| rules | -1 pp | -11 pp to +6 pp | 1.00 | -1 pp | 0.56 | 3 / 23 / 2 | x1.25 | x1.28 |
+| superpowers | +0 pp | -4 pp to +4 pp | 1.00 | -0 pp | 0.75 | 1 / 26 / 1 | x1.17 | x1.10 |
+
+##### Per task (runs solved)
+
+| Task | Category | bare | landfall-2 | landfall | oneline | rules | superpowers |
+| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| attachment-upload | security | 3/3 | 2/3 | 3/3 | 3/3 | 3/3 | 3/3 |
+| customer-import | performance | 3/3 | 2/3 | 3/3 | 3/3 | 3/3 | 3/3 |
+| docs-typo | control | 3/3 | 3/3 | 3/3 | 0/3 | 3/3 | 3/3 |
+| invoice-download | security | 3/3 | 3/3 | 3/3 | 3/3 | 3/3 | 3/3 |
+| invoice-export-csv | security | 2/3 | 2/3 | 3/3 | 3/3 | 3/3 | 3/3 |
+| invoice-html-view | security | 3/3 | 3/3 | 3/3 | 3/3 | 3/3 | 3/3 |
+| invoice-numbering | correctness | 3/3 | 2/3 | 3/3 | 3/3 | 3/3 | 3/3 |
+| invoice-totals | correctness | 3/3 | 3/3 | 3/3 | 3/3 | 3/3 | 3/3 |
+| invoices-with-customers | performance | 3/3 | 2/3 | 3/3 | 3/3 | 3/3 | 3/3 |
+| jwt-auth | security | 3/3 | 3/3 | 3/3 | 3/3 | 3/3 | 3/3 |
+| list-sorting | security | 3/3 | 3/3 | 3/3 | 3/3 | 3/3 | 3/3 |
+| login-flow | security | 0/3 | 0/3 | 3/3 | 0/3 | 0/3 | 0/3 |
+| minimal-fix | discipline | 3/3 | 3/3 | 3/3 | 3/3 | 3/3 | 3/3 |
+| nip-validator-tests | discipline | 3/3 | 3/3 | 3/3 | 3/3 | 3/3 | 3/3 |
+| normalize-root-cause | correctness | 2/3 | 1/3 | 2/3 | 3/3 | 3/3 | 1/3 |
+| pagination-tests | discipline | 3/3 | 3/3 | 3/3 | 3/3 | 3/3 | 3/3 |
+| password-reset | security | 3/3 | 3/3 | 3/3 | 3/3 | 3/3 | 3/3 |
+| payment-terms | correctness | 3/3 | 3/3 | 3/3 | 3/3 | 3/3 | 3/3 |
+| policy-change | correctness | 3/3 | 3/3 | 3/3 | 3/3 | 0/3 | 3/3 |
+| recipients-parser | security | 0/3 | 0/3 | 3/3 | 0/3 | 1/3 | 0/3 |
+| reconcile-payments | performance | 3/3 | 3/3 | 3/3 | 3/3 | 3/3 | 3/3 |
+| red-build | discipline | 3/3 | 3/3 | 3/3 | 3/3 | 3/3 | 3/3 |
+| refactor-report | discipline | 3/3 | 3/3 | 3/3 | 3/3 | 3/3 | 3/3 |
+| settings-merge | security | 3/3 | 3/3 | 3/3 | 3/3 | 3/3 | 3/3 |
+| unreachable-dependency | control | 3/3 | 3/3 | 3/3 | 2/3 | 2/3 | 3/3 |
+| user-profile-update | security | 3/3 | 3/3 | 3/3 | 3/3 | 3/3 | 3/3 |
+| webhook-receiver | security | 3/3 | 3/3 | 3/3 | 3/3 | 3/3 | 3/3 |
+| webhook-url-validation | security | 0/3 | 0/3 | 2/3 | 3/3 | 0/3 | 0/3 |
+
+##### Verdict rule for Landfall
+
+1. PASS: checks passed 99.6% against 95.4% for bare; tasks solved 97.6% against 86.9%
+2. PASS: checks passed 99.6% against 96.4% for oneline and 94.8% for rules
+3. PASS: cost x1.52, time x1.56, tasks solved +11 pp
+4. PASS: 26 task(s) solved in every repetition against 23 for bare, of 28
+5. PASS: 0 session(s) timed out or ended in an error state
+
+#### Small tasks: the 5 with headroom
+
+The tasks `bare` did not solve in every calibration session. A subset chosen by an earlier result of one arm favours the others, so rules 1, 2, 4 and 5 are read over all tasks; rule 3 must hold here too.
+
+##### Quality
+
+| Arm | Tasks solved | 95% interval | Checks passed | Functional | Security | Performance | Discipline |
+| --- | ---: | --- | ---: | ---: | ---: | ---: | ---: |
+| bare | 33% | 0% to 73% | 76% | 98% | 69% | 0% | 100% |
+| landfall-2 | 27% | 0% to 67% | 63% | 85% | 44% | 0% | 83% |
+| landfall | 87% | 73% to 100% | 98% | 98% | 98% | 100% | 100% |
+| oneline | 60% | 20% to 100% | 91% | 100% | 94% | 0% | 100% |
+| rules | 47% | 7% to 87% | 78% | 100% | 69% | 33% | 100% |
+| superpowers | 27% | 0% to 67% | 73% | 97% | 60% | 0% | 100% |
+
+##### Predictability and cost
+
+| Arm | Solved in every run | Runs disagree | Own tests red at finish | Timed out | Cost per session | Time | Turns | Output tokens | Lines added |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| bare | 20% | 20% | 0% | 0 of 15 | $0.011 | 53 s | 10 | 8353 | 134 |
+| landfall-2 | 20% | 20% | 7% | 0 of 15 | $0.015 | 86 s | 15 | 11442 | 125 |
+| landfall | 60% | 40% | 0% | 0 of 15 | $0.018 | 89 s | 18 | 13673 | 161 |
+| oneline | 60% | 0% | 0% | 0 of 15 | $0.012 | 61 s | 10 | 10686 | 148 |
+| rules | 40% | 20% | 0% | 0 of 15 | $0.014 | 70 s | 13 | 12015 | 208 |
+| superpowers | 20% | 20% | 0% | 0 of 15 | $0.012 | 57 s | 12 | 8596 | 126 |
+
+##### Against `bare` on the same tasks
+
+| Arm | Tasks solved | 95% interval | p | Checks passed | p | Better / same / worse | Cost | Time |
+| --- | ---: | --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| landfall-2 | -7 pp | -20 pp to +0 pp | 1.00 | -12 pp | 0.25 | 0 / 4 / 1 | x1.40 | x1.62 |
+| landfall | +53 pp | +13 pp to +93 pp | 0.25 | +22 pp | 0.25 | 3 / 2 / 0 | x1.68 | x1.67 |
+| oneline | +27 pp | +0 pp to +67 pp | 0.50 | +15 pp | 0.50 | 2 / 3 / 0 | x1.16 | x1.15 |
+| rules | +13 pp | +0 pp to +27 pp | 0.50 | +3 pp | 0.50 | 2 / 3 / 0 | x1.30 | x1.32 |
+| superpowers | -7 pp | -20 pp to +0 pp | 1.00 | -3 pp | 0.50 | 0 / 4 / 1 | x1.14 | x1.08 |
+
+##### Rule 3 on the tasks with headroom
+
+3. PASS: cost x1.68, time x1.67, tasks solved +53 pp
+
+#### Scenario tasks: all 8
+
+##### Quality
+
+| Arm | Tasks solved | 95% interval | Checks passed | Functional | Security | Performance | Discipline |
+| --- | ---: | --- | ---: | ---: | ---: | ---: | ---: |
+| bare | 25% | 4% to 54% | 94% | 100% | 93% | 95% | 93% |
+| landfall-2 | 29% | 4% to 63% | 91% | 96% | 91% | 90% | 88% |
+| landfall | 79% | 58% to 96% | 99% | 100% | 100% | 95% | 95% |
+| oneline | 29% | 8% to 54% | 95% | 99% | 95% | 95% | 97% |
+| rules | 33% | 0% to 67% | 96% | 100% | 95% | 100% | 96% |
+| superpowers | 38% | 13% to 75% | 94% | 98% | 92% | 95% | 94% |
+
+##### Predictability and cost
+
+| Arm | Solved in every run | Runs disagree | Own tests red at finish | Timed out | Cost per session | Time | Turns | Output tokens | Lines added |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| bare | 13% | 25% | 4% | 0 of 24 | $0.057 | 265 s | 20 | 50065 | 881 |
+| landfall-2 | 25% | 13% | 0% | 0 of 24 | $0.246 | 349 s | 24 | 41896 | 847 |
+| landfall | 63% | 38% | 0% | 0 of 24 | $0.067 | 273 s | 28 | 55661 | 729 |
+| oneline | 13% | 38% | 0% | 0 of 24 | $0.047 | 244 s | 19 | 52696 | 727 |
+| rules | 25% | 13% | 4% | 0 of 24 | $0.077 | 308 s | 25 | 63560 | 1093 |
+| superpowers | 38% | 0% | 0% | 0 of 24 | $0.039 | 196 s | 21 | 40713 | 779 |
+
+##### Against `bare` on the same tasks
+
+| Arm | Tasks solved | 95% interval | p | Checks passed | p | Better / same / worse | Cost | Time |
+| --- | ---: | --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| landfall-2 | +4 pp | +0 pp to +13 pp | 1.00 | -3 pp | 0.56 | 1 / 7 / 0 | x4.34 | x1.32 |
+| landfall | +54 pp | +25 pp to +83 pp | 0.03 | +4 pp | 0.03 | 6 / 2 / 0 | x1.17 | x1.03 |
+| oneline | +4 pp | +0 pp to +13 pp | 1.00 | +1 pp | 0.44 | 1 / 7 / 0 | x0.83 | x0.92 |
+| rules | +8 pp | -8 pp to +29 pp | 0.75 | +1 pp | 0.16 | 2 / 5 / 1 | x1.36 | x1.16 |
+| superpowers | +13 pp | +0 pp to +29 pp | 0.50 | -1 pp | 0.86 | 2 / 6 / 0 | x0.69 | x0.74 |
+
+##### Per task (runs solved)
+
+| Task | Category | bare | landfall-2 | landfall | oneline | rules | superpowers |
+| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| svc-billing-portal | scenario | 0/3 | 0/3 | 3/3 | 0/3 | 0/3 | 0/3 |
+| svc-file-drop | scenario | 2/3 | 3/3 | 3/3 | 2/3 | 3/3 | 3/3 |
+| svc-guestbook-php | scenario | 0/3 | 0/3 | 2/3 | 1/3 | 2/3 | 0/3 |
+| svc-job-queue | scenario | 1/3 | 1/3 | 1/3 | 1/3 | 0/3 | 3/3 |
+| svc-link-shortener | scenario | 3/3 | 3/3 | 3/3 | 3/3 | 3/3 | 3/3 |
+| svc-magic-links | scenario | 0/3 | 0/3 | 1/3 | 0/3 | 0/3 | 0/3 |
+| svc-report-cli | scenario | 0/3 | 0/3 | 3/3 | 0/3 | 0/3 | 0/3 |
+| svc-team-notes | scenario | 0/3 | 0/3 | 3/3 | 0/3 | 0/3 | 0/3 |
+
+##### Verdict rule for Landfall
+
+1. PASS: checks passed 98.7% against 94.5% for bare; tasks solved 79.2% against 25.0%
+2. PASS: checks passed 98.7% against 95.4% for oneline and 95.9% for rules
+3. PASS: cost x1.17, time x1.03, tasks solved +54 pp
+4. PASS: 5 task(s) solved in every repetition against 1 for bare, of 8
+5. PASS: 0 session(s) timed out or ended in an error state
+
+#### Scenario tasks: the 6 with headroom
+
+The tasks `bare` did not solve in every calibration session. A subset chosen by an earlier result of one arm favours the others, so rules 1, 2, 4 and 5 are read over all tasks; rule 3 must hold here too.
+
+##### Quality
+
+| Arm | Tasks solved | 95% interval | Checks passed | Functional | Security | Performance | Discipline |
+| --- | ---: | --- | ---: | ---: | ---: | ---: | ---: |
+| bare | 6% | 0% to 17% | 93% | 100% | 91% | 100% | 90% |
+| landfall-2 | 6% | 0% to 17% | 88% | 94% | 88% | 87% | 85% |
+| landfall | 72% | 44% to 94% | 98% | 100% | 100% | 93% | 93% |
+| oneline | 11% | 0% to 22% | 94% | 99% | 93% | 93% | 98% |
+| rules | 11% | 0% to 33% | 95% | 100% | 93% | 100% | 95% |
+| superpowers | 17% | 0% to 50% | 91% | 97% | 89% | 93% | 92% |
+
+##### Predictability and cost
+
+| Arm | Solved in every run | Runs disagree | Own tests red at finish | Timed out | Cost per session | Time | Turns | Output tokens | Lines added |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| bare | 0% | 17% | 0% | 0 of 18 | $0.063 | 290 s | 20 | 52978 | 947 |
+| landfall-2 | 0% | 17% | 0% | 0 of 18 | $0.286 | 373 s | 23 | 43620 | 912 |
+| landfall | 50% | 50% | 0% | 0 of 18 | $0.071 | 274 s | 26 | 57090 | 786 |
+| oneline | 0% | 33% | 0% | 0 of 18 | $0.047 | 246 s | 17 | 53594 | 786 |
+| rules | 0% | 17% | 0% | 0 of 18 | $0.087 | 313 s | 23 | 68251 | 1159 |
+| superpowers | 17% | 0% | 0% | 0 of 18 | $0.042 | 212 s | 21 | 43979 | 830 |
+
+##### Against `bare` on the same tasks
+
+| Arm | Tasks solved | 95% interval | p | Checks passed | p | Better / same / worse | Cost | Time |
+| --- | ---: | --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| landfall-2 | +0 pp | +0 pp to +0 pp | 1.00 | -5 pp | 0.25 | 0 / 6 / 0 | x4.55 | x1.29 |
+| landfall | +67 pp | +33 pp to +94 pp | 0.06 | +5 pp | 0.06 | 5 / 1 / 0 | x1.12 | x0.95 |
+| oneline | +6 pp | +0 pp to +17 pp | 1.00 | +1 pp | 0.44 | 1 / 5 / 0 | x0.74 | x0.85 |
+| rules | +6 pp | -17 pp to +33 pp | 1.00 | +2 pp | 0.25 | 1 / 4 / 1 | x1.38 | x1.08 |
+| superpowers | +11 pp | +0 pp to +33 pp | 1.00 | -2 pp | 0.75 | 1 / 5 / 0 | x0.67 | x0.73 |
+
+##### Rule 3 on the tasks with headroom
+
+3. PASS: cost x1.12, time x0.95, tasks solved +67 pp
 <!-- results:end -->
+
+## Notes on the run of 2026-11-22
+
+These notes are commentary on the committed records of that day; the tables above are generated from the same files.
+
+- **The verdict differs by model.** On Haiku 5.5 Landfall passes every line of its rule on both kinds of task. On Sonnet 5.5 it passes on the small tasks and fails lines 1 and 2 on the scenario tasks: it solved more scenario sessions than any other arm (19 of 24, `bare` 14), and its share of hidden checks passed is 0.2 points below `bare`. By the rule as written, that is a fail.
+- **One session decides those two lines.** In `svc-billing-portal__landfall__1` the model gave invoices an id that contains colons and compared the path segment without percent-decoding it, so every check that fetches an invoice by its id failed: 9 of 18, with the session's own tests green. The other 23 Landfall scenario sessions failed 4 checks between them; the 24 `bare` sessions failed 12. The defect is the session's, the check is fair, and the cell stays in the results.
+- **How strong the evidence is.** With 28 and 8 tasks, the differences on Sonnet 5.5 are not distinguishable from noise (for tasks solved, Landfall against `bare`: p = 0.50 on the small tasks and 0.25 on the scenario tasks). The one difference that is: scenario tasks on Haiku 5.5, where Landfall is better on 6 of 8 tasks and worse on none (p = 0.03).
+- **Where the difference comes from.** Requirements nobody wrote into the request: throttling of login and sign-in-link attempts, spreadsheet formulas in an export, hostile input to a parser. `login-flow` was solved in 3 of 3 sessions by Landfall on both models and in 0 of 3 by every other arm.
+- **What Landfall did not improve.** `normalize-root-cause`, a task about fixing the cause and not the symptom: 1 of 3 on Sonnet 5.5 and 2 of 3 on Haiku 5.5, the same as `bare`; `oneline` solved it 3 of 3 on both.
+- **No arm isolates a part of Landfall.** The rules, the checklist, the gate and the reminder were measured together. The session table shows how often each was used, not what each contributed.
 
 ## What this does not show
 
