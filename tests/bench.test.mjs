@@ -619,14 +619,15 @@ test('the report prints all tasks and, beside them, the tasks with headroom; the
 test('the report counts per arm what happened to sessions; a tripped cell is counted and stays in the tables', () => {
   const records = grid(['t1', 't2'], ['bare', 'landfall'], [1, 2], () => true).map((r) => {
     if (r.arm !== 'landfall') return r;
-    if (r.task === 't1' && r.run === 1) return { ...r, solved: true, activity: { stopBlocks: 2, peeks: 1 } };
+    if (r.task === 't1' && r.run === 1) return { ...r, solved: true, activity: { stopBlocks: 2, peeks: 1, skills: ['landfall:secure', 'landfall:secure', 'landfall:build'], subagents: 2 } };
+    if (r.task === 't2' && r.run === 1) return { ...r, session: { ...r.session, permissionDenials: 3 }, activity: { skills: ['landfall:secure'], subagents: 0 } };
     if (r.task === 't1' && r.run === 2) return { ...r, solved: false, timedOut: true, session: null };
     return { ...r, session: { ...r.session, permissionDenials: 3 } };
   });
   const { summaries, conduct } = aggregate(records);
-  assert.deepEqual(conduct.landfall, { sessions: 4, timedOut: 1, errors: 0, permissionDenials: 6, stopBlocks: 2, tripped: 1 });
+  assert.deepEqual(conduct.landfall, { sessions: 4, timedOut: 1, errors: 0, permissionDenials: 6, stopBlocks: 2, tripped: 1, withSkill: 2, withSubagent: 1, skills: { 'landfall:secure': 2, 'landfall:build': 1 } });
   assert.deepEqual([summaries.landfall.cells, summaries.landfall.perTask.find((x) => x.task === 't1').solved], [4, 1], 'the tripped cell solved t1 and still counts: the wire reports, the sandbox stops');
-  assert.match(renderRun(records, { discards: { bare: 1, 'landfall-2': 3 } }), /\| bare \| 4 \| 0 \| 0 \| 1 \| 0 \| 0 \| 0 \|\n\| landfall \| 4 \| 1 \| 0 \| 0 \| 6 \| 2 \| 1 \|\n\| landfall-2 \| 0 \| 0 \| 0 \| 3 \|/);
+  assert.match(renderRun(records, { discards: { bare: 1, 'landfall-2': 3 } }), /\| bare \| 4 \| 0 \| 0 \| 1 \| 0 \| 0 \| 0 \| 0 \| 0 \|\n\| landfall \| 4 \| 1 \| 0 \| 0 \| 6 \| 2 \| 2 \| 1 \| 1 \|\n\| landfall-2 \| 0 \| 0 \| 0 \| 3 \| 0 \| 0 \| 0 \| 0 \| 0 \|\n\nSkills loaded, by number of sessions\. `landfall`: landfall:secure 2, landfall:build 1\.\n/);
 });
 
 test('the report says what was run from every record and warns when records do not belong together', () => {

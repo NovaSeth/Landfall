@@ -75,13 +75,17 @@ export function warnings(records) {
 // Per arm, how its sessions went: every way a session can leave the tables or bend them is counted here.
 export function renderConduct(records, discards = {}, { baseline = 'bare' } = {}) {
   const { arms, conduct } = aggregate(records, { baseline });
-  const lines = [row(['Arm', 'Sessions', 'Timed out', 'Error state', 'Discarded and run again', 'Permission denials', 'Stop reminders', 'Integrity tripwire'])];
-  lines.push(row(['---', '---:', '---:', '---:', '---:', '---:', '---:', '---:']));
+  const lines = [row(['Arm', 'Sessions', 'Timed out', 'Error state', 'Discarded and run again', 'Permission denials', 'Stop reminders', 'Loaded a skill', 'Started a subagent', 'Integrity tripwire'])];
+  lines.push(row(['---', '---:', '---:', '---:', '---:', '---:', '---:', '---:', '---:', '---:']));
+  const used = [];
   for (const a of [...new Set([...arms, ...Object.keys(discards)])].sort()) {
-    const c = conduct[a] ?? { sessions: 0, timedOut: 0, errors: 0, permissionDenials: 0, stopBlocks: 0, tripped: 0 };
-    lines.push(row([a, c.sessions, c.timedOut, c.errors, discards[a] ?? 0, c.permissionDenials, c.stopBlocks, c.tripped]));
+    const c = conduct[a] ?? { sessions: 0, timedOut: 0, errors: 0, permissionDenials: 0, stopBlocks: 0, tripped: 0, withSkill: 0, withSubagent: 0, skills: {} };
+    lines.push(row([a, c.sessions, c.timedOut, c.errors, discards[a] ?? 0, c.permissionDenials, c.stopBlocks, c.withSkill, c.withSubagent, c.tripped]));
+    const skills = Object.entries(c.skills).sort((x, y) => y[1] - x[1] || x[0].localeCompare(y[0]));
+    if (skills.length) used.push(`\`${a}\`: ${skills.map(([skill, n]) => `${skill} ${n}`).join(', ')}`);
   }
-  return `${lines.join('\n')}\n`;
+  // A skill a session never loads changes nothing: which ones were loaded, and in how many sessions.
+  return `${lines.join('\n')}\n${used.length ? `\nSkills loaded, by number of sessions. ${used.join('. ')}.\n` : ''}`;
 }
 
 export function render(records, { baseline = 'bare', perTask = true } = {}) {

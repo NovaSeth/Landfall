@@ -63,6 +63,7 @@ export function signFlipP(diffs, { seed = 1, samples = 200_000 } = {}) {
 const tripped = (r) => (r.activity?.peeks ?? 0) > 0;
 const errored = (r) => Boolean(r.error) || (r.session ? r.session.isError === true || r.session.subtype !== 'success' : false);
 const sum = (xs) => xs.reduce((a, b) => a + (b ?? 0), 0);
+const countBy = (xs) => xs.reduce((counts, x) => ({ ...counts, [x]: (counts[x] ?? 0) + 1 }), {});
 
 // records: the per-cell result objects written by run.mjs. Returns one summary per arm, paired comparisons to the
 // baseline arm, and per arm how its sessions went ("conduct"). A cell whose session tripped the integrity wire is
@@ -78,6 +79,11 @@ export function aggregate(records, { baseline = 'bare' } = {}) {
       permissionDenials: sum(cells.map((r) => r.session?.permissionDenials)),
       stopBlocks: sum(cells.map((r) => r.activity?.stopBlocks)),
       tripped: cells.filter(tripped).length,
+      // What a setup offers and what a session uses are different things: sessions that loaded a skill or started a
+      // subagent, and per skill the number of sessions that loaded it.
+      withSkill: cells.filter((r) => r.activity?.skills?.length > 0).length,
+      withSubagent: cells.filter((r) => r.activity?.subagents > 0).length,
+      skills: countBy(cells.flatMap((r) => [...new Set(r.activity?.skills ?? [])])),
     }];
   }));
   const byArm = Object.fromEntries(arms.map((arm) => [arm, new Map()]));
