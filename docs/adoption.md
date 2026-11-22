@@ -94,6 +94,8 @@ landfall check --base origin/main --strict
 
 `--since <commit>` is the other reading: everything that changed in the working tree since exactly that commit. It is what the reminder at the end of a session names, with the commit the session started at, because a session that rewinds or rewrites history has changed more than its branch added.
 
+Pin what the job runs. Each example names a commit: replace `<commit>` with the full commit id of the release you reviewed (`git ls-remote https://github.com/NovaSeth/Landfall v3.0.0` prints it). A tag or a branch can be moved after you looked; a commit id cannot. Pin a container image by its digest for the same reason. The gate runs your project's commands, so it needs the project's toolchain beside Node: where a job runs it in a Node image, that fits a Node project.
+
 GitHub Actions:
 
 ```yaml
@@ -101,27 +103,27 @@ GitHub Actions:
   with: { fetch-depth: 0 }
 - uses: actions/setup-node@v4
   with: { node-version: 22 }
-- run: npx --yes github:NovaSeth/Landfall check --base "origin/${{ github.base_ref }}" --strict
+- run: npx --yes "github:NovaSeth/Landfall#<commit>" check --base "origin/${{ github.base_ref }}" --strict
 ```
 
 GitLab CI:
 
 ```yaml
 gate:
-  image: node:22
+  image: node:22@sha256:<digest>
   variables:
     GIT_DEPTH: 0 # full history, so the merge base with the target branch exists
   script:
     - git fetch origin "$CI_MERGE_REQUEST_TARGET_BRANCH_NAME"
-    - npx --yes github:NovaSeth/Landfall check --base "origin/$CI_MERGE_REQUEST_TARGET_BRANCH_NAME" --strict
+    - npx --yes "github:NovaSeth/Landfall#<commit>" check --base "origin/$CI_MERGE_REQUEST_TARGET_BRANCH_NAME" --strict
 ```
 
-Jenkins, on an agent without Node, with no credentials in the job. The container runs as the agent's user: as root, git would refuse a checkout that belongs to someone else, and the gate would exit with 2.
+Jenkins, on an agent without Node, with no credentials in the job. The container runs as the agent's user: as root, git would refuse a checkout that belongs to someone else, and the gate would exit with 2. The checkout is mounted writable because the gate keeps its private index in `.git/landfall/` and your commands write their build output.
 
 ```groovy
 stage('gate') {
   steps {
-    sh 'docker run --rm --user "$(id -u):$(id -g)" -e HOME=/tmp -v "$PWD":/repo -w /repo node:22 npx --yes github:NovaSeth/Landfall check --base origin/master --strict'
+    sh 'docker run --rm --user "$(id -u):$(id -g)" -e HOME=/tmp -v "$PWD":/repo -w /repo node:22@sha256:<digest> npx --yes "github:NovaSeth/Landfall#<commit>" check --base origin/master --strict'
   }
 }
 ```
