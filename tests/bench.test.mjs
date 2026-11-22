@@ -729,3 +729,24 @@ test('a verdict line shows the numbers that decide it to one decimal, and the he
   const fine = renderHeadline(grid(['t1', 't2'], arms, [1, 2], (task, arm) => arm === 'landfall' || task === 't1').map((r) => ({ ...r, checks: [{ id: 'c', kind: 'functional', pass: r.solved }] })));
   assert.match(fine, /^Verdict rule for Landfall: small tasks: passes all five rules\.$/m);
 });
+
+test('with a key, the runner never has two items of one key in flight, and still finishes them all', async () => {
+  const queue = Array.from({ length: 24 }, (_, i) => ({ task: `t${Math.floor(i / 6)}`, n: i })); // six in a row per task, as the runner queues them
+  const running = new Map();
+  const done = [];
+  let most = 0;
+  await drain(queue, 4, async (item) => {
+    assert.ok(!running.has(item.task), `${item.task} is already running`);
+    running.set(item.task, item.n);
+    most = Math.max(most, running.size);
+    await new Promise((resume) => setTimeout(resume, 2 + (item.n % 3)));
+    if (item.n === 5) queue.push({ task: 't0', n: 99 }); // a retry queued while its task is busy
+    running.delete(item.task);
+    done.push(item.n);
+  }, (item) => item.task);
+  assert.equal(done.length, 25);
+  assert.ok(most > 1, 'different tasks still run side by side');
+  const plain = [];
+  await drain([1, 2, 3], 2, async (n) => { plain.push(n); });
+  assert.deepEqual(plain.sort(), [1, 2, 3], 'without a key nothing changes');
+});

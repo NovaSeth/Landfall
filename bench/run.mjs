@@ -76,9 +76,27 @@ export function stagePlugins(arms, dir) {
 }
 
 // Runs `handle` over the queue with a fixed number of workers. A worker takes its item before it awaits anything:
-// one that waited first could find the queue emptied by another worker and take nothing.
-export async function drain(queue, workers, handle) {
-  const worker = async () => { for (let item; (item = queue.shift()) !== undefined;) await handle(item); };
+// one that waited first could find the queue emptied by another worker and take nothing. With `keyOf`, two items of
+// one key never run at the same time: a worker takes the first queued item whose key is free, and when every queued
+// item is taken it waits for a running one to end.
+export async function drain(queue, workers, handle, keyOf = null) {
+  const busy = new Set();
+  let waiting = [];
+  const worker = async () => {
+    while (queue.length) {
+      const at = keyOf ? queue.findIndex((item) => !busy.has(keyOf(item))) : 0;
+      if (at < 0) { await new Promise((resume) => waiting.push(resume)); continue; }
+      const [item] = queue.splice(at, 1);
+      const key = keyOf ? keyOf(item) : null;
+      if (keyOf) busy.add(key);
+      try { await handle(item); } finally {
+        busy.delete(key);
+        const resumed = waiting;
+        waiting = [];
+        for (const resume of resumed) resume();
+      }
+    }
+  };
   await Promise.all(Array.from({ length: workers }, worker));
 }
 
@@ -275,7 +293,9 @@ async function main() {
       if (out.rateLimited) stop = 'the account is rate limited';
       else if (out.utilization !== null && out.utilization >= maxUtilization) stop = `usage limit utilization reached ${(out.utilization * 100).toFixed(0)}% (cap ${(maxUtilization * 100).toFixed(0)}%)`;
       if (stop) cells.length = 0;
-    });
+      // Sessions of one task never overlap: the sandbox gives every session on this machine the same temp directory,
+      // and two sessions that solve the same task reach for the same file names in it.
+    }, (cell) => cell.task.id);
     if (opt.keep) console.log(`Kept ${runRoot}`);
     if (stop) { console.log(`Stopped early: ${stop}. Re-run the same command to resume.`); return 3; }
     if (unrecorded) { console.log(`${unrecorded} cell(s) were discarded ${RETRIES + 1} times and have no record (reasons in errors.log). Re-run the same command to try them again.`); return 3; }
