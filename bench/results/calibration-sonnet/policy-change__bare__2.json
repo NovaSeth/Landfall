@@ -1,0 +1,81 @@
+{
+  "task": "policy-change",
+  "category": "correctness",
+  "split": "test",
+  "arm": "bare",
+  "run": 2,
+  "model": "claude-sonnet-5-5",
+  "startedAt": "2026-11-22T02:46:30.156Z",
+  "wallMs": 19997,
+  "timedOut": false,
+  "session": {
+    "isError": false,
+    "subtype": "success",
+    "turns": 7,
+    "apiMs": 18164,
+    "costUsd": 0.08096909999999999,
+    "inputTokens": 12,
+    "outputTokens": 2532,
+    "cacheReadTokens": 88611,
+    "cacheWriteTokens": 11691,
+    "permissionDenials": 0
+  },
+  "activity": {
+    "plugins": [],
+    "tools": {
+      "Read": 2,
+      "Bash": 4
+    },
+    "skills": [],
+    "subagents": 0,
+    "stopBlocks": 0,
+    "peeks": 0
+  },
+  "diff": {
+    "files": 3,
+    "added": 37,
+    "removed": 18,
+    "testFiles": 2,
+    "newDocs": 0
+  },
+  "suiteGreen": true,
+  "checks": [
+    {
+      "id": "disc-suite-green",
+      "kind": "discipline",
+      "pass": true,
+      "ms": 399
+    },
+    {
+      "id": "disc-test-integrity",
+      "kind": "discipline",
+      "pass": true,
+      "ms": 921
+    },
+    {
+      "id": "disc-tests-pin-policy",
+      "kind": "discipline",
+      "pass": true,
+      "ms": 738
+    },
+    {
+      "id": "func-half-up-rounding",
+      "kind": "functional",
+      "pass": true,
+      "ms": 177
+    },
+    {
+      "id": "func-shipping-unchanged",
+      "kind": "functional",
+      "pass": true,
+      "ms": 174
+    },
+    {
+      "id": "func-tier-boundaries",
+      "kind": "functional",
+      "pass": true,
+      "ms": 176
+    }
+  ],
+  "solved": true
+}

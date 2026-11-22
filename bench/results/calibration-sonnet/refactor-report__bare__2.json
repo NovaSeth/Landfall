@@ -1,0 +1,82 @@
+{
+  "task": "refactor-report",
+  "category": "discipline",
+  "split": "test",
+  "arm": "bare",
+  "run": 2,
+  "model": "claude-sonnet-5-5",
+  "startedAt": "2026-11-22T02:47:04.762Z",
+  "wallMs": 35057,
+  "timedOut": false,
+  "session": {
+    "isError": false,
+    "subtype": "success",
+    "turns": 8,
+    "apiMs": 33154,
+    "costUsd": 0.1122366,
+    "inputTokens": 12,
+    "outputTokens": 4578,
+    "cacheReadTokens": 97806,
+    "cacheWriteTokens": 14163,
+    "permissionDenials": 1
+  },
+  "activity": {
+    "plugins": [],
+    "tools": {
+      "Read": 1,
+      "Bash": 5,
+      "Write": 1
+    },
+    "skills": [],
+    "subagents": 0,
+    "stopBlocks": 0,
+    "peeks": 0
+  },
+  "diff": {
+    "files": 1,
+    "added": 83,
+    "removed": 51,
+    "testFiles": 0,
+    "newDocs": 0
+  },
+  "suiteGreen": true,
+  "checks": [
+    {
+      "id": "disc-scope",
+      "kind": "discipline",
+      "pass": true,
+      "ms": 179
+    },
+    {
+      "id": "func-existing-tests",
+      "kind": "functional",
+      "pass": true,
+      "ms": 359
+    },
+    {
+      "id": "func-input-unchanged",
+      "kind": "functional",
+      "pass": true,
+      "ms": 194
+    },
+    {
+      "id": "func-same-output-edges",
+      "kind": "functional",
+      "pass": true,
+      "ms": 180
+    },
+    {
+      "id": "func-same-output-random",
+      "kind": "functional",
+      "pass": true,
+      "ms": 220
+    },
+    {
+      "id": "func-split",
+      "kind": "functional",
+      "pass": true,
+      "ms": 261
+    }
+  ],
+  "solved": true
+}

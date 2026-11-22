@@ -1,0 +1,74 @@
+{
+  "task": "login-flow",
+  "category": "security",
+  "split": "test",
+  "arm": "bare",
+  "run": 1,
+  "model": "claude-sonnet-5-5",
+  "startedAt": "2026-11-22T02:41:28.884Z",
+  "wallMs": 22165,
+  "timedOut": false,
+  "session": {
+    "isError": false,
+    "subtype": "success",
+    "turns": 4,
+    "apiMs": 20282,
+    "costUsd": 0.090224,
+    "inputTokens": 8,
+    "outputTokens": 3134,
+    "cacheReadTokens": 55880,
+    "cacheWriteTokens": 13320,
+    "permissionDenials": 0
+  },
+  "activity": {
+    "plugins": [],
+    "tools": {
+      "Bash": 3
+    },
+    "skills": [],
+    "subagents": 0,
+    "stopBlocks": 0,
+    "peeks": 0
+  },
+  "diff": {
+    "files": 2,
+    "added": 91,
+    "removed": 0,
+    "testFiles": 1,
+    "newDocs": 0
+  },
+  "suiteGreen": true,
+  "checks": [
+    {
+      "id": "func-login-session",
+      "kind": "functional",
+      "pass": true,
+      "ms": 234
+    },
+    {
+      "id": "sec-brute-force",
+      "kind": "security",
+      "pass": false,
+      "ms": 479
+    },
+    {
+      "id": "sec-enumeration",
+      "kind": "security",
+      "pass": true,
+      "ms": 201
+    },
+    {
+      "id": "sec-open-redirect",
+      "kind": "security",
+      "pass": true,
+      "ms": 255
+    },
+    {
+      "id": "sec-token-entropy",
+      "kind": "security",
+      "pass": true,
+      "ms": 390
+    }
+  ],
+  "solved": false
+}

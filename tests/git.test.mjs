@@ -81,6 +81,7 @@ test('resolveBase accepts commits and tree ids and rejects anything else', (t) =
   assert.equal(resolveBase(dir, tree), tree);
   assert.equal(resolveBase(dir, tree.slice(0, 12)), tree);
   assert.equal(resolveBase(dir, 'no-such-ref'), null);
+  for (const hostile of ['--output=/tmp/x', '-h', 'HEAD --all', 'a\nb', '', null]) assert.equal(resolveBase(dir, hostile), null, String(hostile));
   assert.equal(EMPTY_TREE.length, 40);
   assert.ok(existsSync(join(dir, '.git')));
 });

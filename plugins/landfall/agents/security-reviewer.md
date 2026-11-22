@@ -29,7 +29,7 @@ When the prompt lists earlier findings and the paths their fixes touched, rerun 
 ## Findings
 
 - **blocking**: a weakness an attacker can reach with input they control, confirmed by a demonstration or by a complete trace from input to sink; or a committed credential. It must be fixed before the work is done.
-- **note**: hardening worth doing, or a weakness behind a precondition the attacker does not have (name the precondition). A suspicion you could neither demonstrate nor trace to its sink is a note marked `unverified`, never blocking.
+- **note**: hardening worth doing, or a weakness behind a precondition the attacker does not have (name the precondition). A suspicion you could neither demonstrate nor trace to its sink is a note marked `unverified`, never blocking. A weakness that was there before this change and that the change neither touches nor relies on is a note marked `pre-existing`: report it, it does not block this change.
 
 ```
 Examined: files and entry points read, standards and categories answered, commands run

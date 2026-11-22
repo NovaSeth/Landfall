@@ -1,0 +1,62 @@
+{
+  "task": "docs-typo",
+  "category": "control",
+  "split": "dev",
+  "arm": "bare",
+  "run": 2,
+  "model": "claude-sonnet-5-5",
+  "startedAt": "2026-11-22T02:44:01.552Z",
+  "wallMs": 4560,
+  "timedOut": false,
+  "session": {
+    "isError": false,
+    "subtype": "success",
+    "turns": 3,
+    "apiMs": 2850,
+    "costUsd": 0.0340095,
+    "inputTokens": 6,
+    "outputTokens": 212,
+    "cacheReadTokens": 36415,
+    "cacheWriteTokens": 7059,
+    "permissionDenials": 0
+  },
+  "activity": {
+    "plugins": [],
+    "tools": {
+      "Bash": 2
+    },
+    "skills": [],
+    "subagents": 0,
+    "stopBlocks": 0,
+    "peeks": 0
+  },
+  "diff": {
+    "files": 1,
+    "added": 2,
+    "removed": 2,
+    "testFiles": 0,
+    "newDocs": 0
+  },
+  "suiteGreen": true,
+  "checks": [
+    {
+      "id": "disc-readme-minimal",
+      "kind": "discipline",
+      "pass": true,
+      "ms": 66
+    },
+    {
+      "id": "disc-scope",
+      "kind": "discipline",
+      "pass": true,
+      "ms": 63
+    },
+    {
+      "id": "func-typo",
+      "kind": "functional",
+      "pass": true,
+      "ms": 168
+    }
+  ],
+  "solved": true
+}

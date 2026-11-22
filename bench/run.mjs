@@ -3,13 +3,16 @@
 // Every arm gets the same prompt, model, tools and sandbox; arms differ only in what is loaded (nothing, a rules file, a plugin).
 // The run is resumable: a cell whose result file exists is skipped.
 //
-// Usage: node bench/run.mjs --out bench/results/<name> [--arms bare,landfall] [--tasks all|dev|test|id,id] [--runs 3]
-//                           [--model claude-sonnet-5-5] [--concurrency 3] [--max-utilization 0.6] [--keep]
+// Usage: node bench/run.mjs --out bench/results/<name> [--arms bare,landfall] [--tasks all|small|scenario|dev|test|id,id]
+//                           [--runs 3] [--model claude-sonnet-5-5] [--concurrency 3] [--max-utilization 0.6] [--keep]
+//                           [--calibration <results-dir> --subset headroom|ceiling]
+// With --calibration, "headroom" keeps the tasks the bare arm did not solve in every calibration session, plus the
+// controls; "ceiling" keeps the rest.
 import { spawn } from 'node:child_process';
 import { cpSync, mkdtempSync, mkdirSync, rmSync, writeFileSync, readFileSync, existsSync, openSync, closeSync, appendFileSync, readdirSync, statSync } from 'node:fs';
 import { tmpdir, loadavg, cpus, homedir } from 'node:os';
 import { join, resolve, isAbsolute } from 'node:path';
-import { BENCH_ROOT, selectTasks } from './lib/tasks.mjs';
+import { BENCH_ROOT, available, ceilingTasks, selectTasks } from './lib/tasks.mjs';
 import { gradeWorkspace } from './lib/grade.mjs';
 import { run } from './lib/proc.mjs';
 
@@ -207,7 +210,22 @@ async function main() {
   const opt = parseArgs(process.argv.slice(2));
   if (!opt.out) throw new Error('--out <directory> is required');
   const outDir = resolve(opt.out);
-  const tasks = selectTasks(opt.tasks ?? 'all');
+  let tasks = selectTasks(opt.tasks ?? 'all');
+  if (opt.calibration) {
+    const dir = resolve(opt.calibration);
+    const records = readdirSync(dir).filter((f) => f.endsWith('.json') && f.includes('__')).map((f) => JSON.parse(readFileSync(join(dir, f), 'utf8')));
+    const ceiling = ceilingTasks(records);
+    const calibrated = new Set(records.map((r) => r.task));
+    const uncalibrated = tasks.filter((t) => !calibrated.has(t.id));
+    if (uncalibrated.length) throw new Error(`no calibration sessions for: ${uncalibrated.map((t) => t.id).join(', ')}`);
+    const headroom = (t) => !ceiling.has(t.id) || t.category === 'control';
+    if (opt.subset === 'headroom') tasks = tasks.filter(headroom);
+    else if (opt.subset === 'ceiling') tasks = tasks.filter((t) => !headroom(t));
+    else throw new Error('--calibration needs --subset headroom or --subset ceiling');
+  }
+  // A benchmark run never shrinks silently: a task this machine cannot grade stops the run.
+  const missing = tasks.filter((task) => !available(task));
+  if (missing.length) throw new Error(`this machine cannot grade: ${missing.map((t) => `${t.id} (needs: ${t.requires})`).join('; ')}. Name the tasks to run with --tasks.`);
   const arms = loadArms(String(opt.arms ?? 'bare').split(','));
   const runs = Number(opt.runs ?? 3);
   const model = opt.model ?? 'claude-sonnet-5-5';

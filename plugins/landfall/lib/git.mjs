@@ -75,6 +75,8 @@ export function diffLines(root, from, to) {
 export const EMPTY_TREE = '4b825dc642cb6eb9a060e54bf8d69288fbee4904';
 
 export function resolveBase(root, ref) {
-  const found = git(root, ['rev-parse', '--verify', '-q', `${ref}^{tree}`]);
+  // A ref comes from the command line: one that looks like an option or holds control characters is refused, never passed on.
+  if (typeof ref !== 'string' || !ref || ref.startsWith('-') || /[\s\0-\x1f]/.test(ref)) return null;
+  const found = git(root, ['rev-parse', '--verify', '-q', '--end-of-options', `${ref}^{tree}`]);
   return found.ok ? found.out.trim() : null;
 }

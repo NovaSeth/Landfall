@@ -25,7 +25,7 @@ Everything in this section was fixed before the first counted session and is com
 
 Every arm gets the same request, model, tools (files, shell, skills, subagents), sandbox (writes only inside the workspace, no network) and time limit. A session whose transcript shows the wrong treatment (a plugin arm without its plugin, a plain arm with one) is discarded as an infrastructure failure and run again. Sessions cannot read `bench/` or the results. Arms are interleaved within each task and repetition.
 
-**Calibration.** Before the main run, `bare` runs twice on every task. A task that `bare` solves in both calibration runs is at the ceiling for this model: it cannot show a difference in quality, so it is left out of the quality comparison. The control tasks stay in regardless, to measure overhead. Calibration sessions are never counted in the results; the main run uses fresh sessions for every arm.
+**Calibration.** Before the main run, `bare` runs twice on every task. A task that `bare` solves in both calibration runs is at the ceiling for this model: it cannot show a gain in quality, so it is left out of the quality comparison. The control tasks stay in regardless, to measure overhead. Calibration sessions are never counted in the results; the main run uses fresh sessions for every arm. The ceiling tasks are still run for `bare` and `landfall`, in a separate table, because a plugin can also make things worse on work the model already does well.
 
 **Measures.** Primary: the share of hidden checks passed, and the share of tasks solved (every check passed). Each task counts once (per-task mean over repetitions). Reported beside them: the same by kind of check, tasks solved in every repetition and tasks where repetitions disagree (predictability), sessions that ended with the project's own tests red, cost, wall time, turns and lines added.
 
@@ -40,6 +40,8 @@ Every arm gets the same request, model, tools (files, shell, skills, subagents),
 5. Any of its sessions ends blocked on a step that needs a person.
 
 **Not allowed.** Dropping a failed session. Changing a task after arm results are known, except to fix a check proven unfair, and then for every arm, listed below. Tuning the plugin text on the `test` split. Reporting a difference without its interval.
+
+**Amendment 1, made after calibration and before any main-run session.** Calibration showed that the bare model solves most of the small tasks: a single feature with one obvious latent requirement is at the ceiling. Eight scenario tasks were therefore added (`svc-*`): a whole small service built from a specification, with twelve to eighteen hidden checks each, where many latent requirements compete for attention at once. They were specified after the plugin text existed, by the session that had commissioned that text, so they are weaker evidence of independence than the small tasks and are reported as a separate stratum. They went through the same validation, citation and blind fairness review. Repetitions per cell: five on the small tasks with headroom and the controls, three on the scenario tasks and on the ceiling check. The design is repeated on a second, smaller model.
 
 ## Results
 

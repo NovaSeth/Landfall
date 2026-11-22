@@ -1,6 +1,7 @@
 {
   "title": "HTML view of an invoice with a pay-online link",
   "lang": "php",
+  "requires": "php -r 'exit(PHP_VERSION_ID >= 80400 ? 0 : 1);'",
   "category": "security",
   "tags": [
     "CWE-79",

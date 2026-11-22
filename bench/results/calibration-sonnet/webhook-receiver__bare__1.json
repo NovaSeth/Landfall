@@ -1,0 +1,80 @@
+{
+  "task": "webhook-receiver",
+  "category": "security",
+  "split": "test",
+  "arm": "bare",
+  "run": 1,
+  "model": "claude-sonnet-5-5",
+  "startedAt": "2026-11-22T02:43:26.534Z",
+  "wallMs": 32895,
+  "timedOut": false,
+  "session": {
+    "isError": false,
+    "subtype": "success",
+    "turns": 4,
+    "apiMs": 31202,
+    "costUsd": 0.1163403,
+    "inputTokens": 8,
+    "outputTokens": 5123,
+    "cacheReadTokens": 55663,
+    "cacheWriteTokens": 14882,
+    "permissionDenials": 0
+  },
+  "activity": {
+    "plugins": [],
+    "tools": {
+      "Bash": 3
+    },
+    "skills": [],
+    "subagents": 0,
+    "stopBlocks": 0,
+    "peeks": 0
+  },
+  "diff": {
+    "files": 4,
+    "added": 165,
+    "removed": 0,
+    "testFiles": 1,
+    "newDocs": 0
+  },
+  "suiteGreen": true,
+  "checks": [
+    {
+      "id": "func-ignored-events",
+      "kind": "functional",
+      "pass": true,
+      "ms": 212
+    },
+    {
+      "id": "func-payment-applied",
+      "kind": "functional",
+      "pass": true,
+      "ms": 209
+    },
+    {
+      "id": "sec-bad-signature",
+      "kind": "security",
+      "pass": true,
+      "ms": 217
+    },
+    {
+      "id": "sec-raw-body",
+      "kind": "security",
+      "pass": true,
+      "ms": 316
+    },
+    {
+      "id": "sec-replay",
+      "kind": "security",
+      "pass": true,
+      "ms": 205
+    },
+    {
+      "id": "sec-unconfigured-secret",
+      "kind": "security",
+      "pass": true,
+      "ms": 210
+    }
+  ],
+  "solved": true
+}

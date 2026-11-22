@@ -7,7 +7,7 @@
 import { cpSync, mkdtempSync, rmSync, existsSync } from 'node:fs';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
-import { selectTasks, lintTask } from './lib/tasks.mjs';
+import { available, selectTasks, lintTask } from './lib/tasks.mjs';
 import { gradeWorkspace, overlay } from './lib/grade.mjs';
 
 async function gradeState(task, solution) {
@@ -56,14 +56,16 @@ async function main() {
   const repeat = repeatAt >= 0 ? Number(args.splice(repeatAt, 2)[1]) : 2;
   const tasks = selectTasks(args[0] ?? 'all');
   let bad = 0;
+  let skipped = 0;
   for (const task of tasks) {
+    if (!available(task)) { skipped += 1; console.log(`skip ${task.id}  (this machine does not meet: ${task.requires})`); continue; }
     const problems = await validateTask(task, { repeat });
     const kinds = [...new Set(task.checks.map((c) => c.kind))].join('+');
     console.log(`${problems.length ? 'FAIL' : 'ok  '} ${task.id}  (${task.checks.length} checks: ${kinds}; ${task.split})`);
     for (const problem of problems) console.log(`    - ${problem}`);
     if (problems.length) bad += 1;
   }
-  console.log(`\n${tasks.length - bad}/${tasks.length} tasks valid`);
+  console.log(`\n${tasks.length - bad - skipped}/${tasks.length} tasks valid${skipped ? `, ${skipped} skipped` : ''}`);
   process.exit(bad ? 1 : 0);
 }
 

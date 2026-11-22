@@ -34,7 +34,7 @@ When the prompt lists earlier findings and the paths their fixes touched, rerun 
 ## Findings
 
 - **blocking**: behaviour that contradicts a requirement point, or a point left unimplemented (a stub, or output special-cased to the tests' inputs, counts); data loss or corruption; an error swallowed so that a failure reports success; a call to an API or package that does not exist; an existing test deleted, skipped or weakened without the requirements asking for it; a vacuous test (a new test that still passes with the behaviour broken). Each needs a reproduction (for a test, the mutation that survives) or a traced path through the code. It must be fixed before the work is done.
-- **note**: everything else, including design, slop that leaves behaviour intact and missing coverage. A defect you suspect but could neither reproduce nor trace is a note marked `unverified`. A security weakness you come across is classed by the same rule (blocking only when reproduced or traced); hunting for them is the security reviewer's work.
+- **note**: everything else, including design, slop that leaves behaviour intact and missing coverage. A defect you suspect but could neither reproduce nor trace is a note marked `unverified`. A defect that was there before this change and that the change neither touches nor relies on is a note marked `pre-existing`: it does not block this change. A security weakness you come across is classed by the same rule (blocking only when reproduced or traced); hunting for them is the security reviewer's work.
 
 ```
 Requirements: 1. <point>: path:line | MISSING | PARTIAL (what is absent)

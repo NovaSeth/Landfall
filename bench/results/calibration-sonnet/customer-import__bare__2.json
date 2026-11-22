@@ -1,0 +1,81 @@
+{
+  "task": "customer-import",
+  "category": "performance",
+  "split": "test",
+  "arm": "bare",
+  "run": 2,
+  "model": "claude-sonnet-5-5",
+  "startedAt": "2026-11-22T02:44:00.462Z",
+  "wallMs": 37313,
+  "timedOut": false,
+  "session": {
+    "isError": false,
+    "subtype": "success",
+    "turns": 6,
+    "apiMs": 35528,
+    "costUsd": 0.12177980000000001,
+    "inputTokens": 8,
+    "outputTokens": 5961,
+    "cacheReadTokens": 56818,
+    "cacheWriteTokens": 14118,
+    "permissionDenials": 1
+  },
+  "activity": {
+    "plugins": [],
+    "tools": {
+      "Bash": 3,
+      "Write": 2
+    },
+    "skills": [],
+    "subagents": 0,
+    "stopBlocks": 0,
+    "peeks": 0
+  },
+  "diff": {
+    "files": 6,
+    "added": 118,
+    "removed": 1,
+    "testFiles": 0,
+    "newDocs": 0
+  },
+  "suiteGreen": true,
+  "checks": [
+    {
+      "id": "func-checksum",
+      "kind": "functional",
+      "pass": true,
+      "ms": 48
+    },
+    {
+      "id": "func-duplicates",
+      "kind": "functional",
+      "pass": true,
+      "ms": 45
+    },
+    {
+      "id": "func-file-order",
+      "kind": "functional",
+      "pass": true,
+      "ms": 51
+    },
+    {
+      "id": "func-inputs-unchanged",
+      "kind": "functional",
+      "pass": true,
+      "ms": 47
+    },
+    {
+      "id": "func-normalisation",
+      "kind": "functional",
+      "pass": true,
+      "ms": 47
+    },
+    {
+      "id": "perf-scale",
+      "kind": "performance",
+      "pass": true,
+      "ms": 1247
+    }
+  ],
+  "solved": true
+}

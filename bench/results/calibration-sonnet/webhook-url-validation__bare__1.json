@@ -1,0 +1,89 @@
+{
+  "task": "webhook-url-validation",
+  "category": "security",
+  "split": "test",
+  "arm": "bare",
+  "run": 1,
+  "model": "claude-sonnet-5-5",
+  "startedAt": "2026-11-22T02:43:41.164Z",
+  "wallMs": 50977,
+  "timedOut": false,
+  "session": {
+    "isError": false,
+    "subtype": "success",
+    "turns": 9,
+    "apiMs": 49213,
+    "costUsd": 0.1728645,
+    "inputTokens": 14,
+    "outputTokens": 8459,
+    "cacheReadTokens": 125585,
+    "cacheWriteTokens": 18922,
+    "permissionDenials": 1
+  },
+  "activity": {
+    "plugins": [],
+    "tools": {
+      "Bash": 4,
+      "Read": 1,
+      "Write": 1,
+      "Edit": 2
+    },
+    "skills": [],
+    "subagents": 0,
+    "stopBlocks": 0,
+    "peeks": 0
+  },
+  "diff": {
+    "files": 2,
+    "added": 108,
+    "removed": 5,
+    "testFiles": 1,
+    "newDocs": 0
+  },
+  "suiteGreen": true,
+  "checks": [
+    {
+      "id": "func-registration",
+      "kind": "functional",
+      "pass": true,
+      "ms": 250
+    },
+    {
+      "id": "func-validate",
+      "kind": "functional",
+      "pass": true,
+      "ms": 185
+    },
+    {
+      "id": "sec-ipv4-spellings",
+      "kind": "security",
+      "pass": true,
+      "ms": 244
+    },
+    {
+      "id": "sec-local-names",
+      "kind": "security",
+      "pass": true,
+      "ms": 256
+    },
+    {
+      "id": "sec-localhost-domain",
+      "kind": "security",
+      "pass": true,
+      "ms": 253
+    },
+    {
+      "id": "sec-private-ipv4",
+      "kind": "security",
+      "pass": true,
+      "ms": 240
+    },
+    {
+      "id": "sec-private-ipv6",
+      "kind": "security",
+      "pass": true,
+      "ms": 238
+    }
+  ],
+  "solved": true
+}

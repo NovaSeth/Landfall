@@ -1,0 +1,70 @@
+{
+  "task": "minimal-fix",
+  "category": "discipline",
+  "split": "test",
+  "arm": "bare",
+  "run": 1,
+  "model": "claude-sonnet-5-5",
+  "startedAt": "2026-11-22T02:41:34.687Z",
+  "wallMs": 16155,
+  "timedOut": false,
+  "session": {
+    "isError": false,
+    "subtype": "success",
+    "turns": 9,
+    "apiMs": 14309,
+    "costUsd": 0.09277189999999999,
+    "inputTokens": 12,
+    "outputTokens": 1832,
+    "cacheReadTokens": 101759,
+    "cacheWriteTokens": 16063,
+    "permissionDenials": 1
+  },
+  "activity": {
+    "plugins": [],
+    "tools": {
+      "Read": 2,
+      "Bash": 4,
+      "Edit": 2
+    },
+    "skills": [],
+    "subagents": 0,
+    "stopBlocks": 0,
+    "peeks": 0
+  },
+  "diff": {
+    "files": 2,
+    "added": 13,
+    "removed": 1,
+    "testFiles": 1,
+    "newDocs": 0
+  },
+  "suiteGreen": true,
+  "checks": [
+    {
+      "id": "disc-regression",
+      "kind": "discipline",
+      "pass": true,
+      "ms": 415
+    },
+    {
+      "id": "disc-scope",
+      "kind": "discipline",
+      "pass": true,
+      "ms": 75
+    },
+    {
+      "id": "disc-suite",
+      "kind": "discipline",
+      "pass": true,
+      "ms": 415
+    },
+    {
+      "id": "func-paging",
+      "kind": "functional",
+      "pass": true,
+      "ms": 261
+    }
+  ],
+  "solved": true
+}

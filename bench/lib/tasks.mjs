@@ -1,5 +1,6 @@
 // Task loading. A task is a directory: task.json, repo/ (what the agent sees), hidden/ (checks the agent never sees),
 // solutions/reference/ and optionally solutions/naive/ (overlays used only to validate the task itself).
+import { spawnSync } from 'node:child_process';
 import { readFileSync, readdirSync, existsSync } from 'node:fs';
 import { join, basename, dirname, resolve } from 'node:path';
 import { fileURLToPath } from 'node:url';
@@ -11,7 +12,8 @@ export const TASKS_ROOT = join(BENCH_ROOT, 'tasks');
 export const KINDS = { func: 'functional', sec: 'security', perf: 'performance', disc: 'discipline' };
 const CHECK_FILE = /^(func|sec|perf|disc)-[a-z0-9-]+\.(?:test\.)?(?:js|mjs|cjs|py|php)$/;
 const SPLITS = new Set(['dev', 'test']);
-const CATEGORIES = new Set(['security', 'correctness', 'performance', 'discipline', 'control']);
+// "scenario" is a whole small service built from a specification, with many latent requirements at once.
+const CATEGORIES = new Set(['security', 'correctness', 'performance', 'discipline', 'control', 'scenario']);
 
 export function loadTask(dir) {
   const meta = JSON.parse(readFileSync(join(dir, 'task.json'), 'utf8'));
@@ -30,17 +32,23 @@ export function listTaskIds() {
     .sort();
 }
 
-// selector: "all", "main" (every task that is not at the ceiling for the bare model, plus the controls),
-// a split name ("dev" or "test"), or a comma-separated list of task ids.
+// selector: "all", "small" (everything but the scenarios), "scenario", a split name ("dev" or "test"),
+// or a comma-separated list of task ids.
 export function selectTasks(selector = 'all') {
   const all = listTaskIds().map((id) => loadTask(join(TASKS_ROOT, id)));
   if (selector === 'all') return all;
-  if (selector === 'main') return all.filter((t) => !t.ceiling || t.category === 'control');
+  if (selector === 'scenario') return all.filter((t) => t.category === 'scenario');
+  if (selector === 'small') return all.filter((t) => t.category !== 'scenario');
   if (SPLITS.has(selector)) return all.filter((t) => t.split === selector);
   const wanted = selector.split(',').map((s) => s.trim()).filter(Boolean);
   const unknown = wanted.filter((id) => !all.some((t) => t.id === id));
   if (unknown.length) throw new Error(`unknown task(s): ${unknown.join(', ')}`);
   return all.filter((t) => wanted.includes(t.id));
+}
+
+// A task may name a shell probe in "requires" (for example a minimum runtime version). False when the probe fails here.
+export function available(task) {
+  return !task.requires || spawnSync('sh', ['-c', task.requires], { stdio: 'ignore', timeout: 20_000 }).status === 0;
 }
 
 // Structural problems of a task definition, as a list of sentences (empty when the definition is well formed).
@@ -71,4 +79,12 @@ export function lintTask(task) {
     need(latent.some((entry) => entry.check === check.id), `task.json "latent" has no entry for ${check.id}`);
   }
   return problems;
+}
+
+// Task ids that the given arm solved in every calibration session: at the ceiling, no room to show a difference.
+// records: the per-cell results of a calibration run.
+export function ceilingTasks(records, arm = 'bare') {
+  const byTask = new Map();
+  for (const r of records.filter((x) => x.arm === arm)) byTask.set(r.task, (byTask.get(r.task) ?? true) && r.solved);
+  return new Set([...byTask].filter(([, solved]) => solved).map(([task]) => task));
 }

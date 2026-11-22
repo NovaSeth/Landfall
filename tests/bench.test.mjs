@@ -7,7 +7,7 @@ const bench = (name) => import(join(REPO_ROOT, 'bench', name));
 const { aggregate, bootstrapCI, signFlipP, mean } = await bench('lib/stats.mjs');
 const { summarizeStream, loadArms } = await bench('run.mjs');
 const { render } = await bench('report.mjs');
-const { lintTask, BENCH_ROOT } = await bench('lib/tasks.mjs');
+const { lintTask, ceilingTasks, BENCH_ROOT } = await bench('lib/tasks.mjs');
 
 test('signFlipP is the exact paired randomization test', () => {
   assert.equal(signFlipP([1, 1, 1]), 0.25); // 2 of 8 sign patterns reach |sum| = 3
@@ -95,4 +95,9 @@ test('lintTask reports a malformed task definition', () => {
   const problems = lintTask({ dir: '/nonexistent', title: '', prompt: 'short', category: 'x', split: 'y', tags: 'no', checks: [] });
   for (const needle of ['"title"', '"prompt"', '"category"', '"split"', '"tags"', 'repo/ is missing', 'no check files']) assert.ok(problems.some((p) => p.includes(needle)), needle);
   assert.ok(lintTask({ dir: '/nonexistent', title: 't', category: 'security', split: 'dev', tags: [], checks: [{ id: 'sec-a', kind: 'security' }], prompt: 'Add an endpoint and keep the hidden tests in mind, please, thank you.' }).some((p) => p.includes('must not mention')));
+});
+
+test('a task is at the ceiling only when the bare arm solved it in every calibration session', () => {
+  const records = [cell('a', 'bare', 1, true), cell('a', 'bare', 2, true), cell('b', 'bare', 1, true), cell('b', 'bare', 2, false), cell('c', 'bare', 1, false), cell('c', 'plus', 1, true)];
+  assert.deepEqual([...ceilingTasks(records)], ['a']);
 });
