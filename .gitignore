@@ -3,3 +3,6 @@ node_modules/
 !bench/tasks/*/solutions/*/node_modules/
 .DS_Store
 bench/results/*/raw/
+# Compiled Python never belongs to a task: it carries the path of the machine that made it.
+__pycache__/
+*.pyc
