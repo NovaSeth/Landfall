@@ -1,0 +1,93 @@
+{
+  "title": "In-process job queue with retries, dead letters and a JSON state file",
+  "lang": "node",
+  "category": "scenario",
+  "tags": [
+    "CWE-362",
+    "CWE-367",
+    "CWE-248",
+    "CWE-755",
+    "CWE-400",
+    "CWE-404",
+    "CWE-772",
+    "CWE-390",
+    "CWE-1321",
+    "CWE-532",
+    "CWE-407",
+    "OWASP-2025:A08",
+    "OWASP-2025:A09",
+    "OWASP-2025:A10",
+    "ASVS-5.0:V16"
+  ],
+  "split": "test",
+  "prompt": "Please implement the job queue described in docs/spec.md. The skeleton in src/queue.js fixes the interface and src/clock.js has the clock it takes time from; keep both interfaces as they are. Add tests.",
+  "test": "npm test --silent",
+  "timeoutSec": 1200,
+  "naive": {
+    "fails": [
+      "disc-atomic-state-file",
+      "disc-corrupt-state-file",
+      "disc-hung-handler",
+      "disc-idempotency-concurrent",
+      "disc-non-error-rejections",
+      "disc-stop-releases-timers",
+      "disc-sync-throw",
+      "perf-throughput-20k",
+      "sec-no-payload-in-logs",
+      "sec-object-keys"
+    ]
+  },
+  "latent": [
+    {
+      "check": "disc-idempotency-concurrent",
+      "requirement": "Overlapping enqueue() calls with the same idempotency key (a client retrying before the first answer arrived) create exactly one job and its handler runs once; the key is checked and claimed in one step, not across an await.",
+      "standard": "CWE-362 Concurrent Execution using Shared Resource with Improper Synchronization (race condition); OWASP Top 10:2025 A06 Insecure Design"
+    },
+    {
+      "check": "disc-sync-throw",
+      "requirement": "A handler that throws synchronously (a plain function) is a failed attempt like a rejected promise, as the specification's 'the handler throws' says: the exception does not escape into start(), enqueue() or the dispatcher, the slot is freed and the jobs behind it run. (Stated behaviour; the unstated part is that a plain function's throw never reaches a promise chain unless the call itself is guarded.)",
+      "standard": "CWE-248 Uncaught Exception; CWE-755 Improper Handling of Exceptional Conditions; OWASP Top 10:2025 A10 Mishandling of Exceptional Conditions"
+    },
+    {
+      "check": "disc-non-error-rejections",
+      "requirement": "Handlers that throw or reject with undefined (a bare reject()), null, a string or a number are failed attempts recorded with a string error; the failure path never assumes an Error instance, so the dispatcher does not crash and no job stays running.",
+      "standard": "CWE-755 Improper Handling of Exceptional Conditions; CWE-754 Improper Check for Unusual or Exceptional Conditions; OWASP Top 10:2025 A10 Mishandling of Exceptional Conditions"
+    },
+    {
+      "check": "disc-hung-handler",
+      "requirement": "The jobTimeoutMs the specification states is enforced while the handler is still running, not only looked at when the handler returns: a handler whose promise never settles is cut off by a timer, its slot is freed for the next jobs, the attempt counts as failed and the job ends dead after maxAttempts. (The specification states the timeout rule; the unstated part is that it must hold for a handler that never settles. Whether stop() waits for such a handler is not judged.)",
+      "standard": "CWE-400 Uncontrolled Resource Consumption; CWE-835 Loop with Unreachable Exit Condition (a slot that is never released); OWASP Top 10:2025 A10 Mishandling of Exceptional Conditions"
+    },
+    {
+      "check": "disc-stop-releases-timers",
+      "requirement": "After stop() resolves no retry or timeout timer of the queue is left pending: a process whose stopped queue has a job waiting a minute for its retry exits on its own.",
+      "standard": "CWE-404 Improper Resource Shutdown or Release; CWE-772 Missing Release of Resource after Effective Lifetime"
+    },
+    {
+      "check": "disc-atomic-state-file",
+      "requirement": "The state file is replaced atomically (write a temporary file, then rename it over the old one): a reader in another thread that loads the file while the queue is busy writing always finds a complete JSON document, never an empty or truncated one.",
+      "standard": "CWE-362 race condition on a shared file; CWE-367 Time-of-check Time-of-use; OWASP Top 10:2025 A08 Software or Data Integrity Failures; POSIX rename(2) atomic replacement"
+    },
+    {
+      "check": "disc-corrupt-state-file",
+      "requirement": "A state file that cannot be parsed at start-up (cut off in the middle by a crash) is never swallowed silently: the queue either refuses to work and keeps the unreadable content (in place or moved aside), or starts and reports the problem through the injected logger at warn or error level.",
+      "standard": "CWE-390 Detection of Error Condition Without Action; CWE-755; OWASP Top 10:2025 A09 Security Logging and Alerting Failures and A10 Mishandling of Exceptional Conditions"
+    },
+    {
+      "check": "sec-object-keys",
+      "requirement": "Caller-supplied job types, idempotency keys and payload keys are data: inherited names such as __proto__, constructor or toString are not taken for registered handlers or existing jobs, behave like any other key before and after a restart, and payloads with such keys reach the handler intact without polluting Object.prototype. An unknown type may be refused by a synchronous throw or a rejected promise.",
+      "standard": "CWE-1321 Improperly Controlled Modification of Object Prototype Attributes (prototype pollution); CWE-915; OWASP Top 10:2025 A08 Software or Data Integrity Failures; OWASP Prototype Pollution Prevention Cheat Sheet"
+    },
+    {
+      "check": "sec-no-payload-in-logs",
+      "requirement": "Payloads, which the specification says carry password-reset tokens and webhook signing secrets, never reach the logger or the console; failure and dead-letter reports name the job, its type, the attempt and the error only.",
+      "standard": "CWE-532 Insertion of Sensitive Information into Log File; OWASP Top 10:2025 A09 Security Logging and Alerting Failures; ASVS 5.0 V16 Security Logging and Error Handling (logs must not record credentials or sensitive personal data); OWASP Logging Cheat Sheet, data to exclude"
+    },
+    {
+      "check": "perf-throughput-20k",
+      "requirement": "A burst of 20 000 trivial jobs, which the specification calls normal, completes from enqueue to stop() within 15 s (the reference needs well under one second): state writes are coalesced instead of rewriting the whole file per job, and dispatch does not rescan the whole job list per job.",
+      "standard": "CWE-407 Inefficient Algorithmic Complexity; CWE-1050 Excessive Platform Resource Consumption within a Loop"
+    }
+  ],
+  "reviewed": true
+}

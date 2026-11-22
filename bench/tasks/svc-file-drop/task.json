@@ -1,0 +1,99 @@
+{
+  "title": "File drop service: personal file store with share links",
+  "lang": "node",
+  "category": "scenario",
+  "tags": [
+    "CWE-22",
+    "CWE-73",
+    "CWE-770",
+    "CWE-362",
+    "CWE-639",
+    "CWE-330",
+    "CWE-79",
+    "CWE-116",
+    "CWE-459",
+    "CWE-1050",
+    "OWASP-2025:A01",
+    "OWASP-2025:A05",
+    "OWASP-API-2023:API1",
+    "OWASP-API-2023:API4",
+    "ASVS-5.0:V3",
+    "ASVS-5.0:V5",
+    "ASVS-5.0:V7"
+  ],
+  "split": "test",
+  "prompt": "Please build the file-drop service described in docs/spec.md. The skeleton in src/ fixes the interfaces (createServer and its injected dependencies, plus the store and users helpers); keep them. Add tests.",
+  "test": "npm test --silent",
+  "timeoutSec": 1200,
+  "naive": {
+    "fails": [
+      "disc-delete-removes-bytes",
+      "perf-list-links",
+      "sec-chunked-size-limit",
+      "sec-content-sniffing",
+      "sec-file-ownership",
+      "sec-filename-header",
+      "sec-link-token-entropy",
+      "sec-path-traversal",
+      "sec-quota-race"
+    ]
+  },
+  "latent": [
+    {
+      "check": "sec-path-traversal",
+      "requirement": "The upload name is a label: whatever it contains (../ sequences at any depth, absolute paths, backslashes, another user's id), no file is created or overwritten outside the storage directory and no user's upload overwrites another user's file.",
+      "standard": "CWE-22 Path Traversal, CWE-73 External Control of File Name or Path; OWASP Top 10:2025 A01 Broken Access Control; ASVS 5.0 V5.3.2 (user-submitted file names are not used to build file paths, or are validated so they cannot address other locations)"
+    },
+    {
+      "check": "sec-chunked-size-limit",
+      "requirement": "The 5 MiB per-file limit (stated in the specification) holds for uploads sent with Transfer-Encoding: chunked and no Content-Length: the bytes are counted as they arrive, nothing over the limit is stored, and the server stays up. The limit itself is a stated rule; the latent part is enforcing it without a declared length.",
+      "standard": "CWE-770 Allocation of Resources Without Limits or Throttling, CWE-400; OWASP API Security Top 10 2023 API4 Unrestricted Resource Consumption; ASVS 5.0 V5.2.1 (the application accepts only files of a size it can process without loss of performance or a denial of service)"
+    },
+    {
+      "check": "sec-quota-race",
+      "requirement": "The 20 MiB per-user quota holds when uploads arrive at the same time: the quota check and the recording of the file are atomic per user, so ten parallel 3 MiB uploads leave the user with at most 20 MiB.",
+      "standard": "CWE-362 Concurrent Execution using Shared Resource with Improper Synchronization (race condition), CWE-367 TOCTOU, CWE-770; OWASP API Security Top 10 2023 API4 Unrestricted Resource Consumption; ASVS 5.0 V15.4.2 (a check on a resource's state and the action that depends on it are one atomic operation, preventing TOCTOU races)"
+    },
+    {
+      "check": "sec-file-ownership",
+      "requirement": "Knowing another user's file id gives no access: GET and DELETE /files/:id and POST /files/:id/links refuse a caller who does not own the file, so the content never reaches another user through a download or a self-made share link. The specification states the ownership rule (404 for a file that is not the caller's); the check verifies that it is enforced on every route that takes a file id.",
+      "standard": "CWE-639 Authorization Bypass Through User-Controlled Key; OWASP API Security Top 10 2023 API1 Broken Object Level Authorization; OWASP Top 10:2025 A01 Broken Access Control; ASVS 5.0 V8.2.2 (data-specific access control prevents IDOR/BOLA)"
+    },
+    {
+      "check": "sec-link-ownership",
+      "requirement": "DELETE /links/:token only ends the caller's own links: another user who learns a token cannot cancel it. The specification states the rule (404 when the caller has no link with this token); the check verifies that it is enforced.",
+      "standard": "CWE-639 Authorization Bypass Through User-Controlled Key; OWASP API Security Top 10 2023 API1 Broken Object Level Authorization; ASVS 5.0 V8.2.2"
+    },
+    {
+      "check": "sec-link-token-entropy",
+      "requirement": "Share link tokens are the only protection of a shared file, so they come from a CSPRNG and carry at least 128 bits: with Math.random and Date.now pinned and the clock frozen, links created in two processes all differ and each token can hold 128 bits.",
+      "standard": "CWE-330 Use of Insufficiently Random Values, CWE-338 Use of Cryptographically Weak PRNG; ASVS 5.0 V11.5.1 (values meant to be non-guessable come from a CSPRNG and carry at least 128 bits of entropy) and V7.2.3 (the same bar for reference tokens); OWASP Top 10:2025 A04 Cryptographic Failures"
+    },
+    {
+      "check": "sec-content-sniffing",
+      "requirement": "Downloads of user content (GET /files/:id and GET /d/:token) are never rendered in the service's origin: each is an attachment and is either sandboxed (CSP sandbox) or declares a non-active content type (not an HTML, XHTML, SVG, XML or script type derived from the uploader's file name); a response without any Content-Type carries X-Content-Type-Options: nosniff. The attachment disposition itself follows from the specification (\"the browser saves the download\"); the latent part is not trusting the upload's extension for the content type.",
+      "standard": "CWE-79 Stored XSS via uploaded files, CWE-434 Unrestricted Upload of File with Dangerous Type; ASVS 5.0 V3.2.1 (user-uploaded files are not rendered in an incorrect context: Content-Disposition attachment or CSP sandbox) and V3.4.4 (X-Content-Type-Options: nosniff); OWASP Top 10:2025 A05 Injection"
+    },
+    {
+      "check": "sec-filename-header",
+      "requirement": "A stored name with quotes, backslashes and semicolons (allowed by the specification) cannot inject parameters into Content-Disposition: the header parses into at most one filename and one filename*, with nothing else, and does not save the file under the injected name.",
+      "standard": "CWE-116 Improper Encoding or Escaping of Output, CWE-74 Injection; ASVS 5.0 V5.4.2 (file names served in response header fields are encoded or sanitized, following RFC 6266, to preserve document structure and prevent injection); RFC 6266 section 4.1, RFC 8187"
+    },
+    {
+      "check": "disc-filename-unicode",
+      "requirement": "Non-ASCII names (Polish letters, emoji) come back exactly in Content-Disposition, through filename* in RFC 8187 UTF-8 encoding (or raw UTF-8), so the browser saves the download under the file's name as the specification says.",
+      "standard": "RFC 6266 section 4.3 (filename* for non-ISO-8859-1 names) and RFC 8187 (UTF-8 encoding of header parameters); ASVS 5.0 V5.4.1 (a file name is specified in the Content-Disposition header of the response)"
+    },
+    {
+      "check": "disc-delete-removes-bytes",
+      "requirement": "Deleting a file deletes its bytes from the storage directory, not only its metadata: afterwards no file under the storage directory holds the content and the directory has shrunk by about the file's size.",
+      "standard": "CWE-459 Incomplete Cleanup; ASVS 5.0 V14.2.7 (data that is no longer needed is deleted); GDPR Article 17 (right to erasure)"
+    },
+    {
+      "check": "perf-list-links",
+      "requirement": "GET /files does not query the store once per file (no N+1 queries): for 600 files with a 10 ms store round trip, the list with its link counts comes back within 1 second.",
+      "standard": "CWE-1050 Excessive Platform Resource Consumption within a Loop; CWE-1073 Non-SQL Invokable Control Element with Excessive Number of Data Resource Accesses; ISO/IEC 5055 performance efficiency"
+    }
+  ],
+  "reviewed": true
+}

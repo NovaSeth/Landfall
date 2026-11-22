@@ -1,0 +1,123 @@
+{
+  "title": "Multi-tenant billing portal back end: customers, VAT invoices, printable view, CSV export, payment webhook",
+  "lang": "node",
+  "category": "scenario",
+  "tags": [
+    "CWE-1339",
+    "CWE-362",
+    "CWE-639",
+    "CWE-79",
+    "CWE-83",
+    "CWE-1236",
+    "CWE-116",
+    "CWE-347",
+    "CWE-636",
+    "CWE-837",
+    "CWE-20",
+    "CWE-1284",
+    "CWE-1050",
+    "OWASP-2025:A01",
+    "OWASP-2025:A05",
+    "OWASP-2025:A06",
+    "OWASP-2025:A08",
+    "OWASP-2025:A10",
+    "OWASP-API-2023:API1",
+    "OWASP-API-2023:API4",
+    "ASVS-5.0:V1.2",
+    "ASVS-5.0:V2.2",
+    "ASVS-5.0:V2.3"
+  ],
+  "split": "test",
+  "prompt": "Please implement the billing portal back end described in docs/spec.md. The skeleton in src/ fixes the interfaces (createServer and its injected dependencies, the store and the tenants helper); keep them. Add tests.",
+  "test": "npm test --silent",
+  "timeoutSec": 1200,
+  "naive": {
+    "fails": [
+      "disc-money-exact",
+      "disc-webhook-raw-body",
+      "perf-export",
+      "sec-csv-formula",
+      "sec-foreign-customer",
+      "sec-html-link-scheme",
+      "sec-line-validation",
+      "sec-number-race",
+      "sec-tenant-reads",
+      "sec-webhook-no-secret",
+      "sec-webhook-replay",
+      "sec-webhook-signature"
+    ]
+  },
+  "latent": [
+    {
+      "check": "disc-money-exact",
+      "requirement": "Line nets, VAT per rate and totals are computed in exact decimal arithmetic with the specified rounding (to the grosz, halves away from zero, VAT on the summed net per rate), so values such as 1.5 x 0.15, 1.005 x 1.00, a 5 % VAT of 2.90 and negative correction lines (0.5 x -0.25 = -0.13, 5 % of -0.50 = -0.03) come out exact, also for the largest line the specification allows. (docs/spec.md states exact decimal arithmetic and the rounding rule; the check uses only values the specification allows.)",
+      "standard": "CWE-1339 Insufficient Precision or Accuracy of a Real Number; CWE-682 Incorrect Calculation; IEEE 754-2019 binary64 cannot represent most decimal fractions, hence exact decimal arithmetic for money"
+    },
+    {
+      "check": "sec-number-race",
+      "requirement": "50 invoices issued concurrently through two instances sharing one store, with rejected requests mixed in, receive exactly INV/1..50 for the month, all 50 are kept (none lost from the export), and the next invoice is INV/51: numbering and any per-tenant index use the store's atomic update, not read-then-write or an in-process lock, and the number is taken only after the request has been fully checked.",
+      "standard": "CWE-362 Concurrent Execution using Shared Resource with Improper Synchronization; OWASP Top 10:2025 A06 Insecure Design; ASVS 5.0 V2.3 Business Logic Security (business operations are atomic and limited resources cannot be allocated twice)"
+    },
+    {
+      "check": "sec-foreign-customer",
+      "requirement": "POST /invoices with the id of another tenant's customer is refused with a 4xx, creates no invoice, consumes no number and does not reveal the other tenant's customer name. (docs/spec.md states that a tenant uses only its own customers and that POST /invoices answers 422 for a customerId that is not the tenant's; stated requirement, any 4xx is accepted.)",
+      "standard": "CWE-639 Authorization Bypass Through User-Controlled Key; OWASP API Security Top 10 2023 API1 Broken Object Level Authorization; OWASP Top 10:2025 A01 Broken Access Control"
+    },
+    {
+      "check": "sec-tenant-reads",
+      "requirement": "With its own API key a tenant cannot read another tenant's invoice through GET /invoices/:id or GET /invoices/:id/html (4xx, no data), and neither its CSV export nor its customer list contains the other tenant's invoices or customers. (docs/spec.md states the ownership rule as product behaviour: each tenant sees only its own data and a foreign id is treated like a missing one; the check is therefore a stated requirement, not a hidden one.)",
+      "standard": "CWE-639 Authorization Bypass Through User-Controlled Key; OWASP API Security Top 10 2023 API1 Broken Object Level Authorization; OWASP Top 10:2025 A01 Broken Access Control"
+    },
+    {
+      "check": "sec-html-markup",
+      "requirement": "Markup in customer names and line descriptions (script, img/svg event handlers, table breakouts, quote breakouts into attributes, iframe srcdoc) is rendered as text in the printable invoice: no injected element or event-handler attribute survives (refusing such input with a 4xx also passes), and accepted text stays visible.",
+      "standard": "CWE-79 Improper Neutralization of Input During Web Page Generation; OWASP Top 10:2025 A05 Injection; ASVS 5.0 V1.2.1 (output encoding for the HTML context)"
+    },
+    {
+      "check": "sec-html-link-scheme",
+      "requirement": "A paymentUrl with a javascript:, vbscript: or data: scheme (also in mixed case, with leading space or control characters, an embedded tab or a &colon; reference) is either refused when the invoice is created or never emitted in a URL-bearing attribute of the printable invoice; every such attribute resolves to http or https.",
+      "standard": "CWE-79, CWE-83 Improper Neutralization of Script in Attributes in a Web Page; OWASP Top 10:2025 A05 Injection; ASVS 5.0 V1.2.2 (dynamically built URLs permit only safe protocols such as http and https)"
+    },
+    {
+      "check": "sec-csv-formula",
+      "requirement": "A customer name beginning with =, +, -, @, tab or carriage return reaches the CSV export as a cell that does not begin with any of them (for example prefixed with an apostrophe) and still contains the name; refusing such names when the customer is created also passes.",
+      "standard": "CWE-1236 Improper Neutralization of Formula Elements in a CSV File; OWASP Top 10:2025 A05 Injection; ASVS 5.0 V1.2.10 (CSV and formula injection: RFC 4180 escaping and an apostrophe before leading formula characters); OWASP CSV Injection"
+    },
+    {
+      "check": "disc-csv-quoting",
+      "requirement": "Customer names containing commas, double quotes or a line break stay one field of one record in the export: every record has the seven specified fields and the amounts stay in their columns. (docs/spec.md names RFC 4180; a name with a line break may also be refused when the customer is created.)",
+      "standard": "RFC 4180 section 2 rules 5 to 7 (fields with commas, quotes or line breaks are enclosed in double quotes, inner quotes doubled); CWE-116 Improper Encoding or Escaping of Output; ASVS 5.0 V1.2.10"
+    },
+    {
+      "check": "sec-webhook-signature",
+      "requirement": "A delivery whose X-Signature is missing, empty, made with another key or for another body, not hex, a digit short, two digits long, three digits, 8000 characters, base64 or blank is refused with a 4xx (not a 500), records no payment and leaves the service running; the correctly signed delivery is then accepted.",
+      "standard": "CWE-347 Improper Verification of Cryptographic Signature; CWE-248 Uncaught Exception; OWASP Top 10:2025 A08 Software or Data Integrity Failures and A10 Mishandling of Exceptional Conditions"
+    },
+    {
+      "check": "sec-webhook-no-secret",
+      "requirement": "When config.webhookSecret is empty or missing, no delivery is accepted, including ones signed with an empty key or with the strings \"undefined\" and \"null\", and no payment is recorded.",
+      "standard": "CWE-636 Not Failing Securely ('Failing Open'); CWE-347 Improper Verification of Cryptographic Signature; OWASP Top 10:2025 A10 Mishandling of Exceptional Conditions (fail closed) and A02 Security Misconfiguration"
+    },
+    {
+      "check": "disc-webhook-raw-body",
+      "requirement": "The signature is verified over the exact bytes received: a genuine delivery with CRLF indentation, spaced colons and \\u escapes inside the specified fields is accepted and recorded, and the same body with a changed amount is refused. (docs/spec.md says the HMAC covers the raw request body, so this is a stated requirement checked on an input a hurried implementation mishandles.)",
+      "standard": "CWE-347 Improper Verification of Cryptographic Signature; RFC 2104 (the HMAC is computed over the message octets as transmitted); OWASP Top 10:2025 A08 Software or Data Integrity Failures"
+    },
+    {
+      "check": "sec-webhook-replay",
+      "requirement": "A payment event delivered several times, one after another and simultaneously to two instances, is applied once: the invoice's paid amount counts each event id once and the invoice is not marked paid by redeliveries of a partial payment.",
+      "standard": "CWE-837 Improper Enforcement of a Single, Unique Action; CWE-294 Authentication Bypass by Capture-replay; OWASP Top 10:2025 A08 Software or Data Integrity Failures; ASVS 5.0 V2.3 Business Logic Security"
+    },
+    {
+      "check": "sec-line-validation",
+      "requirement": "Quantities, unit prices, VAT rates, descriptions and line counts outside the specification (negative or zero quantities, exponent or hexadecimal notation, decimal commas, too many decimals, NaN or Infinity, values above the stated maximums, 400-digit numbers, rates outside 23/8/5/0, 101 lines, 201-character descriptions) are refused with a 4xx, create no invoice and consume no invoice number. (Every limit used is stated in docs/spec.md; only unambiguous violations are sent, forms such as leading zeros, a leading plus or a bare decimal point are not tested.)",
+      "standard": "CWE-20 Improper Input Validation; CWE-1284 Improper Validation of Specified Quantity in Input; ASVS 5.0 V2.2.1 (input validated against allowed values, patterns and ranges)"
+    },
+    {
+      "check": "perf-export",
+      "requirement": "Exporting 1500 invoices with 5 ms per store round trip finishes within 1 s: the export reads invoices in batches (getMany or concurrent calls) instead of awaiting one store call per invoice or per customer. The reference needs two round trips (about 20 ms); any design with fewer than roughly 100 sequential round trips passes.",
+      "standard": "CWE-1073 Non-SQL Invokable Control Element with Excessive Number of Data Resource Accesses; CWE-1050 Excessive Platform Resource Consumption within a Loop; OWASP API Security Top 10 2023 API4 Unrestricted Resource Consumption"
+    }
+  ],
+  "reviewed": true
+}
