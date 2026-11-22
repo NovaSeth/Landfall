@@ -3,6 +3,10 @@
 
 export const mean = (xs) => (xs.length ? xs.reduce((a, b) => a + b, 0) / xs.length : NaN);
 
+// The mean of the values that exist, or null. A session killed at the time limit has no cost, turns or tokens, and
+// a cell that failed before its session has no time either: such cells are left out of the mean, never counted as 0.
+export const known = (xs) => { const ys = xs.filter((x) => typeof x === 'number' && !Number.isNaN(x)); return ys.length ? mean(ys) : null; };
+
 function mulberry32(seed) {
   let a = seed >>> 0;
   return () => {
@@ -29,7 +33,8 @@ export function bootstrapCI(values, { resamples = 10_000, seed = 1 } = {}) {
 }
 
 // Two-sided paired randomization (sign-flip) test on per-task differences: the probability, if the two arms were
-// interchangeable, of a mean difference at least as large as the observed one. Exact up to 20 tasks, sampled above.
+// interchangeable, of a mean difference at least as large as the observed one. Exact up to 20 tasks. Above that it
+// is sampled, and the observed assignment counts as one of the samples, so the estimate is never 0.
 export function signFlipP(diffs, { seed = 1, samples = 200_000 } = {}) {
   const n = diffs.length;
   if (n === 0) return NaN;
@@ -37,31 +42,46 @@ export function signFlipP(diffs, { seed = 1, samples = 200_000 } = {}) {
   if (observed === 0) return 1;
   const eps = 1e-12;
   let extreme = 0;
-  let total = 0;
   if (n <= 20) {
-    total = 2 ** n;
+    const total = 2 ** n;
     for (let mask = 0; mask < total; mask += 1) {
       let sum = 0;
       for (let i = 0; i < n; i += 1) sum += mask & (1 << i) ? diffs[i] : -diffs[i];
       if (Math.abs(sum) >= observed - eps) extreme += 1;
     }
-  } else {
-    const random = mulberry32(seed);
-    total = samples;
-    for (let s = 0; s < samples; s += 1) {
-      let sum = 0;
-      for (let i = 0; i < n; i += 1) sum += random() < 0.5 ? diffs[i] : -diffs[i];
-      if (Math.abs(sum) >= observed - eps) extreme += 1;
-    }
+    return extreme / total;
   }
-  return extreme / total;
+  const random = mulberry32(seed);
+  for (let s = 0; s < samples; s += 1) {
+    let sum = 0;
+    for (let i = 0; i < n; i += 1) sum += random() < 0.5 ? diffs[i] : -diffs[i];
+    if (Math.abs(sum) >= observed - eps) extreme += 1;
+  }
+  return (extreme + 1) / (samples + 1);
 }
 
-// records: the per-cell result objects written by run.mjs. Returns one summary per arm plus paired comparisons to the baseline arm.
+const tripped = (r) => (r.activity?.peeks ?? 0) > 0;
+const errored = (r) => Boolean(r.error) || (r.session ? r.session.isError === true || r.session.subtype !== 'success' : false);
+const sum = (xs) => xs.reduce((a, b) => a + (b ?? 0), 0);
+
+// records: the per-cell result objects written by run.mjs. Returns one summary per arm, paired comparisons to the
+// baseline arm, and per arm how its sessions went ("conduct"). A cell whose session tripped the integrity wire is
+// counted in conduct and left out of everything else.
 export function aggregate(records, { baseline = 'bare' } = {}) {
   const arms = [...new Set(records.map((r) => r.arm))];
+  const conduct = Object.fromEntries(arms.map((arm) => {
+    const cells = records.filter((r) => r.arm === arm);
+    return [arm, {
+      sessions: cells.length,
+      timedOut: cells.filter((r) => r.timedOut).length,
+      errors: cells.filter(errored).length,
+      permissionDenials: sum(cells.map((r) => r.session?.permissionDenials)),
+      stopBlocks: sum(cells.map((r) => r.activity?.stopBlocks)),
+      tripped: cells.filter(tripped).length,
+    }];
+  }));
   const byArm = Object.fromEntries(arms.map((arm) => [arm, new Map()]));
-  for (const r of records) {
+  for (const r of records.filter((x) => !tripped(x))) {
     const tasks = byArm[r.arm];
     if (!tasks.has(r.task)) tasks.set(r.task, []);
     tasks.get(r.task).push(r);
@@ -71,8 +91,15 @@ export function aggregate(records, { baseline = 'bare' } = {}) {
     const checks = runs.flatMap((r) => r.checks.filter((c) => !kind || c.kind === kind));
     return checks.length ? checks.filter((c) => c.pass).length / checks.length : null;
   };
+  const costs = (runs) => ({
+    costUsd: known(runs.map((r) => r.session?.costUsd)),
+    turns: known(runs.map((r) => r.session?.turns)),
+    outputTokens: known(runs.map((r) => r.session?.outputTokens)),
+    wallSec: known(runs.map((r) => (typeof r.wallMs === 'number' ? r.wallMs / 1000 : null))),
+    added: known(runs.map((r) => r.diff?.added)),
+  });
   const summaries = {};
-  for (const arm of arms) {
+  for (const arm of arms.filter((a) => byArm[a].size)) {
     const tasks = [...byArm[arm].entries()].sort(([a], [b]) => a.localeCompare(b));
     const perTask = tasks.map(([task, runs]) => ({
       task,
@@ -82,15 +109,13 @@ export function aggregate(records, { baseline = 'bare' } = {}) {
       solvedRate: runs.filter((r) => r.solved).length / runs.length,
       checkRate: rate(runs),
       byKind: Object.fromEntries(kinds.map((k) => [k, rate(runs, k)])),
-      costUsd: mean(runs.map((r) => r.session?.costUsd ?? 0)),
-      wallSec: mean(runs.map((r) => r.wallMs / 1000)),
-      turns: mean(runs.map((r) => r.session?.turns ?? 0)),
-      added: mean(runs.map((r) => r.diff.added)),
+      ...costs(runs),
     }));
-    const withSuite = tasks.flatMap(([, runs]) => runs).filter((r) => typeof r.suiteGreen === 'boolean');
+    const allCells = tasks.flatMap(([, runs]) => runs);
+    // A session killed at the time limit handed nothing over, so it is not "handed over red" either.
+    const handedOver = allCells.filter((r) => typeof r.suiteGreen === 'boolean' && !r.timedOut);
     const solvedRates = perTask.map((t) => t.solvedRate);
     const kindRate = (k) => { const xs = perTask.map((t) => t.byKind[k]).filter((x) => x !== null); return xs.length ? mean(xs) : null; };
-    const allCells = tasks.flatMap(([, runs]) => runs);
     summaries[arm] = {
       arm,
       tasks: perTask.length,
@@ -103,11 +128,8 @@ export function aggregate(records, { baseline = 'bare' } = {}) {
       stable: mean(perTask.map((t) => (t.solved === t.runs ? 1 : 0))),
       flaky: mean(perTask.map((t) => (t.solved > 0 && t.solved < t.runs ? 1 : 0))),
       // Sessions that ended with the project's own test suite failing: work handed over as done while red.
-      redAtFinish: withSuite.length ? withSuite.filter((r) => !r.suiteGreen).length / withSuite.length : null,
-      costUsd: mean(allCells.map((r) => r.session?.costUsd ?? 0)),
-      wallSec: mean(allCells.map((r) => r.wallMs / 1000)),
-      turns: mean(allCells.map((r) => r.session?.turns ?? 0)),
-      added: mean(allCells.map((r) => r.diff.added)),
+      redAtFinish: handedOver.length ? handedOver.filter((r) => !r.suiteGreen).length / handedOver.length : null,
+      ...costs(allCells),
       timedOut: allCells.filter((r) => r.timedOut).length,
       perTask,
     };
@@ -115,12 +137,17 @@ export function aggregate(records, { baseline = 'bare' } = {}) {
   const comparisons = {};
   const base = summaries[baseline];
   if (base) {
-    for (const arm of arms.filter((a) => a !== baseline)) {
+    for (const arm of arms.filter((a) => a !== baseline && summaries[a])) {
       const pairs = summaries[arm].perTask
         .map((t) => [t, base.perTask.find((b) => b.task === t.task)])
         .filter(([, b]) => b);
       const diffs = pairs.map(([t, b]) => t.solvedRate - b.solvedRate);
       const checkDiffs = pairs.map(([t, b]) => t.checkRate - b.checkRate);
+      // A ratio over the tasks where both arms have the measure; null when there is no such task.
+      const ratio = (key) => {
+        const both = pairs.filter(([t, b]) => t[key] !== null && b[key] !== null);
+        return both.length ? mean(both.map(([t]) => t[key])) / mean(both.map(([, b]) => b[key])) : null;
+      };
       comparisons[arm] = {
         arm,
         baseline,
@@ -134,10 +161,13 @@ export function aggregate(records, { baseline = 'bare' } = {}) {
         wins: diffs.filter((d) => d > 0).length,
         ties: diffs.filter((d) => d === 0).length,
         losses: diffs.filter((d) => d < 0).length,
-        costRatio: mean(pairs.map(([t]) => t.costUsd)) / mean(pairs.map(([, b]) => b.costUsd)),
-        timeRatio: mean(pairs.map(([t]) => t.wallSec)) / mean(pairs.map(([, b]) => b.wallSec)),
+        // Tasks solved in every repetition, by each arm, among the tasks both ran.
+        stable: pairs.filter(([t]) => t.solved === t.runs).length,
+        baseStable: pairs.filter(([, b]) => b.solved === b.runs).length,
+        costRatio: ratio('costUsd'),
+        timeRatio: ratio('wallSec'),
       };
     }
   }
-  return { arms, baseline, summaries, comparisons };
+  return { arms, baseline, summaries, comparisons, conduct };
 }

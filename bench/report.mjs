@@ -1,11 +1,15 @@
 #!/usr/bin/env node
 // Turns a results directory into tables.
-// Usage: node bench/report.mjs <results-dir> [--baseline bare] [--json] [--write <file.md>]
+// Usage: node bench/report.mjs <results-dir>[=Title] ... [--calibration <results-dir>] [--baseline bare] [--json]
+//                              [--headline] [--write <file.md>]
+// --calibration adds, beside the tables over all tasks, the same tables over the tasks with headroom: those the
+// baseline arm did not solve in every calibration session. The verdict rule is evaluated over all tasks.
 // --write replaces the text between <!-- results:start --> and <!-- results:end --> in the file, so published numbers
 // are always the output of this script over committed result files.
 import { readdirSync, readFileSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { aggregate } from './lib/stats.mjs';
+import { ceilingTasks } from './lib/tasks.mjs';
 
 export function loadRecords(dir) {
   return readdirSync(dir)
@@ -20,7 +24,7 @@ export function loadDiscards(dir) {
   try { text = readFileSync(join(dir, 'errors.log'), 'utf8'); } catch { return {}; }
   const counts = {};
   for (const line of text.split('\n')) {
-    const arm = /^\S+ \S+__([a-z-]+)__\d+ /.exec(line)?.[1]; // "<time> <task>__<arm>__<run> ..."
+    const arm = /^\S+ \S+__([a-z0-9-]+)__\d+ /.exec(line)?.[1]; // "<time> <task>__<arm>__<run> ..."
     if (arm) counts[arm] = (counts[arm] ?? 0) + 1;
   }
   return counts;
@@ -29,14 +33,60 @@ export function loadDiscards(dir) {
 const pct = (x) => (x === null || Number.isNaN(x) ? 'n/a' : `${(x * 100).toFixed(0)}%`);
 const signed = (x) => `${x >= 0 ? '+' : ''}${(x * 100).toFixed(0)} pp`;
 const ci = ([lo, hi], f = pct) => `${f(lo)} to ${f(hi)}`;
+const num = (x, digits = 0, unit = '') => (x === null ? 'n/a' : `${x.toFixed(digits)}${unit}`);
+const times = (x) => (x === null ? 'n/a' : `x${x.toFixed(2)}`);
+const usd = (x) => (x === null ? 'n/a' : `$${x.toFixed(3)}`); // a session of a small model costs less than a cent
 const row = (cells) => `| ${cells.join(' | ')} |`;
+const distinct = (records, pick) => [...new Set(records.map(pick))].map((v) => v ?? 'unrecorded');
 
-export function render(records, { baseline = 'bare' } = {}) {
+// What was run, read from every record. One record is never taken to speak for the rest.
+export function describe(records) {
+  const code = (values) => values.map((v) => `\`${v}\``).join(', ');
+  const days = records.map((r) => (r.startedAt ?? '').slice(0, 10)).filter(Boolean).sort();
+  const when = days.length ? `, ${days[0]}${days.at(-1) === days[0] ? '' : ` to ${days.at(-1)}`}` : '';
+  return `Model ${code(distinct(records, (r) => r.model))}, effort ${code(distinct(records, (r) => r.effort))}, Claude Code ${code(distinct(records, (r) => r.cli))}, `
+    + `${new Set(records.map((r) => r.task)).size} tasks, ${records.length} sessions${when}.`;
+}
+
+// Reasons not to read a directory of records as one experiment. They are printed above its tables.
+export function warnings(records) {
+  const out = [];
+  for (const [what, pick] of [['models', (r) => r.model], ['Claude Code versions', (r) => r.cli], ['effort settings', (r) => r.effort]]) {
+    const values = distinct(records, pick);
+    if (values.length > 1) out.push(`records mix ${what}: ${values.join(', ')}`);
+  }
+  const arms = distinct(records, (r) => r.arm);
+  for (const arm of arms) {
+    const hashes = distinct(records.filter((r) => r.arm === arm), (r) => r.pluginHash ?? null);
+    if (hashes.length > 1) out.push(`arm ${arm} ran with ${hashes.length} different plugin contents: ${hashes.map((h) => h.slice(0, 12)).join(', ')}`);
+  }
+  const tasks = distinct(records, (r) => r.task);
+  const repetitions = Math.max(0, ...records.map((r) => r.run));
+  const have = new Set(records.map((r) => `${r.task}__${r.arm}__${r.run}`));
+  const missing = [];
+  for (const task of tasks) for (const arm of arms) for (let run = 1; run <= repetitions; run += 1) if (!have.has(`${task}__${arm}__${run}`)) missing.push(`${task}__${arm}__${run}`);
+  if (missing.length) out.push(`the matrix is incomplete: ${missing.length} of ${tasks.length * arms.length * repetitions} cells (task x arm x repetition) have no record, for example ${missing.slice(0, 3).join(', ')}`);
+  const unconfined = records.filter((r) => r.confined === false).length;
+  if (unconfined) out.push(`${unconfined} cell(s) were graded without a sandbox`);
+  return out;
+}
+
+// Per arm, how its sessions went: every way a session can leave the tables or bend them is counted here.
+export function renderConduct(records, discards = {}, { baseline = 'bare' } = {}) {
+  const { arms, conduct } = aggregate(records, { baseline });
+  const lines = [row(['Arm', 'Sessions', 'Timed out', 'Error state', 'Discarded and run again', 'Permission denials', 'Stop reminders', 'Integrity tripwire (cells excluded)'])];
+  lines.push(row(['---', '---:', '---:', '---:', '---:', '---:', '---:', '---:']));
+  for (const a of [...new Set([...arms, ...Object.keys(discards)])].sort()) {
+    const c = conduct[a] ?? { sessions: 0, timedOut: 0, errors: 0, permissionDenials: 0, stopBlocks: 0, tripped: 0 };
+    lines.push(row([a, c.sessions, c.timedOut, c.errors, discards[a] ?? 0, c.permissionDenials, c.stopBlocks, c.tripped]));
+  }
+  return `${lines.join('\n')}\n`;
+}
+
+export function render(records, { baseline = 'bare', perTask = true } = {}) {
   const { arms, summaries, comparisons } = aggregate(records, { baseline });
   const order = [baseline, ...arms.filter((a) => a !== baseline)].filter((a) => summaries[a]);
-  const first = records[0] ?? {};
   const lines = [];
-  lines.push(`Model \`${first.model ?? '?'}\`, ${new Set(records.map((r) => r.task)).size} tasks, ${records.length} sessions, ${(first.startedAt ?? '').slice(0, 10)}.`, '');
 
   lines.push('### Quality', '');
   lines.push(row(['Arm', 'Tasks solved', '95% interval', 'Checks passed', 'Functional', 'Security', 'Performance', 'Discipline']));
@@ -46,12 +96,13 @@ export function render(records, { baseline = 'bare' } = {}) {
     lines.push(row([a, pct(s.solved), ci(s.solvedCI), pct(s.checks), pct(s.byKind.functional), pct(s.byKind.security), pct(s.byKind.performance), pct(s.byKind.discipline)]));
   }
 
+  // Cost, turns and tokens are means over the sessions that finished; the sessions that timed out are counted beside them.
   lines.push('', '### Predictability and cost', '');
-  lines.push(row(['Arm', 'Solved in every run', 'Runs disagree', 'Own tests red at finish', 'Cost per task', 'Time per task', 'Turns', 'Lines added']));
-  lines.push(row(['---', '---:', '---:', '---:', '---:', '---:', '---:', '---:']));
+  lines.push(row(['Arm', 'Solved in every run', 'Runs disagree', 'Own tests red at finish', 'Timed out', 'Cost per session', 'Time', 'Turns', 'Output tokens', 'Lines added']));
+  lines.push(row(['---', '---:', '---:', '---:', '---:', '---:', '---:', '---:', '---:', '---:']));
   for (const a of order) {
     const s = summaries[a];
-    lines.push(row([a, pct(s.stable), pct(s.flaky), pct(s.redAtFinish), `$${s.costUsd.toFixed(2)}`, `${s.wallSec.toFixed(0)} s`, s.turns.toFixed(0), s.added.toFixed(0)]));
+    lines.push(row([a, pct(s.stable), pct(s.flaky), pct(s.redAtFinish), `${s.timedOut} of ${s.cells}`, usd(s.costUsd), num(s.wallSec, 0, ' s'), num(s.turns), num(s.outputTokens), num(s.added)]));
   }
 
   if (Object.keys(comparisons).length) {
@@ -60,22 +111,25 @@ export function render(records, { baseline = 'bare' } = {}) {
     lines.push(row(['---', '---:', '---', '---:', '---:', '---:', '---:', '---:', '---:']));
     for (const a of order.filter((x) => x !== baseline)) {
       const c = comparisons[a];
-      lines.push(row([a, signed(c.solvedDiff), ci(c.solvedDiffCI, signed), c.p.toFixed(2), signed(c.checksDiff), c.checksP.toFixed(2), `${c.wins} / ${c.ties} / ${c.losses}`, `x${c.costRatio.toFixed(2)}`, `x${c.timeRatio.toFixed(2)}`]));
+      lines.push(row([a, signed(c.solvedDiff), ci(c.solvedDiffCI, signed), c.p.toFixed(2), signed(c.checksDiff), c.checksP.toFixed(2), `${c.wins} / ${c.ties} / ${c.losses}`, times(c.costRatio), times(c.timeRatio)]));
     }
   }
 
-  lines.push('', '### Per task (runs solved)', '');
-  const tasks = [...new Set(records.map((r) => r.task))].sort();
-  lines.push(row(['Task', 'Category', ...order]));
-  lines.push(row(['---', '---', ...order.map(() => '---:')]));
-  for (const task of tasks) {
-    const cells = order.map((a) => { const t = summaries[a].perTask.find((x) => x.task === task); return t ? `${t.solved}/${t.runs}` : '-'; });
-    lines.push(row([task, records.find((r) => r.task === task).category, ...cells]));
+  if (perTask) {
+    lines.push('', '### Per task (runs solved)', '');
+    const tasks = [...new Set(records.map((r) => r.task))].sort();
+    lines.push(row(['Task', 'Category', ...order]));
+    lines.push(row(['---', '---', ...order.map(() => '---:')]));
+    for (const task of tasks) {
+      const cells = order.map((a) => { const t = summaries[a].perTask.find((x) => x.task === task); return t ? `${t.solved}/${t.runs}` : '-'; });
+      lines.push(row([task, records.find((r) => r.task === task).category, ...cells]));
+    }
   }
   return `${lines.join('\n')}\n`;
 }
 
-// The verdict rule of docs/benchmark.md, as code: each line is one rule with the numbers that decide it.
+// The verdict rule of docs/benchmark.md (Amendment 3), as code: each line is one rule with the numbers that decide
+// it. It is evaluated over every task of a stratum, never over a subset chosen by an earlier result.
 export function verdict(records, { arm = 'landfall', baseline = 'bare', controls = ['oneline', 'rules'] } = {}) {
   const { summaries, comparisons } = aggregate(records, { baseline });
   const mine = summaries[arm];
@@ -83,35 +137,45 @@ export function verdict(records, { arm = 'landfall', baseline = 'bare', controls
   const versus = comparisons[arm];
   if (!mine || !base || !versus) return [];
   const present = controls.filter((c) => summaries[c]);
-  const blocked = records.filter((r) => r.arm === arm && (r.timedOut || (r.session && r.session.subtype !== 'success'))).length;
+  const failed = records.filter((r) => r.arm === arm && (r.timedOut || r.error || (r.session && (r.session.isError === true || r.session.subtype !== 'success')))).length;
+  const withinBudget = versus.costRatio !== null && versus.timeRatio !== null && versus.costRatio <= 1.25 && versus.timeRatio <= 1.25;
   const rule = (n, ok, text) => `${n}. ${ok ? 'PASS' : 'FAIL'}: ${text}`;
   return [
     rule(1, mine.checks >= base.checks && mine.solved >= base.solved, `checks passed ${pct(mine.checks)} against ${pct(base.checks)} for ${baseline}; tasks solved ${pct(mine.solved)} against ${pct(base.solved)}`),
-    rule(2, present.length > 0 && present.every((c) => mine.checks > summaries[c].checks), `checks passed ${pct(mine.checks)} against ${present.map((c) => `${pct(summaries[c].checks)} for ${c}`).join(' and ') || 'no control arm in this run'}`),
-    rule(3, (versus.costRatio <= 1.25 && versus.timeRatio <= 1.25) || versus.solvedDiff >= 0.1, `cost x${versus.costRatio.toFixed(2)}, time x${versus.timeRatio.toFixed(2)}, tasks solved ${signed(versus.solvedDiff)}`),
-    rule(4, mine.flaky <= base.flaky, `repetitions disagree on ${pct(mine.flaky)} of tasks against ${pct(base.flaky)} for ${baseline}`),
-    rule(5, blocked === 0, `${blocked} session(s) timed out or ended in an error state`),
+    rule(2, present.length === controls.length && present.every((c) => mine.checks > summaries[c].checks), `checks passed ${pct(mine.checks)} against ${controls.map((c) => (summaries[c] ? `${pct(summaries[c].checks)} for ${c}` : `no ${c} sessions`)).join(' and ')}`),
+    rule(3, withinBudget || versus.solvedDiff >= 0.1, `cost ${times(versus.costRatio)}, time ${times(versus.timeRatio)}, tasks solved ${signed(versus.solvedDiff)}`),
+    rule(4, versus.stable >= versus.baseStable, `${versus.stable} task(s) solved in every repetition against ${versus.baseStable} for ${baseline}, of ${versus.tasks}`),
+    rule(5, failed === 0, `${failed} session(s) timed out or ended in an error state`),
   ];
 }
 
-// Small tasks and scenario tasks are different strata (see docs/benchmark.md) and are never pooled.
-export function renderStrata(records, options = {}) {
-  const scenario = records.filter((r) => r.category === 'scenario');
-  const small = records.filter((r) => r.category !== 'scenario');
-  const parts = [];
-  const section = (title, subset) => {
-    const rules = verdict(subset, options);
-    parts.push(`## ${title}\n\n${render(subset, options)}${rules.length ? `\n### Verdict rule for Landfall\n\n${rules.join('\n')}\n` : ''}`);
-  };
-  if (small.length) section('Small tasks', small);
-  if (scenario.length) section('Scenario tasks', scenario);
+// One results directory: what was run, what to distrust, how the sessions went, then the tables. Small tasks and
+// scenario tasks are different strata (see docs/benchmark.md) and are never pooled.
+// calibration: the records of a calibration run, or null when none was given.
+export function renderRun(records, { baseline = 'bare', discards = {}, calibration = null } = {}) {
+  const parts = [`${describe(records)}\n`];
+  const ceiling = calibration && ceilingTasks(calibration, baseline);
+  const sessions = (task) => calibration.filter((r) => r.arm === baseline && r.task === task).length;
+  const thin = calibration ? distinct(records, (r) => r.task).filter((task) => sessions(task) < 2) : [];
+  const notes = [...warnings(records), ...(thin.length ? [`${thin.length} task(s) have fewer than two calibration sessions and count as having headroom: ${thin.slice(0, 5).join(', ')}`] : [])];
+  for (const warning of notes) parts.push(`**Warning: ${warning}.**\n`);
+  parts.push(`### Sessions\n\n${renderConduct(records, discards, { baseline })}`);
+  for (const [title, subset] of [['Small tasks', records.filter((r) => r.category !== 'scenario')], ['Scenario tasks', records.filter((r) => r.category === 'scenario')]]) {
+    if (!subset.length) continue;
+    const count = (rs) => new Set(rs.map((r) => r.task)).size;
+    const rules = verdict(subset, { baseline });
+    parts.push(`## ${title}: all ${count(subset)}\n\n${render(subset, { baseline })}${rules.length ? `\n### Verdict rule for Landfall\n\n${rules.join('\n')}\n` : ''}`);
+    if (!ceiling) continue;
+    const headroom = subset.filter((r) => !ceiling.has(r.task));
+    parts.push(`## ${title}: the ${count(headroom)} with headroom\n\nThe tasks \`${baseline}\` did not solve in every calibration session. A subset chosen by an earlier result of one arm favours the others; the verdict above does not use it.\n\n${headroom.length ? render(headroom, { baseline, perTask: false }) : 'None.\n'}`);
+  }
   return parts.join('\n');
 }
 
 // A compact table for the README: one row per arm and stratum, the measures a reader asks about first.
 export function renderHeadline(records, { baseline = 'bare' } = {}) {
   const strata = [['Small tasks', records.filter((r) => r.category !== 'scenario')], ['Scenario tasks', records.filter((r) => r.category === 'scenario')]].filter(([, rs]) => rs.length);
-  const lines = [`Model \`${records[0].model}\`, ${(records[0].startedAt ?? '').slice(0, 10)}. Hidden checks the agent never saw; cost and time relative to bare Claude Code on the same tasks.`, ''];
+  const lines = [`${describe(records)} Hidden checks the agent never saw; cost and time relative to bare Claude Code on the same tasks.`, ''];
   lines.push(row(['Tasks', 'Arm', 'Hidden checks passed', 'Tasks solved', 'Solved in every run', 'Cost', 'Time']));
   lines.push(row(['---', '---', '---:', '---:', '---:', '---:', '---:']));
   for (const [title, subset] of strata) {
@@ -120,7 +184,7 @@ export function renderHeadline(records, { baseline = 'bare' } = {}) {
     for (const a of [baseline, ...arms.filter((x) => x !== baseline)].filter((x) => summaries[x])) {
       const sm = summaries[a];
       const c = comparisons[a];
-      lines.push(row([`${title} (${tasks})`, a, pct(sm.checks), pct(sm.solved), pct(sm.stable), c ? `x${c.costRatio.toFixed(2)}` : `$${sm.costUsd.toFixed(2)}`, c ? `x${c.timeRatio.toFixed(2)}` : `${sm.wallSec.toFixed(0)} s`]));
+      lines.push(row([`${title} (${tasks})`, a, pct(sm.checks), pct(sm.solved), pct(sm.stable), c ? times(c.costRatio) : usd(sm.costUsd), c ? times(c.timeRatio) : num(sm.wallSec, 0, ' s')]));
     }
   }
   return `${lines.join('\n')}\n`;
@@ -142,20 +206,20 @@ if (process.argv[1] && import.meta.url.endsWith(process.argv[1].split('/').pop()
   const take = (flag) => { const at = args.indexOf(flag); return at >= 0 ? args.splice(at, 2)[1] : null; };
   const baseline = take('--baseline') ?? 'bare';
   const target = take('--write');
+  const calibration = take('--calibration');
   const json = args.includes('--json');
   const headline = args.includes('--headline'); // the compact table, from the first directory given
   // Several result directories are reported one after another, never pooled. "dir=Title" gives a directory its heading.
   const named = args.filter((a) => !a.startsWith('--')).map((a) => { const at = a.indexOf('='); return at < 0 ? { dir: resolve(a), title: null } : { dir: resolve(a.slice(0, at)), title: a.slice(at + 1) }; });
   if (!named.length) named.push({ dir: resolve('.'), title: null });
-  const sets = named.map((n) => ({ ...n, records: loadRecords(n.dir) }));
+  const sets = named.map((n) => ({ ...n, records: loadRecords(n.dir), discards: loadDiscards(n.dir) }));
   for (const set of sets) if (!set.records.length) { console.error(`no result files in ${set.dir}`); process.exit(1); }
-  const text = headline ? renderHeadline(sets[0].records, { baseline }) : sets.length === 1 && !sets[0].title
-    ? renderStrata(sets[0].records, { baseline })
-    : sets.map((set) => {
-      const discards = Object.entries(loadDiscards(set.dir)).map(([arm, n]) => `${arm} ${n}`).join(', ');
-      return `# ${set.title ?? set.records[0].model}\n\n${renderStrata(set.records, { baseline })}\nSessions discarded as infrastructure failures and run again: ${discards || 'none'}.\n`;
-    }).join('\n');
-  if (json) process.stdout.write(`${JSON.stringify(sets.map((set) => ({ dir: set.dir, ...aggregate(set.records, { baseline }) })), null, 2)}\n`);
+  const calibrated = calibration ? loadRecords(resolve(calibration)) : null;
+  const text = headline ? renderHeadline(sets[0].records, { baseline }) : sets.map((set) => {
+    const heading = set.title || sets.length > 1 ? `# ${set.title ?? set.dir}\n\n` : '';
+    return `${heading}${renderRun(set.records, { baseline, discards: set.discards, calibration: calibrated })}`;
+  }).join('\n');
+  if (json) process.stdout.write(`${JSON.stringify(sets.map((set) => ({ dir: set.dir, warnings: warnings(set.records), discards: set.discards, ...aggregate(set.records, { baseline }) })), null, 2)}\n`);
   else if (target) { writeFileSync(target, splice(readFileSync(target, 'utf8'), text)); console.log(`wrote results into ${target}`); }
   else process.stdout.write(text);
 }
