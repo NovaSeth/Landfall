@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
 import { chmodSync, existsSync, mkdirSync, readFileSync, readdirSync, renameSync, rmSync, symlinkSync, utimesSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { AWS_KEY, filesUnder, gitIn, lib, makeRepo, tmp, write } from './helpers.mjs';
+import { AWS_KEY, FOCUS, filesUnder, gitIn, lib, makeRepo, tmp, write } from './helpers.mjs';
 
 const { GitError, ID, changedPaths, diffOf, git, headCommit, listFiles, parsePatch, repo, resolveBase, stateOf, withSnapshot } = await lib('git.mjs');
 
@@ -176,12 +176,12 @@ test('paths are exact whatever their name and whatever the configuration says ab
   const names = ['src/my file.test.js', `src/za${String.fromCharCode(0x17c, 0xf3, 0x142, 0x107)}.test.js`, 'tab\there.js', 'quote".js', 'z.bin'];
   const dir = makeRepo(t, { 'plain.js': '1\n', 'old.txt': 'a\n' });
   for (const [key, value] of [['diff.noprefix', 'true'], ['diff.mnemonicPrefix', 'true'], ['diff.orderFile', 'order'], ['diff.renames', 'copies'], ['core.quotePath', 'true'], ['color.ui', 'always']]) gitIn(dir, 'config', key, value);
-  write(dir, { ...Object.fromEntries(names.map((name) => [name, 'test.only("x", () => {});\n'])), '.gitattributes': '*.bin binary\n*.js -diff\n', order: 'z.bin\n', 'plain.js': '2\n' });
+  write(dir, { ...Object.fromEntries(names.map((name) => [name, `${FOCUS}("x", () => {});\n`])), '.gitattributes': '*.bin binary\n*.js -diff\n', order: 'z.bin\n', 'plain.js': '2\n' });
   renameSync(join(dir, 'old.txt'), join(dir, 'new.txt'));
   const { changes, added } = diffFrom(dir);
   for (const name of names) {
     assert.ok(changes.some((c) => c.path === name && c.status === 'A'), name);
-    assert.deepEqual(added.filter((l) => l.path === name), [{ path: name, line: 1, text: 'test.only("x", () => {});' }], name);
+    assert.deepEqual(added.filter((l) => l.path === name), [{ path: name, line: 1, text: `${FOCUS}("x", () => {});` }], name);
   }
   assert.deepEqual(added.filter((l) => l.path === 'plain.js'), [{ path: 'plain.js', line: 1, text: '2' }], 'a file marked -diff is still read');
   assert.deepEqual(changes.filter((c) => /\.txt$/.test(c.path)), [{ status: 'A', path: 'new.txt' }, { status: 'D', path: 'old.txt' }], 'a rename is a removal and an addition');

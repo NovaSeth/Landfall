@@ -55,7 +55,10 @@ export function landfall(args, { cwd, input = '', env = {}, timeout = 60_000 } =
 // Every file under a directory, for "nothing was written here" assertions.
 export const filesUnder = (dir) => readdirSync(dir, { recursive: true, withFileTypes: true }).filter((e) => !e.isDirectory()).map((e) => join(e.parentPath, e.name)).sort();
 
-// Credential-shaped strings are assembled at run time: no such literal sits in this repository.
+// What the gate fails on is assembled at run time: no such literal sits in this repository, whose own gate reads its
+// tests like any other change. FOCUS is a focused test as one would be written.
+export const FOCUS = ['it', 'only'].join('.');
+// Credential-shaped strings likewise.
 export const AWS_KEY = `AKIA${'Q7'.repeat(8)}`;
 export const GITHUB_TOKEN = `ghp_${'a1B2'.repeat(9)}`;
 

@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
 import { existsSync, readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { AWS_KEY, BIN, gitIn, landfall, makeRepo, tmp, write } from './helpers.mjs';
+import { AWS_KEY, BIN, FOCUS, gitIn, landfall, makeRepo, tmp, write } from './helpers.mjs';
 
 const PROJECT = { 'landfall.json': '{"test":"true"}', 'a.js': 'x = 1\n', 'a.test.js': 'test("x", () => {});\n' };
 const noGit = { PATH: '/nonexistent' };
@@ -51,7 +51,7 @@ test('check --strict fails on a note, --base chooses the comparison, --json prin
 
 test('when git is missing or refuses the repository, check is "could not run" (2), under --strict too, never a pass', (t) => {
   const dir = makeRepo(t, PROJECT);
-  write(dir, { 'a.test.js': 'it.only("x", () => {});\n' });
+  write(dir, { 'a.test.js': `${FOCUS}("x", () => {});\n` });
   for (const env of [noGit, { GIT_TEST_ASSUME_DIFFERENT_OWNER: '1' }]) {
     const out = landfall(['check', '--strict'], { cwd: dir, env });
     assert.deepEqual([out.status, out.stdout], [2, ''], JSON.stringify(env));

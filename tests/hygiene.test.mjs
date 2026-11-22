@@ -16,9 +16,9 @@ const inTest = (path, text) => ({ changes: [M(path)], added: [line(path, text)] 
 const PLANTED = [
   ['fail:conflict-marker', tested('src/a.js', '<<<<<<< HEAD'), inTest('README.md', '=======')],
   ['fail:conflict-marker', tested('src/a.js', '>>>>>>> feature'), tested('src/a.js', 'x >>>>>>> y')],
-  ['fail:focused-test', inTest('test/a.test.js', "test.only('x', () => {})"), tested('src/a.js', 'const only = list.only(1);')],
-  ['fail:focused-test', inTest('spec/a.spec.js', "fdescribe('x', () => {})"), inTest('spec/a.spec.js', "describe('x', () => {})")],
-  ['fail:focused-test', inTest('spec/a.spec.js', "  fit('x', () => {})"), inTest('spec/a.spec.js', "  outfit('x')")],
+  ['fail:focused-test', inTest('test/a.test.js', `test${'.only'}('x', () => {})`), tested('src/a.js', 'const only = list.only(1);')],
+  ['fail:focused-test', inTest('spec/a.spec.js', `f${'describe'}('x', () => {})`), inTest('spec/a.spec.js', "describe('x', () => {})")],
+  ['fail:focused-test', inTest('spec/a.spec.js', `  f${'it'}('x', () => {})`), inTest('spec/a.spec.js', "  outfit('x')")],
   ['warn:skipped-test', inTest('test/a.test.js', "it.skip('x', () => {})"), tested('src/a.js', 'queue.skip(3);')],
   ['warn:skipped-test', inTest('test/a.test.js', "xit('x', () => {})"), inTest('test/a.test.js', "exit('x')")],
   ['warn:skipped-test', inTest('test/a.test.js', "test('x', { skip: true }, () => {})"), inTest('test/a.test.js', "test('x', { only: false }, () => {})")],
@@ -133,7 +133,7 @@ test('a database URL is a secret only with a server it can open and a password t
     'postgres://postgres:postgres@db:5432/app', 'postgres://app:password123@10.0.0.5/app', 'mysql://root:changeit@10.0.0.5/app'];
   assert.deepEqual(findSecrets(harmless.map((url, i) => line('README.md', `URL=${url}`, i + 1))), []);
   const real = [`postgres://app:${password}@db.internal.corp:5432/app`, `postgres://app:${password}@10.0.0.5/app?owner=me@example.com`, `postgres://app:${password}@example.com.evil.io/app`,
-    `postgres://app:${password}@notexample.com/app`, `postgres://app:${password}@localhost.evil.io/app`, 'postgres://app:secretXy7Kq@10.0.0.5/app'];
+    `postgres://app:${password}@notexample.com/app`, `postgres://app:${password}@localhost.evil.io/app`, `postgres://app:${'secret'}Xy7Kq@10.0.0.5/app`];
   for (const url of real) assert.equal(findSecrets([line('.env', `URL=${url}`)]).length, 1, url.replace(password, '...'));
 });
 

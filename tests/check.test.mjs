@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import { chmodSync, existsSync, readFileSync, readdirSync, symlinkSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { AWS_KEY, GITHUB_TOKEN, NODE_PROJECT, filesUnder, gitIn, lib, makeRepo, tmp, write } from './helpers.mjs';
+import { AWS_KEY, FOCUS, GITHUB_TOKEN, NODE_PROJECT, filesUnder, gitIn, lib, makeRepo, tmp, write } from './helpers.mjs';
 
 const { check, render } = await lib('check.mjs');
 const { headCommit, repo, stateOf } = await lib('git.mjs');
@@ -104,7 +104,7 @@ test('rules that depend on the path apply to names with spaces and non-ASCII let
   const odd = `src/${String.fromCharCode(0x17c, 0xf3, 0x142, 0x77)}.js`;
   const dir = makeRepo(t, TRUE);
   gitIn(dir, 'config', 'diff.noprefix', 'true');
-  write(dir, { 'spec dir/a.spec.js': 'it.only("x", () => {});\n', [odd]: 'debugger;\n' });
+  write(dir, { 'spec dir/a.spec.js': `${FOCUS}("x", () => {});\n`, [odd]: 'debugger;\n' });
   const result = await check({ cwd: dir });
   assert.deepEqual(result.findings.map((f) => [f.rule, f.path, f.line]), [['focused-test', 'spec dir/a.spec.js', 1], ['debug-leftover', odd, 1]]);
 });

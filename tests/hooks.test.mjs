@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { execFileSync, spawn } from 'node:child_process';
 import { chmodSync, existsSync, readFileSync, readdirSync, renameSync, rmSync, symlinkSync, utimesSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { AWS_KEY, BIN, NODE_PROJECT, PLUGIN, filesUnder, gitIn, landfall, lib, makeRepo, tmp, write } from './helpers.mjs';
+import { AWS_KEY, BIN, FOCUS, NODE_PROJECT, PLUGIN, filesUnder, gitIn, landfall, lib, makeRepo, tmp, write } from './helpers.mjs';
 
 const { recordSession, sessionRules, stop, rules } = await lib('hooks.mjs');
 const { check } = await lib('check.mjs');
@@ -124,7 +124,7 @@ test('a session that commits and then runs plain "landfall check" is still remin
   const dir = makeRepo(t, TRUE);
   recordSession(session(dir));
   const start = headCommit(dir);
-  write(dir, { 'a.js': `x = 1\naws = "${AWS_KEY}"\n`, 'a.test.js': 'it.only("x", () => {});\n' });
+  write(dir, { 'a.js': `x = 1\naws = "${AWS_KEY}"\n`, 'a.test.js': `${FOCUS}("x", () => {});\n` });
   gitIn(dir, 'add', '-A');
   gitIn(dir, 'commit', '-qm', 'work');
   const plain = await check({ cwd: dir });

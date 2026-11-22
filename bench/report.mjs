@@ -1,9 +1,10 @@
 #!/usr/bin/env node
 // Turns a results directory into tables.
-// Usage: node bench/report.mjs <results-dir>[=Title] ... [--calibration <results-dir>] [--baseline bare] [--json]
+// Usage: node bench/report.mjs <results-dir>[=Title] ... [--calibration <results-dir>]... [--baseline bare] [--json]
 //                              [--headline] [--write <file.md>]
 // --calibration adds, beside the tables over all tasks, the same tables over the tasks with headroom: those the
-// baseline arm did not solve in every calibration session. The verdict rule is evaluated over all tasks.
+// baseline arm did not solve in every calibration session. The verdict rule is evaluated over all tasks. It may be
+// repeated: each results directory is read beside the calibration that ran on its own model.
 // --write replaces the text between <!-- results:start --> and <!-- results:end --> in the file, so published numbers
 // are always the output of this script over committed result files.
 import { readdirSync, readFileSync, writeFileSync } from 'node:fs';
@@ -192,6 +193,12 @@ export function renderHeadline(records, { baseline = 'bare' } = {}) {
   return `${lines.join('\n')}\n`;
 }
 
+// The calibration that belongs to a set of records: the one run on the same model. Null when there is none.
+export const calibrationFor = (records, calibrations) => calibrations.find((c) => c[0]?.model === records[0]?.model) ?? null;
+
+// A rendered report with its headings moved n levels down, to sit under a heading of the document it is written into.
+export const demote = (text, n) => text.replace(/^#+ /gm, (marks) => '#'.repeat(n) + marks);
+
 const START = '<!-- results:start -->';
 const END = '<!-- results:end -->';
 
@@ -208,20 +215,21 @@ if (process.argv[1] && import.meta.url.endsWith(process.argv[1].split('/').pop()
   const take = (flag) => { const at = args.indexOf(flag); return at >= 0 ? args.splice(at, 2)[1] : null; };
   const baseline = take('--baseline') ?? 'bare';
   const target = take('--write');
-  const calibration = take('--calibration');
+  const calibrations = [];
+  for (let dir = take('--calibration'); dir !== null; dir = take('--calibration')) calibrations.push(loadRecords(resolve(dir)));
   const json = args.includes('--json');
-  const headline = args.includes('--headline'); // the compact table, from the first directory given
+  const headline = args.includes('--headline'); // the compact table, one per directory
   // Several result directories are reported one after another, never pooled. "dir=Title" gives a directory its heading.
   const named = args.filter((a) => !a.startsWith('--')).map((a) => { const at = a.indexOf('='); return at < 0 ? { dir: resolve(a), title: null } : { dir: resolve(a.slice(0, at)), title: a.slice(at + 1) }; });
   if (!named.length) named.push({ dir: resolve('.'), title: null });
   const sets = named.map((n) => ({ ...n, records: loadRecords(n.dir), discards: loadDiscards(n.dir) }));
   for (const set of sets) if (!set.records.length) { console.error(`no result files in ${set.dir}`); process.exit(1); }
-  const calibrated = calibration ? loadRecords(resolve(calibration)) : null;
-  const text = headline ? renderHeadline(sets[0].records, { baseline }) : sets.map((set) => {
-    const heading = set.title || sets.length > 1 ? `# ${set.title ?? set.dir}\n\n` : '';
-    return `${heading}${renderRun(set.records, { baseline, discards: set.discards, calibration: calibrated })}`;
-  }).join('\n');
+  const titled = (set) => set.title || sets.length > 1;
+  const text = headline
+    ? sets.map((set) => `${titled(set) ? `**${set.title ?? set.dir}.** ` : ''}${renderHeadline(set.records, { baseline })}`).join('\n')
+    : sets.map((set) => `${titled(set) ? `# ${set.title ?? set.dir}\n\n` : ''}${renderRun(set.records, { baseline, discards: set.discards, calibration: calibrationFor(set.records, calibrations) })}`).join('\n');
   if (json) process.stdout.write(`${JSON.stringify(sets.map((set) => ({ dir: set.dir, warnings: warnings(set.records), discards: set.discards, ...aggregate(set.records, { baseline }) })), null, 2)}\n`);
-  else if (target) { writeFileSync(target, splice(readFileSync(target, 'utf8'), text)); console.log(`wrote results into ${target}`); }
+  // In a document the results sit under a second-level heading: the report's own top level becomes the third.
+  else if (target) { writeFileSync(target, splice(readFileSync(target, 'utf8'), demote(text, /^# /m.test(text) ? 2 : 1))); console.log(`wrote results into ${target}`); }
   else process.stdout.write(text);
 }

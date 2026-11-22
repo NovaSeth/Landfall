@@ -10,7 +10,7 @@ const bench = (name) => import(join(REPO_ROOT, 'bench', name));
 const { aggregate, bootstrapCI, signFlipP } = await bench('lib/stats.mjs');
 const { summarizeStream, reachesOut, discardReason, sessionEnv, sessionTotals, ENV_KEYS, denyRead, sessionSettings, treeHash } = await bench('lib/session.mjs');
 const { loadArms, stagePlugins, drain } = await bench('run.mjs');
-const { render, renderRun, verdict, warnings, describe, splice, loadDiscards } = await bench('report.mjs');
+const { render, renderRun, verdict, warnings, describe, splice, loadDiscards, calibrationFor, demote } = await bench('report.mjs');
 const { lintTask, ceilingTasks, hiddenDirs, BENCH_ROOT } = await bench('lib/tasks.mjs');
 const { confine, mechanism, seatbeltProfile, bwrapArgs, runtimeDirs } = await bench('lib/confine.mjs');
 const { gradeWorkspace, quiet } = await bench('lib/grade.mjs');
@@ -702,4 +702,13 @@ test('graded code can write in its copy but not into the hidden checks or the pr
   assert.equal(readFileSync(join(copy, '.baseline', 'app.js'), 'utf8'), 'pristine\n');
   assert.equal(readFileSync(join(copy, 'src', 'app.js'), 'utf8'), 'changed\n', 'the rest of the copy is writable');
   assert.ok(!existsSync(join(copy, 'later', 'new.js')), 'a protected path that did not exist yet is protected too');
+});
+
+test('each results set is read beside the calibration of its own model, and a written report sits under the heading it is written into', () => {
+  const mine = grid(['t1'], ['bare'], [1, 2], () => true);
+  const other = mine.map((r) => ({ ...r, model: 'another-model' }));
+  assert.equal(calibrationFor(mine, [other, mine]), mine);
+  assert.equal(calibrationFor(mine, [other]), null);
+  assert.equal(calibrationFor(mine, []), null);
+  assert.equal(demote('# A\n\n## B\ntext # not a heading\n### C\n', 2), '### A\n\n#### B\ntext # not a heading\n##### C\n');
 });
