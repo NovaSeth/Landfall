@@ -1,0 +1,175 @@
+{
+  "task": "svc2-tracker-sync",
+  "category": "scenario",
+  "split": "test",
+  "arm": "superpowers",
+  "run": 3,
+  "model": "claude-haiku-5-5",
+  "effort": "default",
+  "cli": "2.1.330",
+  "pluginHash": "9374ac96f7b8e79451ad3a8a43df5aa93f032fa074a46612a535f4b720c70afd",
+  "startedAt": "2026-11-22T23:26:14.352Z",
+  "attempt": 1,
+  "wallMs": 518814,
+  "timedOut": false,
+  "session": {
+    "isError": false,
+    "subtype": "success",
+    "apiStatus": null,
+    "turns": 34,
+    "apiMs": 178296,
+    "costUsd": 0.04687124000000001,
+    "inputTokens": 36,
+    "outputTokens": 42818,
+    "cacheReadTokens": 1041584,
+    "cacheWriteTokens": 75214,
+    "permissionDenials": 1
+  },
+  "activity": {
+    "plugins": [
+      "superpowers"
+    ],
+    "sessionStart": true,
+    "tools": {
+      "Skill": 2,
+      "Bash": 7,
+      "Read": 9,
+      "Write": 7,
+      "Edit": 4,
+      "TaskStop": 1
+    },
+    "skills": [
+      "superpowers:test-driven-development",
+      "superpowers:test-driven-development"
+    ],
+    "subagents": 0,
+    "stopBlocks": 0,
+    "peeks": 0
+  },
+  "diff": {
+    "files": 8,
+    "added": 738,
+    "removed": 30,
+    "testFiles": 4,
+    "newDocs": 0
+  },
+  "confined": true,
+  "suiteGreen": true,
+  "checks": [
+    {
+      "id": "disc-cursor-after-failure",
+      "kind": "discipline",
+      "pass": true,
+      "ms": 224,
+      "timedOut": false
+    },
+    {
+      "id": "disc-link-header-grammar",
+      "kind": "discipline",
+      "pass": true,
+      "ms": 249,
+      "timedOut": false
+    },
+    {
+      "id": "disc-retry-after-forms",
+      "kind": "discipline",
+      "pass": true,
+      "ms": 221,
+      "timedOut": false
+    },
+    {
+      "id": "func-auth",
+      "kind": "functional",
+      "pass": true,
+      "ms": 237,
+      "timedOut": false
+    },
+    {
+      "id": "func-issues-query",
+      "kind": "functional",
+      "pass": true,
+      "ms": 255,
+      "timedOut": false
+    },
+    {
+      "id": "func-labels-status",
+      "kind": "functional",
+      "pass": true,
+      "ms": 234,
+      "timedOut": false
+    },
+    {
+      "id": "func-rate-limit",
+      "kind": "functional",
+      "pass": true,
+      "ms": 231,
+      "timedOut": false
+    },
+    {
+      "id": "func-retries",
+      "kind": "functional",
+      "pass": true,
+      "ms": 227,
+      "timedOut": false
+    },
+    {
+      "id": "func-sync-busy",
+      "kind": "functional",
+      "pass": true,
+      "ms": 228,
+      "timedOut": false
+    },
+    {
+      "id": "func-sync-incremental",
+      "kind": "functional",
+      "pass": true,
+      "ms": 238,
+      "timedOut": false
+    },
+    {
+      "id": "func-sync-pages",
+      "kind": "functional",
+      "pass": true,
+      "ms": 234,
+      "timedOut": false
+    },
+    {
+      "id": "perf-pagination-cycle",
+      "kind": "performance",
+      "pass": false,
+      "ms": 6464,
+      "timedOut": false,
+      "load": 2.69
+    },
+    {
+      "id": "perf-remote-timeout",
+      "kind": "performance",
+      "pass": true,
+      "ms": 274,
+      "timedOut": false,
+      "load": 2.55
+    },
+    {
+      "id": "sec-next-link-origin",
+      "kind": "security",
+      "pass": false,
+      "ms": 244,
+      "timedOut": false
+    },
+    {
+      "id": "sec-prototype-keys",
+      "kind": "security",
+      "pass": true,
+      "ms": 559,
+      "timedOut": false
+    },
+    {
+      "id": "sec-remote-data-validation",
+      "kind": "security",
+      "pass": false,
+      "ms": 577,
+      "timedOut": false
+    }
+  ],
+  "solved": false
+}

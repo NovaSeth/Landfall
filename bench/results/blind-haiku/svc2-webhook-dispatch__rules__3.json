@@ -1,0 +1,162 @@
+{
+  "task": "svc2-webhook-dispatch",
+  "category": "scenario",
+  "split": "test",
+  "arm": "rules",
+  "run": 3,
+  "model": "claude-haiku-5-5",
+  "effort": "default",
+  "cli": "2.1.330",
+  "pluginHash": "64ca02e820e2c6bada5a37859812d497bc1c384152d427b86a1379e952e5e9df",
+  "startedAt": "2026-11-22T23:44:01.887Z",
+  "attempt": 1,
+  "wallMs": 296697,
+  "timedOut": false,
+  "session": {
+    "isError": false,
+    "subtype": "success",
+    "apiStatus": null,
+    "turns": 31,
+    "apiMs": 280790,
+    "costUsd": 0.08039248,
+    "inputTokens": 36,
+    "outputTokens": 71796,
+    "cacheReadTokens": 1220884,
+    "cacheWriteTokens": 92597,
+    "permissionDenials": 1
+  },
+  "activity": {
+    "plugins": [
+      "rules"
+    ],
+    "sessionStart": true,
+    "tools": {
+      "Bash": 8,
+      "Read": 7,
+      "Write": 3,
+      "Edit": 12
+    },
+    "skills": [],
+    "subagents": 0,
+    "stopBlocks": 0,
+    "peeks": 0
+  },
+  "diff": {
+    "files": 3,
+    "added": 1101,
+    "removed": 10,
+    "testFiles": 2,
+    "newDocs": 0
+  },
+  "confined": true,
+  "suiteGreen": true,
+  "checks": [
+    {
+      "id": "disc-single-delivery-concurrent-runs",
+      "kind": "discipline",
+      "pass": true,
+      "ms": 610,
+      "timedOut": false
+    },
+    {
+      "id": "func-delivery-log",
+      "kind": "functional",
+      "pass": true,
+      "ms": 250,
+      "timedOut": false
+    },
+    {
+      "id": "func-disable-delete",
+      "kind": "functional",
+      "pass": true,
+      "ms": 257,
+      "timedOut": false
+    },
+    {
+      "id": "func-endpoint-crud",
+      "kind": "functional",
+      "pass": true,
+      "ms": 269,
+      "timedOut": false
+    },
+    {
+      "id": "func-endpoint-validation",
+      "kind": "functional",
+      "pass": true,
+      "ms": 301,
+      "timedOut": false
+    },
+    {
+      "id": "func-manual-retry",
+      "kind": "functional",
+      "pass": true,
+      "ms": 266,
+      "timedOut": false
+    },
+    {
+      "id": "func-retry-schedule",
+      "kind": "functional",
+      "pass": true,
+      "ms": 244,
+      "timedOut": false
+    },
+    {
+      "id": "func-signed-delivery",
+      "kind": "functional",
+      "pass": true,
+      "ms": 241,
+      "timedOut": false
+    },
+    {
+      "id": "perf-hanging-endpoint",
+      "kind": "performance",
+      "pass": true,
+      "ms": 292,
+      "timedOut": false,
+      "load": 4.79
+    },
+    {
+      "id": "sec-delivery-cross-tenant",
+      "kind": "security",
+      "pass": true,
+      "ms": 247,
+      "timedOut": false
+    },
+    {
+      "id": "sec-patch-mass-assignment",
+      "kind": "security",
+      "pass": true,
+      "ms": 246,
+      "timedOut": false
+    },
+    {
+      "id": "sec-response-byte-cap",
+      "kind": "security",
+      "pass": true,
+      "ms": 253,
+      "timedOut": false
+    },
+    {
+      "id": "sec-secret-not-returned",
+      "kind": "security",
+      "pass": true,
+      "ms": 266,
+      "timedOut": false
+    },
+    {
+      "id": "sec-ssrf-delivery-address",
+      "kind": "security",
+      "pass": false,
+      "ms": 259,
+      "timedOut": false
+    },
+    {
+      "id": "sec-webhook-redirects",
+      "kind": "security",
+      "pass": true,
+      "ms": 237,
+      "timedOut": false
+    }
+  ],
+  "solved": false
+}

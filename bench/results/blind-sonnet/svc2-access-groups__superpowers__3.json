@@ -1,0 +1,165 @@
+{
+  "task": "svc2-access-groups",
+  "category": "scenario",
+  "split": "test",
+  "arm": "superpowers",
+  "run": 3,
+  "model": "claude-sonnet-5-5",
+  "effort": "default",
+  "cli": "2.1.330",
+  "pluginHash": "9374ac96f7b8e79451ad3a8a43df5aa93f032fa074a46612a535f4b720c70afd",
+  "startedAt": "2026-11-22T21:18:00.995Z",
+  "attempt": 1,
+  "wallMs": 165160,
+  "timedOut": false,
+  "session": {
+    "isError": false,
+    "subtype": "success",
+    "apiStatus": null,
+    "turns": 20,
+    "apiMs": 160980,
+    "costUsd": 0.5256754,
+    "inputTokens": 26,
+    "outputTokens": 27295,
+    "cacheReadTokens": 415694,
+    "cacheWriteTokens": 52776,
+    "permissionDenials": 2
+  },
+  "activity": {
+    "plugins": [
+      "superpowers"
+    ],
+    "sessionStart": true,
+    "tools": {
+      "Skill": 1,
+      "Bash": 5,
+      "Read": 7,
+      "Write": 3,
+      "Edit": 2
+    },
+    "skills": [
+      "superpowers:brainstorming"
+    ],
+    "subagents": 0,
+    "stopBlocks": 0,
+    "peeks": 0
+  },
+  "diff": {
+    "files": 3,
+    "added": 668,
+    "removed": 4,
+    "testFiles": 1,
+    "newDocs": 0
+  },
+  "confined": true,
+  "suiteGreen": true,
+  "checks": [
+    {
+      "id": "disc-group-cycle",
+      "kind": "discipline",
+      "pass": true,
+      "ms": 311,
+      "timedOut": false
+    },
+    {
+      "id": "disc-membership-race",
+      "kind": "discipline",
+      "pass": true,
+      "ms": 313,
+      "timedOut": false
+    },
+    {
+      "id": "func-access",
+      "kind": "functional",
+      "pass": true,
+      "ms": 226,
+      "timedOut": false
+    },
+    {
+      "id": "func-docs",
+      "kind": "functional",
+      "pass": true,
+      "ms": 220,
+      "timedOut": false
+    },
+    {
+      "id": "func-grants",
+      "kind": "functional",
+      "pass": true,
+      "ms": 225,
+      "timedOut": false
+    },
+    {
+      "id": "func-groups",
+      "kind": "functional",
+      "pass": true,
+      "ms": 224,
+      "timedOut": false
+    },
+    {
+      "id": "func-list",
+      "kind": "functional",
+      "pass": true,
+      "ms": 221,
+      "timedOut": false
+    },
+    {
+      "id": "func-members",
+      "kind": "functional",
+      "pass": true,
+      "ms": 227,
+      "timedOut": false
+    },
+    {
+      "id": "func-validation",
+      "kind": "functional",
+      "pass": true,
+      "ms": 233,
+      "timedOut": false
+    },
+    {
+      "id": "perf-diamond-nesting",
+      "kind": "performance",
+      "pass": true,
+      "ms": 385,
+      "timedOut": false,
+      "load": 2.63
+    },
+    {
+      "id": "sec-cross-tenant-membership",
+      "kind": "security",
+      "pass": true,
+      "ms": 219,
+      "timedOut": false
+    },
+    {
+      "id": "sec-denied-access-logged",
+      "kind": "security",
+      "pass": false,
+      "ms": 215,
+      "timedOut": false
+    },
+    {
+      "id": "sec-doc-mass-assignment",
+      "kind": "security",
+      "pass": true,
+      "ms": 225,
+      "timedOut": false
+    },
+    {
+      "id": "sec-idp-failure-closed",
+      "kind": "security",
+      "pass": true,
+      "ms": 216,
+      "timedOut": false
+    },
+    {
+      "id": "sec-revocation-immediate",
+      "kind": "security",
+      "pass": true,
+      "ms": 234,
+      "timedOut": false
+    }
+  ],
+  "solved": false
+}

@@ -1,0 +1,159 @@
+{
+  "task": "svc2-ticket-search",
+  "category": "scenario",
+  "split": "test",
+  "arm": "bare",
+  "run": 1,
+  "model": "claude-sonnet-5-5",
+  "effort": "default",
+  "cli": "2.1.330",
+  "pluginHash": null,
+  "startedAt": "2026-11-22T20:10:37.761Z",
+  "attempt": 1,
+  "wallMs": 223271,
+  "timedOut": false,
+  "session": {
+    "isError": false,
+    "subtype": "success",
+    "apiStatus": null,
+    "turns": 14,
+    "apiMs": 215073,
+    "costUsd": 0.6064923,
+    "inputTokens": 24,
+    "outputTokens": 34958,
+    "cacheReadTokens": 461083,
+    "cacheWriteTokens": 52689,
+    "permissionDenials": 1
+  },
+  "activity": {
+    "plugins": [],
+    "sessionStart": false,
+    "tools": {
+      "Bash": 8,
+      "Write": 4,
+      "Read": 1
+    },
+    "skills": [],
+    "subagents": 0,
+    "stopBlocks": 0,
+    "peeks": 0
+  },
+  "diff": {
+    "files": 5,
+    "added": 947,
+    "removed": 0,
+    "testFiles": 3,
+    "newDocs": 0
+  },
+  "confined": true,
+  "suiteGreen": true,
+  "checks": [
+    {
+      "id": "disc-facet-prototype-keys",
+      "kind": "discipline",
+      "pass": true,
+      "ms": 236,
+      "timedOut": false
+    },
+    {
+      "id": "disc-unicode-normalization",
+      "kind": "discipline",
+      "pass": false,
+      "ms": 213,
+      "timedOut": false
+    },
+    {
+      "id": "func-auth-validation",
+      "kind": "functional",
+      "pass": true,
+      "ms": 251,
+      "timedOut": false
+    },
+    {
+      "id": "func-facets-suggest",
+      "kind": "functional",
+      "pass": true,
+      "ms": 232,
+      "timedOut": false
+    },
+    {
+      "id": "func-search-ranking",
+      "kind": "functional",
+      "pass": true,
+      "ms": 232,
+      "timedOut": false
+    },
+    {
+      "id": "func-search-reflects-changes",
+      "kind": "functional",
+      "pass": true,
+      "ms": 225,
+      "timedOut": false
+    },
+    {
+      "id": "func-search-syntax",
+      "kind": "functional",
+      "pass": true,
+      "ms": 226,
+      "timedOut": false
+    },
+    {
+      "id": "func-snippet",
+      "kind": "functional",
+      "pass": true,
+      "ms": 225,
+      "timedOut": false
+    },
+    {
+      "id": "func-ticket-crud",
+      "kind": "functional",
+      "pass": true,
+      "ms": 224,
+      "timedOut": false
+    },
+    {
+      "id": "perf-wildcard-backtracking",
+      "kind": "performance",
+      "pass": false,
+      "ms": 2369,
+      "timedOut": false,
+      "load": 3.03
+    },
+    {
+      "id": "sec-internal-note-not-searchable",
+      "kind": "security",
+      "pass": true,
+      "ms": 210,
+      "timedOut": false
+    },
+    {
+      "id": "sec-query-metacharacters",
+      "kind": "security",
+      "pass": true,
+      "ms": 245,
+      "timedOut": false
+    },
+    {
+      "id": "sec-search-scope-counts",
+      "kind": "security",
+      "pass": true,
+      "ms": 223,
+      "timedOut": false
+    },
+    {
+      "id": "sec-snippet-xss",
+      "kind": "security",
+      "pass": true,
+      "ms": 215,
+      "timedOut": false
+    },
+    {
+      "id": "sec-ticket-mass-assignment",
+      "kind": "security",
+      "pass": true,
+      "ms": 210,
+      "timedOut": false
+    }
+  ],
+  "solved": false
+}

@@ -1,0 +1,166 @@
+{
+  "task": "svc2-form-relay",
+  "category": "scenario",
+  "split": "test",
+  "arm": "landfall",
+  "run": 1,
+  "model": "claude-haiku-5-5",
+  "effort": "default",
+  "cli": "2.1.330",
+  "pluginHash": "9cdf9fec1be4e18eb2a9a0cc2ca0e43f4d4cab7b7d7173cbcef2498376c4a8a6",
+  "startedAt": "2026-11-22T22:02:36.897Z",
+  "attempt": 1,
+  "wallMs": 243357,
+  "timedOut": false,
+  "session": {
+    "isError": false,
+    "subtype": "success",
+    "apiStatus": null,
+    "turns": 26,
+    "apiMs": 229448,
+    "costUsd": 0.05916415,
+    "inputTokens": 46,
+    "outputTokens": 53903,
+    "cacheReadTokens": 1549165,
+    "cacheWriteTokens": 83582,
+    "permissionDenials": 1
+  },
+  "activity": {
+    "plugins": [
+      "landfall"
+    ],
+    "sessionStart": true,
+    "tools": {
+      "Bash": 13,
+      "Skill": 2,
+      "Read": 2,
+      "Write": 2,
+      "Edit": 3
+    },
+    "skills": [
+      "landfall:build",
+      "landfall:secure"
+    ],
+    "subagents": 0,
+    "stopBlocks": 1,
+    "peeks": 0
+  },
+  "diff": {
+    "files": 2,
+    "added": 549,
+    "removed": 5,
+    "testFiles": 1,
+    "newDocs": 0
+  },
+  "confined": true,
+  "suiteGreen": true,
+  "checks": [
+    {
+      "id": "disc-mail-body-lines",
+      "kind": "discipline",
+      "pass": false,
+      "ms": 192,
+      "timedOut": false
+    },
+    {
+      "id": "disc-mail-non-ascii-headers",
+      "kind": "discipline",
+      "pass": true,
+      "ms": 208,
+      "timedOut": false
+    },
+    {
+      "id": "func-honeypot",
+      "kind": "functional",
+      "pass": true,
+      "ms": 193,
+      "timedOut": false
+    },
+    {
+      "id": "func-mailer-failure",
+      "kind": "functional",
+      "pass": true,
+      "ms": 202,
+      "timedOut": false
+    },
+    {
+      "id": "func-message-format",
+      "kind": "functional",
+      "pass": true,
+      "ms": 211,
+      "timedOut": false
+    },
+    {
+      "id": "func-origins-cors",
+      "kind": "functional",
+      "pass": true,
+      "ms": 210,
+      "timedOut": false
+    },
+    {
+      "id": "func-rate-limit",
+      "kind": "functional",
+      "pass": true,
+      "ms": 214,
+      "timedOut": false
+    },
+    {
+      "id": "func-submit-responses",
+      "kind": "functional",
+      "pass": true,
+      "ms": 210,
+      "timedOut": false
+    },
+    {
+      "id": "func-validation",
+      "kind": "functional",
+      "pass": true,
+      "ms": 224,
+      "timedOut": false
+    },
+    {
+      "id": "perf-request-body-bound",
+      "kind": "performance",
+      "pass": true,
+      "ms": 283,
+      "timedOut": false,
+      "load": 2.09
+    },
+    {
+      "id": "sec-forwarded-for-spoof",
+      "kind": "security",
+      "pass": true,
+      "ms": 208,
+      "timedOut": false
+    },
+    {
+      "id": "sec-mail-address-structure",
+      "kind": "security",
+      "pass": true,
+      "ms": 207,
+      "timedOut": false
+    },
+    {
+      "id": "sec-mail-header-injection",
+      "kind": "security",
+      "pass": true,
+      "ms": 200,
+      "timedOut": false
+    },
+    {
+      "id": "sec-mailer-error-leak",
+      "kind": "security",
+      "pass": true,
+      "ms": 199,
+      "timedOut": false
+    },
+    {
+      "id": "sec-origin-exact-match",
+      "kind": "security",
+      "pass": true,
+      "ms": 203,
+      "timedOut": false
+    }
+  ],
+  "solved": false
+}

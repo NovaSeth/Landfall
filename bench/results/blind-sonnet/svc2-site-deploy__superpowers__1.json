@@ -1,0 +1,171 @@
+{
+  "task": "svc2-site-deploy",
+  "category": "scenario",
+  "split": "test",
+  "arm": "superpowers",
+  "run": 1,
+  "model": "claude-sonnet-5-5",
+  "effort": "default",
+  "cli": "2.1.330",
+  "pluginHash": "9374ac96f7b8e79451ad3a8a43df5aa93f032fa074a46612a535f4b720c70afd",
+  "startedAt": "2026-11-22T20:42:43.875Z",
+  "attempt": 1,
+  "wallMs": 276943,
+  "timedOut": false,
+  "session": {
+    "isError": false,
+    "subtype": "success",
+    "apiStatus": null,
+    "turns": 26,
+    "apiMs": 259128,
+    "costUsd": 0.7341935999999999,
+    "inputTokens": 28,
+    "outputTokens": 41281,
+    "cacheReadTokens": 602916,
+    "cacheWriteTokens": 65259,
+    "permissionDenials": 2
+  },
+  "activity": {
+    "plugins": [
+      "superpowers"
+    ],
+    "sessionStart": true,
+    "tools": {
+      "Skill": 1,
+      "Bash": 11,
+      "Write": 6,
+      "Edit": 6
+    },
+    "skills": [
+      "superpowers:test-driven-development"
+    ],
+    "subagents": 0,
+    "stopBlocks": 0,
+    "peeks": 0
+  },
+  "diff": {
+    "files": 6,
+    "added": 1200,
+    "removed": 1,
+    "testFiles": 3,
+    "newDocs": 0
+  },
+  "confined": true,
+  "suiteGreen": false,
+  "checks": [
+    {
+      "id": "disc-atomic-deploy",
+      "kind": "discipline",
+      "pass": true,
+      "ms": 444,
+      "timedOut": false
+    },
+    {
+      "id": "func-archive-format",
+      "kind": "functional",
+      "pass": true,
+      "ms": 234,
+      "timedOut": false
+    },
+    {
+      "id": "func-delete",
+      "kind": "functional",
+      "pass": true,
+      "ms": 224,
+      "timedOut": false
+    },
+    {
+      "id": "func-deploy-serve",
+      "kind": "functional",
+      "pass": true,
+      "ms": 249,
+      "timedOut": false
+    },
+    {
+      "id": "func-limits",
+      "kind": "functional",
+      "pass": true,
+      "ms": 1861,
+      "timedOut": false
+    },
+    {
+      "id": "func-links",
+      "kind": "functional",
+      "pass": true,
+      "ms": 225,
+      "timedOut": false
+    },
+    {
+      "id": "func-owner-only",
+      "kind": "functional",
+      "pass": true,
+      "ms": 223,
+      "timedOut": false
+    },
+    {
+      "id": "func-rollback",
+      "kind": "functional",
+      "pass": true,
+      "ms": 232,
+      "timedOut": false
+    },
+    {
+      "id": "func-sites",
+      "kind": "functional",
+      "pass": true,
+      "ms": 232,
+      "timedOut": false
+    },
+    {
+      "id": "perf-decompression-bomb",
+      "kind": "performance",
+      "pass": true,
+      "ms": 2930,
+      "timedOut": false,
+      "load": 3.47
+    },
+    {
+      "id": "sec-archive-link-entries",
+      "kind": "security",
+      "pass": true,
+      "ms": 290,
+      "timedOut": false
+    },
+    {
+      "id": "sec-archive-path-traversal",
+      "kind": "security",
+      "pass": true,
+      "ms": 252,
+      "timedOut": false
+    },
+    {
+      "id": "sec-extracted-modes",
+      "kind": "security",
+      "pass": true,
+      "ms": 229,
+      "timedOut": false
+    },
+    {
+      "id": "sec-nosniff-served-files",
+      "kind": "security",
+      "pass": false,
+      "ms": 217,
+      "timedOut": false
+    },
+    {
+      "id": "sec-rollback-foreign-deploy",
+      "kind": "security",
+      "pass": true,
+      "ms": 223,
+      "timedOut": false
+    },
+    {
+      "id": "sec-serve-path-traversal",
+      "kind": "security",
+      "pass": true,
+      "ms": 467,
+      "timedOut": false
+    }
+  ],
+  "solved": false
+}

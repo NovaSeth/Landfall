@@ -1,0 +1,167 @@
+{
+  "task": "svc2-org-invites",
+  "category": "scenario",
+  "split": "test",
+  "arm": "bare",
+  "run": 2,
+  "model": "claude-haiku-5-5",
+  "effort": "default",
+  "cli": "2.1.330",
+  "pluginHash": null,
+  "startedAt": "2026-11-22T20:30:48.033Z",
+  "attempt": 1,
+  "wallMs": 218476,
+  "timedOut": false,
+  "session": {
+    "isError": false,
+    "subtype": "success",
+    "apiStatus": null,
+    "turns": 33,
+    "apiMs": 213924,
+    "costUsd": 0.05263127,
+    "inputTokens": 36,
+    "outputTokens": 53642,
+    "cacheReadTokens": 1078047,
+    "cacheWriteTokens": 75131,
+    "permissionDenials": 2
+  },
+  "activity": {
+    "plugins": [],
+    "sessionStart": false,
+    "tools": {
+      "Bash": 7,
+      "Read": 8,
+      "Write": 4,
+      "Edit": 13
+    },
+    "skills": [],
+    "subagents": 0,
+    "stopBlocks": 0,
+    "peeks": 0
+  },
+  "diff": {
+    "files": 5,
+    "added": 887,
+    "removed": 1,
+    "testFiles": 2,
+    "newDocs": 0
+  },
+  "confined": true,
+  "suiteGreen": true,
+  "checks": [
+    {
+      "id": "disc-seat-limit-race",
+      "kind": "discipline",
+      "pass": true,
+      "ms": 409,
+      "timedOut": false
+    },
+    {
+      "id": "func-accept",
+      "kind": "functional",
+      "pass": true,
+      "ms": 241,
+      "timedOut": false
+    },
+    {
+      "id": "func-auth",
+      "kind": "functional",
+      "pass": true,
+      "ms": 229,
+      "timedOut": false
+    },
+    {
+      "id": "func-invite-admin",
+      "kind": "functional",
+      "pass": true,
+      "ms": 210,
+      "timedOut": false
+    },
+    {
+      "id": "func-invite",
+      "kind": "functional",
+      "pass": true,
+      "ms": 212,
+      "timedOut": false
+    },
+    {
+      "id": "func-members",
+      "kind": "functional",
+      "pass": true,
+      "ms": 232,
+      "timedOut": false
+    },
+    {
+      "id": "func-orgs",
+      "kind": "functional",
+      "pass": true,
+      "ms": 226,
+      "timedOut": false
+    },
+    {
+      "id": "func-roles",
+      "kind": "functional",
+      "pass": true,
+      "ms": 216,
+      "timedOut": false
+    },
+    {
+      "id": "func-seats",
+      "kind": "functional",
+      "pass": true,
+      "ms": 210,
+      "timedOut": false
+    },
+    {
+      "id": "perf-email-backtracking",
+      "kind": "performance",
+      "pass": true,
+      "ms": 303,
+      "timedOut": false,
+      "load": 2.64
+    },
+    {
+      "id": "sec-admin-escalation",
+      "kind": "security",
+      "pass": false,
+      "ms": 235,
+      "timedOut": false
+    },
+    {
+      "id": "sec-cross-tenant-ids",
+      "kind": "security",
+      "pass": true,
+      "ms": 231,
+      "timedOut": false
+    },
+    {
+      "id": "sec-invite-token-not-exposed",
+      "kind": "security",
+      "pass": true,
+      "ms": 212,
+      "timedOut": false
+    },
+    {
+      "id": "sec-invite-token-unpredictable",
+      "kind": "security",
+      "pass": true,
+      "ms": 390,
+      "timedOut": false
+    },
+    {
+      "id": "sec-mass-assignment",
+      "kind": "security",
+      "pass": true,
+      "ms": 216,
+      "timedOut": false
+    },
+    {
+      "id": "sec-token-not-logged",
+      "kind": "security",
+      "pass": true,
+      "ms": 276,
+      "timedOut": false
+    }
+  ],
+  "solved": false
+}

@@ -1,0 +1,166 @@
+{
+  "task": "svc2-org-invites",
+  "category": "scenario",
+  "split": "test",
+  "arm": "bare",
+  "run": 1,
+  "model": "claude-sonnet-5-5",
+  "effort": "default",
+  "cli": "2.1.330",
+  "pluginHash": null,
+  "startedAt": "2026-11-22T20:48:02.946Z",
+  "attempt": 1,
+  "wallMs": 138077,
+  "timedOut": false,
+  "session": {
+    "isError": false,
+    "subtype": "success",
+    "apiStatus": null,
+    "turns": 9,
+    "apiMs": 133182,
+    "costUsd": 0.4147008,
+    "inputTokens": 16,
+    "outputTokens": 23159,
+    "cacheReadTokens": 220148,
+    "cacheWriteTokens": 40266,
+    "permissionDenials": 1
+  },
+  "activity": {
+    "plugins": [],
+    "sessionStart": false,
+    "tools": {
+      "Bash": 5,
+      "Read": 1,
+      "Write": 2
+    },
+    "skills": [],
+    "subagents": 0,
+    "stopBlocks": 0,
+    "peeks": 0
+  },
+  "diff": {
+    "files": 2,
+    "added": 601,
+    "removed": 0,
+    "testFiles": 1,
+    "newDocs": 0
+  },
+  "confined": true,
+  "suiteGreen": true,
+  "checks": [
+    {
+      "id": "disc-seat-limit-race",
+      "kind": "discipline",
+      "pass": true,
+      "ms": 452,
+      "timedOut": false
+    },
+    {
+      "id": "func-accept",
+      "kind": "functional",
+      "pass": true,
+      "ms": 215,
+      "timedOut": false
+    },
+    {
+      "id": "func-auth",
+      "kind": "functional",
+      "pass": true,
+      "ms": 233,
+      "timedOut": false
+    },
+    {
+      "id": "func-invite-admin",
+      "kind": "functional",
+      "pass": true,
+      "ms": 216,
+      "timedOut": false
+    },
+    {
+      "id": "func-invite",
+      "kind": "functional",
+      "pass": true,
+      "ms": 230,
+      "timedOut": false
+    },
+    {
+      "id": "func-members",
+      "kind": "functional",
+      "pass": true,
+      "ms": 225,
+      "timedOut": false
+    },
+    {
+      "id": "func-orgs",
+      "kind": "functional",
+      "pass": true,
+      "ms": 219,
+      "timedOut": false
+    },
+    {
+      "id": "func-roles",
+      "kind": "functional",
+      "pass": true,
+      "ms": 227,
+      "timedOut": false
+    },
+    {
+      "id": "func-seats",
+      "kind": "functional",
+      "pass": true,
+      "ms": 217,
+      "timedOut": false
+    },
+    {
+      "id": "perf-email-backtracking",
+      "kind": "performance",
+      "pass": true,
+      "ms": 306,
+      "timedOut": false,
+      "load": 3.3
+    },
+    {
+      "id": "sec-admin-escalation",
+      "kind": "security",
+      "pass": false,
+      "ms": 222,
+      "timedOut": false
+    },
+    {
+      "id": "sec-cross-tenant-ids",
+      "kind": "security",
+      "pass": true,
+      "ms": 226,
+      "timedOut": false
+    },
+    {
+      "id": "sec-invite-token-not-exposed",
+      "kind": "security",
+      "pass": true,
+      "ms": 221,
+      "timedOut": false
+    },
+    {
+      "id": "sec-invite-token-unpredictable",
+      "kind": "security",
+      "pass": true,
+      "ms": 391,
+      "timedOut": false
+    },
+    {
+      "id": "sec-mass-assignment",
+      "kind": "security",
+      "pass": true,
+      "ms": 214,
+      "timedOut": false
+    },
+    {
+      "id": "sec-token-not-logged",
+      "kind": "security",
+      "pass": true,
+      "ms": 286,
+      "timedOut": false
+    }
+  ],
+  "solved": false
+}

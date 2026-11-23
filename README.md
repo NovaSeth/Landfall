@@ -2,12 +2,18 @@
 
 A definition of done for coding agents, and the numbers to check whether it helps.
 
-Landfall is a small Claude Code plugin. It gives the model a short set of working rules, runs your project's own checks before work is called done, offers an independent security and code review on request, and ships the benchmark that measures all of this against doing nothing.
+Landfall is a small Claude Code plugin. It gives the model a short set of working rules, runs your project's own checks before work is called done, offers an independent security and code review on request, and ships the benchmark it is measured with.
 
 ## Does it help?
 
+Two runs on 2026-11-22. Every session works on one task in a sandbox and is graded by hidden checks it never saw; every cell is repeated three times, on Sonnet 5.5 and on Haiku 5.5.
+
+- **Arms.** `bare` is Claude Code alone, `oneline` adds one sentence to the request, `rules` is an eight-line rules prompt, `superpowers` is the Superpowers plugin, `landfall-2` is Landfall 2.7.7 (first run only) and `landfall` is this plugin.
+- **Tasks.** The first run has 28 small tasks (one feature or fix with a requirement nobody stated) and 8 scenario tasks (a small service built from a specification, with many such requirements). Those 8 were specified by the same session that commissioned the plugin text. The second run is 12 further scenario tasks, written by agents that were told not to open the plugin or any result; what reached them anyway is recorded in Amendment 4 of [docs/benchmark.md](docs/benchmark.md).
+- **Verdict rule.** Landfall passes its own benchmark only if all five rules hold: (1) no fewer hidden checks passed and no fewer tasks solved than `bare`; (2) more hidden checks passed than both `oneline` and `rules`; (3) at most 1.25 times the cost and time of `bare`, or at least 10 points more tasks solved; (4) no fewer tasks solved in every repetition than `bare`; (5) no session that times out or ends in an error. The line under each table names the rules that failed.
+
 <!-- results:start -->
-**Sonnet 5.5.** Model `claude-sonnet-5-5`, effort `default`, Claude Code `2.1.330`, 36 tasks, 648 sessions, 2026-11-22. Hidden checks the agent never saw; cost and time relative to bare Claude Code on the same tasks.
+**Sonnet 5.5, first run.** Model `claude-sonnet-5-5`, effort `default`, Claude Code `2.1.330`, 36 tasks, 648 sessions, 2026-11-22. Hidden checks the agent never saw; cost and time relative to bare Claude Code on the same tasks.
 
 | Tasks | Arm | Hidden checks passed | Tasks solved | Solved in every run | Cost | Time |
 | --- | --- | ---: | ---: | ---: | ---: | ---: |
@@ -26,7 +32,7 @@ Landfall is a small Claude Code plugin. It gives the model a short set of workin
 
 Verdict rule for Landfall: small tasks: passes all five rules; scenario tasks: fails rules 1, 2.
 
-**Haiku 5.5.** Model `claude-haiku-5-5`, effort `default`, Claude Code `2.1.330`, 36 tasks, 648 sessions, 2026-11-22. Hidden checks the agent never saw; cost and time relative to bare Claude Code on the same tasks.
+**Haiku 5.5, first run.** Model `claude-haiku-5-5`, effort `default`, Claude Code `2.1.330`, 36 tasks, 648 sessions, 2026-11-22. Hidden checks the agent never saw; cost and time relative to bare Claude Code on the same tasks.
 
 | Tasks | Arm | Hidden checks passed | Tasks solved | Solved in every run | Cost | Time |
 | --- | --- | ---: | ---: | ---: | ---: | ---: |
@@ -44,16 +50,48 @@ Verdict rule for Landfall: small tasks: passes all five rules; scenario tasks: f
 | Scenario tasks (8) | superpowers | 94% | 38% | 38% | x0.69 | x0.74 |
 
 Verdict rule for Landfall: small tasks: passes all five rules; scenario tasks: passes all five rules.
+
+**Sonnet 5.5, second set of scenario tasks.** Model `claude-sonnet-5-5`, effort `default`, Claude Code `2.1.330`, 12 tasks, 180 sessions, 2026-11-22. Hidden checks the agent never saw; cost and time relative to bare Claude Code on the same tasks.
+
+| Tasks | Arm | Hidden checks passed | Tasks solved | Solved in every run | Cost | Time |
+| --- | --- | ---: | ---: | ---: | ---: | ---: |
+| Scenario tasks (12) | bare | 94% | 17% | 8% | $0.514 | 182 s |
+| Scenario tasks (12) | landfall | 96% | 42% | 33% | x1.15 | x1.17 |
+| Scenario tasks (12) | oneline | 92% | 36% | 33% | x0.85 | x0.81 |
+| Scenario tasks (12) | rules | 94% | 31% | 17% | x0.93 | x0.92 |
+| Scenario tasks (12) | superpowers | 91% | 28% | 17% | x1.21 | x1.29 |
+
+Verdict rule for Landfall: scenario tasks: passes all five rules.
+
+**Haiku 5.5, second set of scenario tasks.** Model `claude-haiku-5-5`, effort `default`, Claude Code `2.1.330`, 12 tasks, 180 sessions, 2026-11-22. Hidden checks the agent never saw; cost and time relative to bare Claude Code on the same tasks.
+
+| Tasks | Arm | Hidden checks passed | Tasks solved | Solved in every run | Cost | Time |
+| --- | --- | ---: | ---: | ---: | ---: | ---: |
+| Scenario tasks (12) | bare | 91% | 3% | 0% | $0.067 | 256 s |
+| Scenario tasks (12) | landfall | 91% | 25% | 17% | x1.24 | x1.12 |
+| Scenario tasks (12) | oneline | 94% | 28% | 25% | x0.90 | x0.93 |
+| Scenario tasks (12) | rules | 93% | 22% | 0% | x1.40 | x1.16 |
+| Scenario tasks (12) | superpowers | 86% | 0% | 0% | x0.79 | x0.85 |
+
+Verdict rule for Landfall: scenario tasks: fails rules 1, 2.
 <!-- results:end -->
 
-The arms: `bare` is Claude Code alone, `oneline` adds one sentence to the request, `rules` is an eight-line rules prompt, `superpowers` is the Superpowers plugin, `landfall-2` is Landfall 2.7.7 and `landfall` is this plugin. Landfall passes its own benchmark only if every line of its verdict rule holds on both kinds of task; the line under each table says whether it did. On Sonnet 5.5 it did not. The rule and the amendments made to it, the full tables with intervals, and what the numbers do not show: [docs/benchmark.md](docs/benchmark.md). Re-run them yourself: `node bench/run.mjs --out bench/results/mine --arms bare,landfall --tasks all`.
+What the tables say:
+
+- **Small tasks.** Landfall passes its rule on both models.
+- **Scenario tasks.** It passes in two of the four readings. It solved more tasks than `bare` in all four (+21, +25, +54 and +22 points). With 8 or 12 tasks in a reading, only one of those differences has p below 0.05; over the twenty scenario tasks together, a reading that was not fixed in advance, p is 0.01 on Sonnet 5.5 and below 0.005 on Haiku 5.5.
+- **Where it fails.** In the other two readings its share of hidden checks passed was 0.2 and 0.4 points below that of `bare`, and below that of `oneline`. In the saved workspaces, sessions had added something nobody asked for and broken behaviour the checks expect.
+- **One sentence does much of it.** On the second set `oneline` solved about as many tasks as Landfall (36% and 28% against 42% and 25%) at a lower cost than `bare`.
+- **Where Landfall differs from every other arm.** A limit on sign-in attempts: missing in 28 of 30 sessions of `bare`, 23 of 30 of `oneline` and 2 of 30 of Landfall. This requirement was singled out after the results were seen; on four other requirements where `bare` fell short on the second set, `oneline` failed in no session and Landfall in two.
+
+The amendments made to the rule, the full tables with intervals, and what the numbers do not show: [docs/benchmark.md](docs/benchmark.md). To re-run a part yourself: `node bench/run.mjs --out bench/results/mine --arms bare,landfall --tasks small --runs 1`. This starts model sessions through the `claude` CLI and costs money; the two committed runs cost $183 and $122 at list prices.
 
 ### What was measured, and what was not
 
 | Part | Status |
 |---|---|
 | The rules at session start, the `secure` checklist, the gate and the Stop reminder | Measured together, as the arm `landfall`. No arm runs without one of them, so their separate effects are unmeasured. How many sessions used each is in the session table of [docs/benchmark.md](docs/benchmark.md). |
-| `build` | Offered to every `landfall` session and loaded by few. Its own effect is unmeasured. |
+| `build` | Offered to every `landfall` session and loaded in 73 of 288 (6 of 108 on Sonnet 5.5 in the first run, 32 of 36 on Haiku 5.5 in the second). Its own effect is unmeasured. |
 | `design`, `prototype` | Unmeasured. The tasks are single requests that come with a specification. |
 | `review`, `security-reviewer`, `code-reviewer` | Unmeasured. The arm `landfall-review` is defined and was not run. |
 | `owasp` | Unmeasured. |
@@ -107,7 +145,7 @@ Work as usual. The rules and the gate apply by themselves. When the work is bigg
 
 Two more skills are reference material the model loads when it needs them: `secure` (what code must do, by surface) and `owasp` (which standard applies to which kind of project).
 
-The gate is an ordinary command and works without Claude Code:
+The gate is an ordinary command and works without Claude Code. In a session the plugin puts `landfall` on the shell's path; anywhere else run `node path/to/Landfall/plugins/landfall/bin/landfall`, or `npx` as shown in [docs/adoption.md](docs/adoption.md).
 
 ```sh
 landfall check                          # the change against HEAD
@@ -139,7 +177,7 @@ Examples for legacy and mixed repositories, CI snippets and a pilot plan: [docs/
 ## What it does not do
 
 - It does not make code secure. The checklist and the reviewers lower the odds of a known class of mistake; they are not an audit.
-- It does not sandbox or police commands. Claude Code's permission modes and sandbox do that; Landfall 2 tried to do it with a hook and blocked 7% of harmless commands.
+- It does not sandbox or police commands. Claude Code's permission modes and sandbox do that; Landfall 2 tried to do it with a hook, which by its own measurement blocked 7% of harmless commands.
 - It does not run your tests from a hook. The two hooks start only `git rev-parse`, `git ls-files` and `git hash-object`, with the repository's own configuration unable to add a command (no fsmonitor, no git hooks, no fetch, no bare repository found by accident); they write no git object and run no filter. `landfall check` is different: it runs your commands and `git add` into a private index, which runs the clean filters your git configuration names. The model runs it under your permission settings.
 - The Stop hook is a reminder, not a lock. It tells one state of the working tree from another by file names, sizes and modification times and never reads content, so it also fires once when a file was rewritten with the same content, when you switch branches or when another session edits the same tree; the model is told to report, not fix, what it did not touch. The command it names, `landfall check --since <the commit the session started at>`, compares content.
 - It does not look inside nested repositories. Submodules and clones inside the working tree are named in the gate's output as not inspected; run the gate in each.
@@ -149,7 +187,7 @@ Examples for legacy and mixed repositories, CI snippets and a pilot plan: [docs/
 
 ## Why it is this small
 
-Landfall 2 was 28,000 lines: a task state machine, a trust store, a command guard, a dashboard. Its own benchmark showed it scoring below bare Claude Code at 1.8 times the cost, failing on process, not on code. An independent 1,320-session comparison of skill packs published in November 2026 found the same for the whole category. Version 3 keeps only what has a reason to change the outcome, and measures each part: [docs/benchmark.md](docs/benchmark.md).
+Landfall 2 was 28,000 lines (tag `v2.7.7`): a task state machine, a trust store, a command guard, a dashboard. In its own benchmark of 2026-11-06 it scored below bare Claude Code at 1.8 times the cost, failing on process, not on code; those results are not in this repository, and the comparison that can be repeated here is the arm `landfall-2` above. An independent comparison of six skill packs on one model (1,320 sessions, November 2026) found every pack within noise of no pack, most at a higher cost. Version 3 keeps only what has a reason to change the outcome, and says of each part whether it was measured: [docs/benchmark.md](docs/benchmark.md).
 
 ## Licence
 
