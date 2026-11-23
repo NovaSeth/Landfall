@@ -157,8 +157,35 @@ test('arms resolve their plugin directories and say what a session must show to 
   assert.ok(landfall.pluginDir.endsWith('plugins/landfall') && landfall.expectPlugin === 'landfall' && landfall.expectSessionStart);
   assert.ok(review.expectSessionStart);
   const all = JSON.parse(readFileSync(join(BENCH_ROOT, 'arms.json'), 'utf8'));
-  for (const [name, arm] of Object.entries(all)) assert.equal(arm.expectSessionStart === true, Boolean(arm.pluginDir), `${name}: every plugin arm must prove its hook ran`);
+  for (const [name, arm] of Object.entries(all)) {
+    const hooked = Boolean(arm.pluginDir) && (!arm.keep || arm.keep.some((part) => part === 'hooks' || part.startsWith('hooks/')));
+    assert.equal(arm.expectSessionStart === true, hooked, `${name}: every plugin arm that keeps its hooks must prove they ran`);
+    if (arm.pluginDir) assert.ok(arm.expectPlugin, `${name}: every plugin arm must prove its plugin loaded`);
+  }
   assert.throws(() => loadArms(['nope']), /unknown arm/);
+});
+
+test('an ablation arm stages part of a plugin and leaves the plugin itself whole', (t) => {
+  const dir = scratch(t);
+  const [oneline, secure, nostop, full] = stagePlugins(loadArms(['oneline', 'oneline-secure', 'landfall-nostop', 'landfall']), join(dir, 'plugins'));
+  // The sentence of oneline, and of the plugin only its manifest and the secure checklist.
+  assert.equal(secure.promptSuffix, oneline.promptSuffix);
+  assert.deepEqual(readdirSync(secure.pluginDir).sort(), ['.claude-plugin', 'skills']);
+  assert.deepEqual(readdirSync(join(secure.pluginDir, 'skills')), ['secure']);
+  assert.ok(existsSync(join(secure.pluginDir, 'skills', 'secure', 'SKILL.md')));
+  assert.deepEqual([secure.expectPlugin, secure.expectSessionStart], ['landfall', false]);
+  // The whole plugin without the Stop reminder: rules at session start and the gate stay.
+  const hooks = (d) => JSON.parse(readFileSync(join(d, 'hooks', 'hooks.json'), 'utf8')).hooks;
+  assert.deepEqual(Object.keys(hooks(nostop.pluginDir)), ['SessionStart']);
+  assert.ok(existsSync(join(nostop.pluginDir, 'rules.md')) && existsSync(join(nostop.pluginDir, 'bin', 'landfall')));
+  // The source and the full arm keep both hooks; every variant is its own treatment.
+  assert.deepEqual(Object.keys(hooks(join(REPO_ROOT, 'plugins', 'landfall'))), ['SessionStart', 'Stop']);
+  assert.equal(full.pluginHash, treeHash(join(REPO_ROOT, 'plugins', 'landfall')));
+  assert.equal(new Set([secure.pluginHash, nostop.pluginHash, full.pluginHash]).size, 3);
+  // Leaving out a hook the plugin does not have, or a part it does not contain, is an error, not a silent full copy.
+  const base = { pluginDir: join(REPO_ROOT, 'plugins', 'landfall'), keep: null, omitHooks: [] };
+  assert.throws(() => stagePlugins([{ ...base, name: 'x', omitHooks: ['PreToolUse'] }], join(dir, 'more')), /no PreToolUse hook/);
+  assert.throws(() => stagePlugins([{ ...base, name: 'y', keep: ['skills/nope'] }], join(dir, 'more')), /ENOENT|no such file/);
 });
 
 // ---- what is read back from a session

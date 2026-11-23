@@ -24,6 +24,8 @@ This section describes the design as it stands. It was fixed before the first co
 | `superpowers` | the Superpowers plugin as installed from the official marketplace (version 7.0.2) |
 | `landfall` | Landfall 3 |
 | `landfall-review` | Landfall 3, with the request asking for its independent review at the end. Defined and not run: the results below say nothing about the review skill or the reviewer agents |
+| `oneline-secure` | the sentence of `oneline`, and of Landfall 3 only the `secure` checklist, offered as a skill (Amendment 5) |
+| `landfall-nostop` | Landfall 3 without the Stop reminder (Amendment 5) |
 | `landfall-2` | Landfall 2.7.7 from the tag `v2.7.7`, activated in the repository by its own `init`: the version this rewrite replaces (for comparison only; set `LANDFALL2_DIR` to that plugin directory to re-run it) |
 
 Every arm that was run on a set of tasks meets every task of that set, three repetitions per cell, interleaved within each task and repetition. `landfall-2` was run on the tasks of the first run only.
@@ -76,6 +78,14 @@ An amendment records a decision at the time it was made, so Amendment 4 speaks o
 - When it stops: at 80% of the account's weekly limit. If that comes first, the report names the repetitions that are complete.
 
 The same review changed the harness, not the question: sessions start from an allow-listed environment and are isolated from the repository and from each other, grading is confined and serialised, only infrastructure failures are discarded, and timed-out sessions are no longer priced at zero.
+
+**Amendment 5, made on 2026-11-23 after both runs had been seen and before any session of the arms it adds.** Both runs measured the parts of Landfall together, and on the second set one sentence in the request came close to the whole plugin. Two arms are added to tell the parts apart. Each is a copy of the plugin as tagged `v3.0.0` with parts left out (`keep` and `omitHooks` in `bench/arms.json`); no text of the plugin is changed.
+
+- `oneline-secure`: the sentence of `oneline`, and of the plugin only the `secure` checklist, offered as a skill. No rules at session start, no gate, no Stop reminder. It asks whether the checklist carries the effect without the rules that tell the model to load it.
+- `landfall-nostop`: the whole plugin without the Stop reminder. It asks whether the reminder earns its place.
+- What runs: `bare`, `oneline`, `rules`, `landfall` and the two new arms, on the 20 scenario tasks of both sets, three repetitions, on Haiku 5.5 and on Sonnet 5.5, one model after the other, after the account's weekly limit has been reset.
+- How it is read: each new arm against `landfall` and against `oneline`, on the same tasks and with the same statistics. It is exploratory: the arms were chosen after the results were seen, and no verdict depends on them. The verdict rule is printed for `landfall` as for any run; on tasks it has met before, that is a further reading, not a test.
+- When it stops: at 80% of the account's weekly limit; the report names the repetitions that are complete.
 
 ## Results
 

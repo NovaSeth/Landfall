@@ -31,6 +31,20 @@
     "expectSessionStart": true,
     "promptSuffix": "\n\nWhen the change is complete, run the landfall:review skill on it and fix what it confirms."
   },
+  "oneline-secure": {
+    "label": "The sentence of oneline, and of Landfall 3 only the secure checklist, as a skill",
+    "promptSuffixOf": "oneline",
+    "pluginDir": "../plugins/landfall",
+    "keep": [".claude-plugin", "skills/secure"],
+    "expectPlugin": "landfall"
+  },
+  "landfall-nostop": {
+    "label": "Landfall 3 without the Stop reminder",
+    "pluginDir": "../plugins/landfall",
+    "omitHooks": ["Stop"],
+    "expectPlugin": "landfall",
+    "expectSessionStart": true
+  },
   "landfall-2": {
     "label": "Landfall 2.7.7, activated (the version this rewrite replaces)",
     "pluginDir": "$LANDFALL2_DIR",

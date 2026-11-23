@@ -54,8 +54,14 @@ export function loadArms(names) {
     if (pluginDir?.startsWith('$')) pluginDir = process.env[pluginDir.slice(1)] ?? (pluginDir === '$SUPERPOWERS_DIR' ? latestSuperpowers() : null);
     if (pluginDir && !isAbsolute(pluginDir)) pluginDir = resolve(BENCH_ROOT, pluginDir);
     if (arm.pluginDir && (!pluginDir || !existsSync(pluginDir))) throw new Error(`arm ${name}: plugin directory not found (${arm.pluginDir})`);
+    // "promptSuffixOf" reuses another arm's sentence, so that two arms cannot drift apart on it.
+    if (arm.promptSuffixOf && typeof all[arm.promptSuffixOf]?.promptSuffix !== 'string') throw new Error(`arm ${name}: promptSuffixOf names no arm with a sentence (${arm.promptSuffixOf})`);
     return {
-      name, label: arm.label, pluginDir, promptPrefix: arm.promptPrefix ?? '', promptSuffix: arm.promptSuffix ?? '',
+      name, label: arm.label, pluginDir, promptPrefix: arm.promptPrefix ?? '',
+      promptSuffix: arm.promptSuffix ?? (arm.promptSuffixOf ? all[arm.promptSuffixOf].promptSuffix : ''),
+      // A variant of a plugin for an ablation: the parts it keeps (paths in the plugin directory; the rest is left out of
+      // the copy) and the hook events it drops. The plugin's own text is never changed.
+      keep: arm.keep ?? null, omitHooks: arm.omitHooks ?? [],
       // The plugin a session of this arm must report at start, and whether its SessionStart hook must have delivered text.
       expectPlugin: arm.expectPlugin ?? null, expectSessionStart: arm.expectSessionStart === true,
       // A command some plugins need once per repository before a session (argv; "$PLUGIN_DIR" is replaced), and paths it creates.
@@ -70,7 +76,16 @@ export function stagePlugins(arms, dir) {
   return arms.map((arm) => {
     if (!arm.pluginDir) return arm;
     const copy = join(dir, arm.name);
-    cpSync(arm.pluginDir, copy, { recursive: true, verbatimSymlinks: true });
+    for (const part of arm.keep ?? ['.']) cpSync(join(arm.pluginDir, part), join(copy, part), { recursive: true, verbatimSymlinks: true });
+    if (arm.omitHooks?.length) {
+      const file = join(copy, 'hooks', 'hooks.json');
+      const spec = JSON.parse(readFileSync(file, 'utf8'));
+      for (const event of arm.omitHooks) {
+        if (!spec.hooks?.[event]) throw new Error(`arm ${arm.name}: the plugin has no ${event} hook to leave out`);
+        delete spec.hooks[event];
+      }
+      writeFileSync(file, `${JSON.stringify(spec, null, 2)}\n`);
+    }
     return { ...arm, pluginDir: copy, pluginHash: treeHash(copy) };
   });
 }
