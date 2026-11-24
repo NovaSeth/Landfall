@@ -9,7 +9,7 @@ import { REPO_ROOT, write } from './helpers.mjs';
 const bench = (name) => import(join(REPO_ROOT, 'bench', name));
 const { aggregate, bootstrapCI, signFlipP } = await bench('lib/stats.mjs');
 const { summarizeStream, reachesOut, discardReason, sessionEnv, sessionTotals, ENV_KEYS, denyRead, sessionSettings, treeHash } = await bench('lib/session.mjs');
-const { loadArms, stagePlugins, drain } = await bench('run.mjs');
+const { loadArms, stagePlugins, drain, rested } = await bench('run.mjs');
 const { render, renderRun, renderHeadline, verdict, warnings, describe, splice, loadDiscards, calibrationFor, demote, merge } = await bench('report.mjs');
 const { lintTask, ceilingTasks, hiddenDirs, BENCH_ROOT } = await bench('lib/tasks.mjs');
 const { confine, mechanism, seatbeltProfile, bwrapArgs, runtimeDirs } = await bench('lib/confine.mjs');
@@ -334,6 +334,7 @@ const call = { pid: process.pid, cwd: process.cwd(), effort: arg('--effort'), pl
 fs.appendFileSync(path.join(__dirname, 'calls'), JSON.stringify(call) + '\\n');
 if (mode === 'hang') setTimeout(() => {}, 60000);
 else {
+  if (mode === 'sleep' && !fs.existsSync(path.join(__dirname, 'slept'))) fs.writeFileSync(path.join(__dirname, 'slept'), '');
   if (plugin && mode !== 'no-hook') say({ type: 'system', subtype: 'hook_response', hook_event: 'SessionStart', output: 'rules', exit_code: 0 });
   say({ type: 'system', subtype: 'init', plugins: plugin ? [{ name: path.basename(plugin), path: plugin }] : [] });
   if (mode === 'lock') { fs.mkdirSync('locked'); fs.chmodSync('locked', 0); }
@@ -343,11 +344,18 @@ else {
 }
 `;
 
-// Starts bench/run.mjs on the task docs-typo with the stand-in first on PATH, from a shell that has CLAUDE_EFFORT set.
+// The last sleep and the last wake the runner reads: fixed, until the first session of the mode "sleep" has slept.
+const SLEEP_STAND_IN = `#!/bin/sh
+if [ -e "$(dirname "$0")/slept" ]; then at=1000000100; else at=1000000000; fi
+echo "{ sec = $at, usec = 250000 } Sun Sep  9 01:46:40 2001"
+echo "{ sec = $((at + 1)), usec = 0 } Sun Sep  9 01:46:41 2001"
+`;
+
+// Starts bench/run.mjs on the task docs-typo with the stand-ins first on PATH, from a shell that has CLAUDE_EFFORT set.
 function runner(t, mode, args) {
   const dir = scratch(t);
-  write(join(dir, 'bin'), { claude: STAND_IN, mode });
-  chmodSync(join(dir, 'bin', 'claude'), 0o755);
+  write(join(dir, 'bin'), { claude: STAND_IN, sysctl: SLEEP_STAND_IN, mode });
+  for (const name of ['claude', 'sysctl']) chmodSync(join(dir, 'bin', name), 0o755);
   const child = spawn(process.execPath, [join(BENCH_ROOT, 'run.mjs'), '--out', join(dir, 'out'), '--tasks', 'docs-typo', '--runs', '1', '--max-load', '1000', ...args], {
     env: { ...process.env, PATH: `${join(dir, 'bin')}:${process.env.PATH}`, CLAUDE_EFFORT: 'max' }, stdio: ['ignore', 'pipe', 'pipe'],
   });
@@ -407,6 +415,34 @@ test('the runner retries a discarded cell three times, keeps every transcript an
   assert.equal(log.length, 4);
   for (const [i, entry] of log.entries()) assert.match(entry, new RegExp(`^\\S+ docs-typo__rules__1 attempt=${i + 1} wrong treatment: no SessionStart hook output`));
   assert.deepEqual(loadDiscards(bench.out), { rules: 4 });
+});
+
+test('a cell during which the machine slept is discarded and run again', async (t) => {
+  const bench = runner(t, 'sleep', ['--arms', 'bare']);
+  const { code, output } = await bench.exit;
+  assert.equal(code, 0, output);
+  assert.match(output, /docs-typo__bare__1: discarded \(the machine slept during the cell\), retry 1 of 3 queued/);
+  const record = bench.record('docs-typo__bare__1');
+  assert.deepEqual([record.attempt, record.solved], [2, true], 'the second attempt is the record');
+  assert.match(readFileSync(join(bench.out, 'errors.log'), 'utf8'), /^\S+ docs-typo__bare__1 attempt=1 the machine slept during the cell\n$/);
+  assert.deepEqual(loadDiscards(bench.out), { bare: 1 });
+  assert.deepEqual(readdirSync(join(bench.out, 'raw')).sort(), ['docs-typo__bare__1.attempt-1.jsonl', 'docs-typo__bare__1.attempt-1.slept.patch', 'docs-typo__bare__1.attempt-2.jsonl', 'docs-typo__bare__1.patch'], 'what the slept attempt left is kept under its own name');
+});
+
+test('after a sleep during the run, no session starts until the machine has been fully awake for three minutes', async () => {
+  const now = 10_000_000;
+  const since = { sleep: now - 900_000, wake: now - 800_000 };
+  let pauses = 0;
+  const pause = async () => { pauses += 1; };
+  const marks = [{ sleep: now - 70_000, wake: now - 900_000 }, { sleep: now - 70_000, wake: now - 60_000 }, { sleep: now - 400_000, wake: now - 200_000 }, { sleep: now - 400_000, wake: now - 200_000 }];
+  const awake = [true, true, false, true];
+  await rested(since, { marks: () => marks.shift(), awake: () => awake.shift(), now: () => now, pause });
+  assert.equal(pauses, 3, 'a wake not on record yet, one a minute old and a maintenance wake hold it; a full wake over three minutes old does not');
+  for (const m of [since, null]) {
+    pauses = 0;
+    await rested(since, { marks: () => m, awake: () => false, now: () => now, pause });
+    assert.equal(pauses, 0, 'no sleep since the run began, or no times at all, holds nothing');
+  }
 });
 
 test('a cell that cannot be graded is recorded as failed with the reason, and the run goes on and cleans up', async (t) => {

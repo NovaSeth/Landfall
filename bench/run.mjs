@@ -9,7 +9,7 @@
 // --keep leaves the run's temporary directory (workspaces, plugin copies) in place and prints where it is.
 // Exit code 3: stopped at the usage cap, or cells were left without a record; the same command resumes.
 import { spawnSync } from 'node:child_process';
-import { appendFileSync, closeSync, cpSync, existsSync, mkdirSync, mkdtempSync, openSync, readFileSync, readdirSync, realpathSync, statSync, writeFileSync } from 'node:fs';
+import { appendFileSync, closeSync, cpSync, existsSync, mkdirSync, mkdtempSync, openSync, readFileSync, readdirSync, realpathSync, renameSync, statSync, writeFileSync } from 'node:fs';
 import { cpus, homedir, tmpdir } from 'node:os';
 import { isAbsolute, join, resolve } from 'node:path';
 import { confine, mechanism } from './lib/confine.mjs';
@@ -21,6 +21,34 @@ import { BENCH_ROOT, available, hiddenDirs, selectTasks } from './lib/tasks.mjs'
 const TOOLS = 'Bash,Edit,Read,Write,Skill,Task,TaskStop'; // files, shell, skills, subagents; no network tools
 const GIT = ['-c', 'user.name=bench', '-c', 'user.email=bench@example.invalid', '-c', 'commit.gpgsign=false', '-c', 'init.defaultBranch=main'];
 const RETRIES = 3; // of one discarded cell within one invocation
+
+// When the machine last went to sleep and last woke, in milliseconds since the epoch (macOS: `sysctl kern.sleeptime
+// kern.waketime`); null where that cannot be read. While a machine sleeps its clocks run on and nothing else does: a
+// session's time limit can pass in its sleep, and a check can time out in it.
+export function sleepMarks() {
+  const out = spawnSync('sysctl', ['-n', 'kern.sleeptime', 'kern.waketime'], { encoding: 'utf8', env: { ...process.env, PATH: `${process.env.PATH}:/usr/sbin:/sbin` } }).stdout ?? '';
+  const [sleep, wake] = [...out.matchAll(/sec = (\d+), usec = (\d+)/g)].map(([, sec, usec]) => Number(sec) * 1000 + Math.floor(Number(usec) / 1000));
+  return wake === undefined ? null : { sleep, wake };
+}
+
+// Whether the machine is fully awake (macOS: `pmset -g systemstate` lists Graphics, which a maintenance wake with the
+// lid closed does not); true where that cannot be read.
+export function fullyAwake() {
+  const out = spawnSync('pmset', ['-g', 'systemstate'], { encoding: 'utf8', env: { ...process.env, PATH: `${process.env.PATH}:/usr/bin` } }).stdout ?? '';
+  const capabilities = /Capabilities are:(.*)/.exec(out)?.[1];
+  return capabilities === undefined || /\bGraphics\b/.test(capabilities);
+}
+
+// After the machine has slept during a run, no session starts until it is fully awake and has been awake for three
+// minutes: with the lid closed it wakes for seconds at a time on battery and for up to half an hour on mains power, and
+// a session started in such a wake would sleep with it. A wake that is not on record yet (the last wake is older than
+// the last sleep) counts as one that has just begun.
+export async function rested(since, { marks = sleepMarks, awake = fullyAwake, now = Date.now, pause = (ms) => new Promise((done) => setTimeout(done, ms)) } = {}) {
+  for (let m = marks(); m && since && m.sleep !== since.sleep; m = marks()) {
+    if (awake() && now() - (m.wake > m.sleep ? m.wake : now()) >= 180_000) return;
+    await pause(10_000);
+  }
+}
 
 const OPTIONS = new Set(['out', 'arms', 'tasks', 'runs', 'model', 'effort', 'concurrency', 'max-utilization', 'max-load', 'keep', 'deny', 'run-root']);
 
@@ -178,6 +206,7 @@ async function diffStats(cell, baseline) {
 async function runCell(cell, ctx) {
   const { task, arm, root } = cell;
   const workspace = join(root, task.id);
+  const before = sleepMarks();
   const startedAt = new Date().toISOString();
   let attempt = 1; // transcripts are never overwritten, across invocations either
   const transcript = () => join(ctx.outDir, 'raw', `${cell.id}.attempt-${attempt}.jsonl`);
@@ -233,6 +262,15 @@ async function runCell(cell, ctx) {
   } finally {
     if (!ctx.keep) reset(root);
   }
+  // A cell during which the machine slept measured the sleep as much as the session: it is discarded and run again.
+  const after = sleepMarks();
+  if (before && after && after.sleep !== before.sleep) {
+    const reason = 'the machine slept during the cell';
+    appendFileSync(join(ctx.outDir, 'errors.log'), `${startedAt} ${cell.id} attempt=${attempt} ${reason}\n`);
+    const patch = join(ctx.outDir, 'raw', `${cell.id}.patch`); // kept beside its transcript, never taken for the record's
+    if (existsSync(patch)) renameSync(patch, join(ctx.outDir, 'raw', `${cell.id}.attempt-${attempt}.slept.patch`));
+    return { discard: reason, utilization: stream.utilization, rateLimited: false };
+  }
   writeFileSync(join(ctx.outDir, `${cell.id}.json`), `${JSON.stringify(record, null, 2)}\n`);
   return { record, utilization: stream.utilization, rateLimited: false };
 }
@@ -284,13 +322,18 @@ async function main() {
     for (const dir of [ctx.gradeArea, ...ctx.cellRoots]) mkdirSync(dir, { recursive: true });
     console.log(`${cells.length} cell(s) to run: ${tasks.length} task(s) x ${arms.length} arm(s) x ${runs} run(s), model ${ctx.model}, effort ${ctx.effort ?? 'default'}, Claude Code ${cli}, ${concurrency} at a time`);
     if (!mechanism()) console.log('WARNING: no sandbox on this machine (sandbox-exec or bwrap). Checks run the agents\' code UNCONFINED; records say "confined": false.');
+    const since = sleepMarks();
+    if (process.platform === 'darwin' && !since) console.log('WARNING: "sysctl kern.sleeptime kern.waketime" printed no times. A cell during which the machine sleeps is not discarded.');
 
     let stop = null;
     let done = 0;
     let unrecorded = 0;
     await drain(cells, concurrency, async (cell) => {
       // A session is not started on a machine already busy, but the wait ends: after ten minutes it starts anyway.
+      // Nor on a machine that has just woken; the load is read again after such a wait.
+      await rested(since);
       await quiet({ limit: Number(opt['max-load'] ?? cpus().length * 0.8), maxMs: 600_000, stepMs: 5000 });
+      await rested(since);
       const out = await runCell(cell, ctx);
       done += 1;
       const util = out.utilization === null ? '' : ` | weekly limit ${(out.utilization * 100).toFixed(0)}%`;
