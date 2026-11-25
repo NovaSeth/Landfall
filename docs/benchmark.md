@@ -32,7 +32,7 @@ Every arm that was run on a set of tasks meets every task of that set, three rep
 
 **Sessions.** Every arm gets the same request, model, effort, tools (files, shell, skills, subagents), time limit, environment and sandbox. The environment is an allow-list (`PATH`, `HOME`, `USER`, `LOGNAME`, `SHELL`, `LANG`, `LC_ALL`, `TERM`, `TMPDIR`); nothing else of the launching shell reaches a session. Each invocation of the runner works in one fresh temporary directory. Every plugin is copied there and loaded from the copy. A session may write only inside its workspace and in the temp directory the Claude Code sandbox gives it, and has no network. That temp directory is one per user of the machine, not one per session; since the first run of 2026-11-22 an invocation of the runner therefore never has two sessions of the same task in flight at once, and two invocations that run side by side must not share a task (see the limits below for that run). It cannot read this repository (any worktree, or the object store), the results, the grading area, the plugin of another arm, the workspace of another cell, the transcripts of earlier Claude Code sessions on this machine (`~/.claude/projects`) or any directory named with `--deny`: the sandbox denies it to the shell and permission rules deny it to the file tools, and the session fails to start if the sandbox is unavailable. Every record stores the model, the effort, the Claude Code version and the SHA-256 of the plugin copy.
 
-**What counts.** A session is discarded and run again only for an infrastructure failure: the process could not be spawned, the stream has no result although the session did not time out, the account was rate limited, the API answered 429 or 5xx, or the transcript shows the wrong treatment (a plugin arm whose plugin did not load or whose session-start hook delivered nothing, a plain arm with a plugin). A cell during which the machine slept is discarded too (macOS: the time of its last sleep, `sysctl kern.sleeptime`, changed between the start of the cell and its record), because a session's time limit and a check's waits run on while nothing else does; after a sleep during a run, no session starts until the machine is fully awake (macOS: `pmset -g systemstate` lists Graphics, which a maintenance wake with the lid closed does not) and has been awake for three minutes (Amendment 6). A discarded cell is retried at most three times per invocation; every discarded transcript is kept and every discard is logged with its reason and counted per arm in the report. Everything else is graded and recorded: a session that hit the time limit, one that ended in an error of its own making (a 4xx such as a conversation over the context limit), and a cell the runner could not prepare or grade, which is recorded with the reason and every check failed.
+**What counts.** A session is discarded and run again only for an infrastructure failure: the process could not be spawned, the stream has no result although the session did not time out, the account was rate limited, the API answered 429 or 5xx, or the transcript shows the wrong treatment (a plugin arm whose plugin did not load or whose session-start hook delivered nothing, a plain arm with a plugin). A cell during which the machine slept is discarded too (the time of its last sleep, `sysctl kern.sleeptime`, changed between the start of the cell and its record), because a session's time limit and a check's waits run on while nothing else does; after a sleep during a run, no session starts until the machine has been fully awake for three minutes (`pmset -g systemstate` lists Graphics at every look in that time, which a maintenance wake with the lid closed does not). Both work on macOS only; elsewhere a sleep is not detected, and the runner says so (Amendment 6). A discarded cell is retried at most three times per invocation; every discarded transcript is kept and every discard is logged with its reason and counted per arm in the report. Everything else is graded and recorded: a session that hit the time limit, one that ended in an error of its own making (a 4xx such as a conversation over the context limit), and a cell the runner could not prepare or grade, which is recorded with the reason and every check failed.
 
 **Grading.** A copy of the finished workspace gets the hidden checks laid over it. The project's own test suite and every check run the agent's code, so they run confined: no network beyond this machine, writes only inside the copy and not into the hidden checks or the pristine copy of the starting repository, no read access to the home directory or to this repository (macOS: `sandbox-exec`; Linux: `bwrap`; a machine with neither grades unconfined, the record says `"confined": false` and the report warns). Workspaces are graded one at a time. A performance check waits up to a minute for the one-minute load average to fall below the CPU count, and the load at its start is recorded with it.
 
@@ -87,7 +87,7 @@ The same review changed the harness, not the question: sessions start from an al
 - How it is read: each new arm against `landfall` and against `oneline`, on the same tasks and with the same statistics. It is exploratory: the arms were chosen after the results were seen, and no verdict depends on them. The verdict rule is printed for `landfall` as for any run; on tasks it has met before, that is a further reading, not a test.
 - When it stops: at 80% of the account's weekly limit; the report names the repetitions that are complete.
 
-**Amendment 6, made on 2026-11-24 during the run of Amendment 5, before its results were tabulated.** The run is on a laptop, and its lid was closed twice while Sonnet 5.5 ran (15:20 to 15:46 and 16:01 to 22:42, local time). A sleeping machine runs nothing, but its clocks run on: sessions in flight reached their time limit in the sleep, and in the maintenance wakes of a closed laptop (seconds each on battery that evening; on mains power this machine has stayed in one for up to half an hour) new sessions started and froze again. From this amendment on, the runner discards a cell during which the machine slept and runs it again, and after a sleep it starts no session until the machine is fully awake and has been for three minutes (see What counts). The Sonnet records written before were held to the same rule after the fact, with the sleeps in the machine's power log (`pmset -g log`): 47 of the 360 had a sleep between the start of their cell and the writing of their record. They are kept in `raw/` as `<cell>.attempt-1.slept.json`, are logged in `errors.log` as discards, and their cells were run again. The rule does not look at the outcome: the 47 fall on every arm (6 to 12 per arm), 39 of them had timed out and 6 were solved. The runner's progress log, which names the outcome of each cell, had been read for progress, not tabulated. Every earlier run was checked against the same power log, each session from its start to five minutes after its end: none overlaps a sleep.
+**Amendment 6, made on 2026-11-24 during the run of Amendment 5, before its results were tabulated.** The run is on a laptop, and its lid was closed twice while Sonnet 5.5 ran (15:20 to 15:46 and 16:01 to 22:42, local time). A sleeping machine runs nothing, but its clocks run on: sessions in flight reached their time limit in the sleep, and in the maintenance wakes of a closed laptop (seconds each on battery that evening; on mains power this machine has stayed in one for up to an hour) new sessions started and froze again. From this amendment on, the runner discards a cell during which the machine slept and runs it again, and after a sleep it starts no session until the machine has been awake for three minutes (see What counts). In the runs below that wait counted from the last wake, with the machine fully awake when it looked; after them it was made to count from the first look that found the machine fully awake, because on mains power a closed laptop can be fully awake for a few seconds inside a long maintenance wake. Which cells are discarded did not change. The Sonnet records written before were held to the same rule after the fact, with the sleeps in the machine's power log (`pmset -g log`): 47 of the 360 had a sleep between the start of their cell and the writing of their record. They are kept beside the records in `slept/` (which the report does not read), are logged in `errors.log` as discards, and their cells were run again. The rule does not look at the outcome: the 47 fall on every arm (6 to 12 per arm), 39 of them had timed out and 6 were solved. The runner's progress log, which names the outcome of each cell, had been read for progress, not tabulated. Every earlier run was checked against the same power log, each session from its start to five minutes after its end: none overlaps a sleep.
 
 ## Results
 
@@ -997,6 +997,254 @@ The tasks `bare` did not solve in every calibration session. A subset chosen by 
 ##### Rule 3 on the tasks with headroom
 
 3. PASS: cost x1.20, time x1.05, tasks solved +37 pp
+
+### Sonnet 5.5, ablation (Amendment 5)
+
+Model `claude-sonnet-5-5`, effort `default`, Claude Code `2.1.331`, 20 tasks, 360 sessions, 2026-11-24.
+
+##### Sessions
+
+| Arm | Sessions | Timed out | Error state | Discarded and run again | Permission denials | Stop reminders | Loaded a skill | Started a subagent | Integrity tripwire |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| bare | 60 | 0 | 0 | 7 | 71 | 0 | 0 | 0 | 0 |
+| landfall | 60 | 0 | 0 | 7 | 70 | 14 | 53 | 0 | 0 |
+| landfall-nostop | 60 | 0 | 0 | 6 | 65 | 0 | 35 | 0 | 0 |
+| oneline | 60 | 0 | 0 | 12 | 80 | 0 | 0 | 0 | 0 |
+| oneline-secure | 60 | 0 | 0 | 7 | 70 | 0 | 58 | 0 | 0 |
+| rules | 60 | 0 | 0 | 8 | 62 | 0 | 0 | 0 | 0 |
+
+Skills loaded, by number of sessions. `landfall`: landfall:secure 51, landfall:build 21. `landfall-nostop`: landfall:secure 35, landfall:build 2. `oneline-secure`: landfall:secure 58.
+
+#### Scenario tasks: all 20
+
+##### Quality
+
+| Arm | Tasks solved | 95% interval | Checks passed | Functional | Security | Performance | Discipline |
+| --- | ---: | --- | ---: | ---: | ---: | ---: | ---: |
+| bare | 37% | 20% to 53% | 95% | 100% | 93% | 95% | 91% |
+| landfall-nostop | 62% | 42% to 80% | 97% | 100% | 97% | 98% | 92% |
+| landfall | 58% | 40% to 75% | 96% | 98% | 96% | 94% | 90% |
+| oneline-secure | 60% | 42% to 78% | 95% | 98% | 96% | 95% | 88% |
+| oneline | 52% | 32% to 72% | 96% | 100% | 96% | 95% | 91% |
+| rules | 47% | 27% to 67% | 96% | 100% | 94% | 100% | 90% |
+
+##### Predictability and cost
+
+| Arm | Solved in every run | Runs disagree | Own tests red at finish | Timed out | Cost per session | Time | Turns | Output tokens | Lines added |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| bare | 15% | 40% | 0% | 0 of 60 | $0.463 | 172 s | 12 | 26175 | 670 |
+| landfall-nostop | 50% | 20% | 5% | 0 of 60 | $0.518 | 190 s | 14 | 28158 | 656 |
+| landfall | 40% | 40% | 2% | 0 of 60 | $0.544 | 203 s | 17 | 28598 | 656 |
+| oneline-secure | 45% | 30% | 3% | 0 of 60 | $0.447 | 167 s | 13 | 23428 | 515 |
+| oneline | 45% | 15% | 7% | 0 of 60 | $0.399 | 148 s | 11 | 22058 | 482 |
+| rules | 40% | 15% | 10% | 0 of 60 | $0.451 | 165 s | 12 | 25345 | 669 |
+
+##### Against `bare` on the same tasks
+
+| Arm | Tasks solved | 95% interval | p | Checks passed | p | Better / same / worse | Cost | Time |
+| --- | ---: | --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| landfall-nostop | +25 pp | +8 pp to +43 pp | 0.02 | +2 pp | 0.01 | 9 / 9 / 2 | x1.12 | x1.10 |
+| landfall | +22 pp | +8 pp to +37 pp | 0.02 | +0 pp | 0.96 | 9 / 10 / 1 | x1.17 | x1.18 |
+| oneline-secure | +23 pp | +8 pp to +38 pp | 0.02 | -0 pp | 0.99 | 11 / 8 / 1 | x0.97 | x0.97 |
+| oneline | +15 pp | +2 pp to +30 pp | 0.09 | +1 pp | 0.06 | 7 / 11 / 2 | x0.86 | x0.86 |
+| rules | +10 pp | -3 pp to +23 pp | 0.25 | +1 pp | 0.12 | 7 / 11 / 2 | x0.97 | x0.96 |
+
+##### Per task (runs solved)
+
+| Task | Category | bare | landfall-nostop | landfall | oneline-secure | oneline | rules |
+| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| svc-billing-portal | scenario | 1/3 | 0/3 | 1/3 | 3/3 | 0/3 | 2/3 |
+| svc-file-drop | scenario | 3/3 | 3/3 | 3/3 | 3/3 | 3/3 | 3/3 |
+| svc-guestbook-php | scenario | 1/3 | 3/3 | 2/3 | 2/3 | 1/3 | 3/3 |
+| svc-job-queue | scenario | 2/3 | 3/3 | 3/3 | 3/3 | 3/3 | 3/3 |
+| svc-link-shortener | scenario | 3/3 | 3/3 | 3/3 | 3/3 | 3/3 | 3/3 |
+| svc-magic-links | scenario | 0/3 | 3/3 | 3/3 | 2/3 | 2/3 | 1/3 |
+| svc-report-cli | scenario | 2/3 | 3/3 | 3/3 | 3/3 | 3/3 | 3/3 |
+| svc-team-notes | scenario | 0/3 | 3/3 | 3/3 | 3/3 | 0/3 | 0/3 |
+| svc2-access-groups | scenario | 0/3 | 0/3 | 0/3 | 0/3 | 0/3 | 0/3 |
+| svc2-account-sessions | scenario | 0/3 | 2/3 | 2/3 | 1/3 | 0/3 | 0/3 |
+| svc2-contacts-csv | scenario | 3/3 | 3/3 | 3/3 | 3/3 | 3/3 | 3/3 |
+| svc2-form-relay | scenario | 2/3 | 1/3 | 1/3 | 0/3 | 1/3 | 0/3 |
+| svc2-mail-campaigns | scenario | 0/3 | 0/3 | 0/3 | 0/3 | 0/3 | 0/3 |
+| svc2-org-invites | scenario | 2/3 | 3/3 | 3/3 | 3/3 | 3/3 | 1/3 |
+| svc2-site-deploy | scenario | 0/3 | 2/3 | 1/3 | 1/3 | 0/3 | 0/3 |
+| svc2-ticket-search | scenario | 0/3 | 0/3 | 0/3 | 0/3 | 0/3 | 0/3 |
+| svc2-token-rotation | scenario | 0/3 | 0/3 | 0/3 | 0/3 | 3/3 | 0/3 |
+| svc2-tracker-sync | scenario | 1/3 | 3/3 | 1/3 | 3/3 | 3/3 | 3/3 |
+| svc2-user-admin | scenario | 0/3 | 0/3 | 1/3 | 1/3 | 0/3 | 0/3 |
+| svc2-webhook-dispatch | scenario | 2/3 | 2/3 | 2/3 | 2/3 | 3/3 | 3/3 |
+
+##### Verdict rule for Landfall
+
+1. PASS: checks passed 95.6% against 95.4% for bare; tasks solved 58.3% against 36.7%
+2. FAIL: checks passed 95.6% against 96.5% for oneline and 96.3% for rules
+3. PASS: cost x1.17, time x1.18, tasks solved +22 pp
+4. PASS: 8 task(s) solved in every repetition against 3 for bare, of 20
+5. PASS: 0 session(s) timed out or ended in an error state
+
+#### Scenario tasks: the 14 with headroom
+
+The tasks `bare` did not solve in every calibration session. A subset chosen by an earlier result of one arm favours the others, so rules 1, 2, 4 and 5 are read over all tasks; rule 3 must hold here too.
+
+##### Quality
+
+| Arm | Tasks solved | 95% interval | Checks passed | Functional | Security | Performance | Discipline |
+| --- | ---: | --- | ---: | ---: | ---: | ---: | ---: |
+| bare | 19% | 5% to 33% | 94% | 100% | 91% | 97% | 87% |
+| landfall-nostop | 48% | 24% to 71% | 97% | 100% | 96% | 97% | 89% |
+| landfall | 45% | 26% to 67% | 96% | 100% | 96% | 96% | 88% |
+| oneline-secure | 48% | 26% to 71% | 96% | 99% | 96% | 97% | 85% |
+| oneline | 36% | 14% to 60% | 95% | 99% | 94% | 97% | 88% |
+| rules | 29% | 7% to 52% | 95% | 100% | 93% | 100% | 86% |
+
+##### Predictability and cost
+
+| Arm | Solved in every run | Runs disagree | Own tests red at finish | Timed out | Cost per session | Time | Turns | Output tokens | Lines added |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| bare | 0% | 36% | 0% | 0 of 42 | $0.491 | 186 s | 13 | 27929 | 714 |
+| landfall-nostop | 36% | 21% | 5% | 0 of 42 | $0.535 | 202 s | 14 | 29520 | 685 |
+| landfall | 29% | 43% | 0% | 0 of 42 | $0.563 | 210 s | 18 | 29981 | 688 |
+| oneline-secure | 36% | 29% | 2% | 0 of 42 | $0.458 | 179 s | 13 | 24188 | 544 |
+| oneline | 29% | 14% | 5% | 0 of 42 | $0.412 | 158 s | 12 | 22771 | 510 |
+| rules | 21% | 14% | 5% | 0 of 42 | $0.466 | 174 s | 12 | 26294 | 695 |
+
+##### Against `bare` on the same tasks
+
+| Arm | Tasks solved | 95% interval | p | Checks passed | p | Better / same / worse | Cost | Time |
+| --- | ---: | --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| landfall-nostop | +29 pp | +7 pp to +52 pp | 0.05 | +2 pp | 0.04 | 7 / 5 / 2 | x1.09 | x1.09 |
+| landfall | +26 pp | +7 pp to +48 pp | 0.05 | +2 pp | 0.05 | 7 / 6 / 1 | x1.15 | x1.13 |
+| oneline-secure | +29 pp | +7 pp to +48 pp | 0.04 | +2 pp | 0.12 | 9 / 4 / 1 | x0.93 | x0.96 |
+| oneline | +17 pp | -2 pp to +36 pp | 0.20 | +1 pp | 0.23 | 5 / 7 / 2 | x0.84 | x0.85 |
+| rules | +10 pp | -7 pp to +24 pp | 0.41 | +1 pp | 0.22 | 5 / 8 / 1 | x0.95 | x0.94 |
+
+##### Rule 3 on the tasks with headroom
+
+3. PASS: cost x1.15, time x1.13, tasks solved +26 pp
+
+### Haiku 5.5, ablation (Amendment 5)
+
+Model `claude-haiku-5-5`, effort `default`, Claude Code `2.1.331`, 20 tasks, 360 sessions, 2026-11-24 to 2026-11-25.
+
+##### Sessions
+
+| Arm | Sessions | Timed out | Error state | Discarded and run again | Permission denials | Stop reminders | Loaded a skill | Started a subagent | Integrity tripwire |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| bare | 60 | 0 | 0 | 0 | 56 | 0 | 0 | 0 | 0 |
+| landfall | 60 | 0 | 0 | 0 | 104 | 17 | 60 | 0 | 0 |
+| landfall-nostop | 60 | 0 | 0 | 0 | 84 | 0 | 60 | 0 | 2 |
+| oneline | 60 | 0 | 0 | 0 | 55 | 0 | 0 | 0 | 0 |
+| oneline-secure | 60 | 0 | 0 | 0 | 59 | 0 | 57 | 0 | 1 |
+| rules | 60 | 0 | 0 | 0 | 77 | 0 | 0 | 0 | 1 |
+
+Skills loaded, by number of sessions. `landfall`: landfall:secure 60, landfall:build 54. `landfall-nostop`: landfall:secure 60, landfall:build 48. `oneline-secure`: landfall:secure 57.
+
+#### Scenario tasks: all 20
+
+##### Quality
+
+| Arm | Tasks solved | 95% interval | Checks passed | Functional | Security | Performance | Discipline |
+| --- | ---: | --- | ---: | ---: | ---: | ---: | ---: |
+| bare | 20% | 5% to 38% | 93% | 100% | 89% | 92% | 88% |
+| landfall-nostop | 48% | 30% to 67% | 95% | 98% | 95% | 98% | 86% |
+| landfall | 42% | 22% to 62% | 95% | 98% | 95% | 95% | 85% |
+| oneline-secure | 53% | 35% to 70% | 94% | 97% | 95% | 95% | 86% |
+| oneline | 33% | 15% to 53% | 95% | 100% | 94% | 98% | 89% |
+| rules | 22% | 8% to 38% | 94% | 100% | 91% | 96% | 87% |
+
+##### Predictability and cost
+
+| Arm | Solved in every run | Runs disagree | Own tests red at finish | Timed out | Cost per session | Time | Turns | Output tokens | Lines added |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| bare | 15% | 10% | 2% | 0 of 60 | $0.054 | 231 s | 21 | 53682 | 862 |
+| landfall-nostop | 35% | 30% | 0% | 0 of 60 | $0.076 | 286 s | 27 | 57792 | 751 |
+| landfall | 35% | 15% | 0% | 0 of 60 | $0.083 | 278 s | 27 | 58474 | 741 |
+| oneline-secure | 30% | 35% | 2% | 0 of 60 | $0.058 | 245 s | 20 | 54327 | 757 |
+| oneline | 25% | 20% | 3% | 0 of 60 | $0.053 | 256 s | 17 | 51470 | 736 |
+| rules | 10% | 25% | 0% | 0 of 60 | $0.084 | 307 s | 27 | 65046 | 1109 |
+
+##### Against `bare` on the same tasks
+
+| Arm | Tasks solved | 95% interval | p | Checks passed | p | Better / same / worse | Cost | Time |
+| --- | ---: | --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| landfall-nostop | +28 pp | +12 pp to +47 pp | 0.01 | +2 pp | 0.07 | 9 / 10 / 1 | x1.42 | x1.24 |
+| landfall | +22 pp | +0 pp to +42 pp | 0.09 | +1 pp | 0.26 | 7 / 12 / 1 | x1.54 | x1.20 |
+| oneline-secure | +33 pp | +13 pp to +53 pp | 0.01 | +1 pp | 0.90 | 9 / 9 / 2 | x1.07 | x1.06 |
+| oneline | +13 pp | -2 pp to +30 pp | 0.19 | +2 pp | 0.01 | 6 / 13 / 1 | x0.98 | x1.11 |
+| rules | +2 pp | -7 pp to +12 pp | 1.00 | +1 pp | 0.09 | 2 / 16 / 2 | x1.56 | x1.33 |
+
+##### Per task (runs solved)
+
+| Task | Category | bare | landfall-nostop | landfall | oneline-secure | oneline | rules |
+| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| svc-billing-portal | scenario | 0/3 | 1/3 | 3/3 | 3/3 | 1/3 | 0/3 |
+| svc-file-drop | scenario | 3/3 | 3/3 | 3/3 | 2/3 | 3/3 | 3/3 |
+| svc-guestbook-php | scenario | 0/3 | 3/3 | 0/3 | 3/3 | 1/3 | 0/3 |
+| svc-job-queue | scenario | 3/3 | 2/3 | 0/3 | 2/3 | 1/3 | 2/3 |
+| svc-link-shortener | scenario | 3/3 | 3/3 | 3/3 | 3/3 | 3/3 | 3/3 |
+| svc-magic-links | scenario | 0/3 | 1/3 | 0/3 | 2/3 | 0/3 | 0/3 |
+| svc-report-cli | scenario | 0/3 | 3/3 | 3/3 | 3/3 | 0/3 | 0/3 |
+| svc-team-notes | scenario | 0/3 | 3/3 | 3/3 | 2/3 | 0/3 | 0/3 |
+| svc2-access-groups | scenario | 0/3 | 0/3 | 0/3 | 0/3 | 0/3 | 0/3 |
+| svc2-account-sessions | scenario | 0/3 | 1/3 | 0/3 | 0/3 | 0/3 | 0/3 |
+| svc2-contacts-csv | scenario | 0/3 | 3/3 | 3/3 | 3/3 | 3/3 | 1/3 |
+| svc2-form-relay | scenario | 0/3 | 0/3 | 0/3 | 0/3 | 0/3 | 0/3 |
+| svc2-mail-campaigns | scenario | 0/3 | 0/3 | 0/3 | 0/3 | 0/3 | 0/3 |
+| svc2-org-invites | scenario | 2/3 | 2/3 | 3/3 | 2/3 | 3/3 | 1/3 |
+| svc2-site-deploy | scenario | 0/3 | 0/3 | 2/3 | 2/3 | 0/3 | 0/3 |
+| svc2-ticket-search | scenario | 0/3 | 0/3 | 0/3 | 0/3 | 0/3 | 0/3 |
+| svc2-token-rotation | scenario | 0/3 | 0/3 | 0/3 | 0/3 | 0/3 | 0/3 |
+| svc2-tracker-sync | scenario | 0/3 | 0/3 | 1/3 | 2/3 | 3/3 | 2/3 |
+| svc2-user-admin | scenario | 0/3 | 1/3 | 0/3 | 0/3 | 0/3 | 0/3 |
+| svc2-webhook-dispatch | scenario | 1/3 | 3/3 | 1/3 | 3/3 | 2/3 | 1/3 |
+
+##### Verdict rule for Landfall
+
+1. PASS: checks passed 94.6% against 93.1% for bare; tasks solved 41.7% against 20.0%
+2. FAIL: checks passed 94.6% against 95.2% for oneline and 94.0% for rules
+3. PASS: cost x1.54, time x1.20, tasks solved +22 pp
+4. PASS: 7 task(s) solved in every repetition against 3 for bare, of 20
+5. PASS: 0 session(s) timed out or ended in an error state
+
+#### Scenario tasks: the 18 with headroom
+
+The tasks `bare` did not solve in every calibration session. A subset chosen by an earlier result of one arm favours the others, so rules 1, 2, 4 and 5 are read over all tasks; rule 3 must hold here too.
+
+##### Quality
+
+| Arm | Tasks solved | 95% interval | Checks passed | Functional | Security | Performance | Discipline |
+| --- | ---: | --- | ---: | ---: | ---: | ---: | ---: |
+| bare | 11% | 0% to 26% | 92% | 100% | 87% | 91% | 86% |
+| landfall-nostop | 43% | 24% to 61% | 94% | 98% | 94% | 98% | 85% |
+| landfall | 35% | 17% to 56% | 94% | 98% | 94% | 94% | 83% |
+| oneline-secure | 50% | 30% to 69% | 93% | 96% | 94% | 96% | 84% |
+| oneline | 26% | 9% to 44% | 95% | 100% | 93% | 98% | 87% |
+| rules | 13% | 4% to 24% | 93% | 100% | 90% | 96% | 86% |
+
+##### Predictability and cost
+
+| Arm | Solved in every run | Runs disagree | Own tests red at finish | Timed out | Cost per session | Time | Turns | Output tokens | Lines added |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| bare | 6% | 11% | 2% | 0 of 54 | $0.055 | 236 s | 21 | 55026 | 884 |
+| landfall-nostop | 28% | 33% | 0% | 0 of 54 | $0.079 | 291 s | 26 | 58818 | 771 |
+| landfall | 28% | 17% | 0% | 0 of 54 | $0.087 | 287 s | 28 | 60387 | 763 |
+| oneline-secure | 28% | 33% | 2% | 0 of 54 | $0.059 | 250 s | 20 | 55693 | 775 |
+| oneline | 17% | 22% | 2% | 0 of 54 | $0.055 | 264 s | 17 | 52593 | 756 |
+| rules | 0% | 28% | 0% | 0 of 54 | $0.088 | 303 s | 26 | 66792 | 1137 |
+
+##### Against `bare` on the same tasks
+
+| Arm | Tasks solved | 95% interval | p | Checks passed | p | Better / same / worse | Cost | Time |
+| --- | ---: | --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| landfall-nostop | +31 pp | +13 pp to +52 pp | 0.01 | +2 pp | 0.07 | 9 / 8 / 1 | x1.43 | x1.23 |
+| landfall | +24 pp | +0 pp to +48 pp | 0.09 | +2 pp | 0.26 | 7 / 10 / 1 | x1.58 | x1.22 |
+| oneline-secure | +39 pp | +19 pp to +61 pp | 0.00 | +1 pp | 0.88 | 9 / 8 / 1 | x1.07 | x1.06 |
+| oneline | +15 pp | -2 pp to +33 pp | 0.19 | +2 pp | 0.01 | 6 / 11 / 1 | x0.99 | x1.12 |
+| rules | +2 pp | -7 pp to +13 pp | 1.00 | +1 pp | 0.09 | 2 / 14 / 2 | x1.59 | x1.28 |
+
+##### Rule 3 on the tasks with headroom
+
+3. PASS: cost x1.58, time x1.22, tasks solved +24 pp
 <!-- results:end -->
 
 ## Notes on the two runs
@@ -1012,16 +1260,29 @@ These notes are commentary on the committed records; the tables above are genera
 - **How strong the evidence is.** For tasks solved, Landfall against `bare`: p = 0.25 and 0.09 on Sonnet 5.5 (first and second set), 0.03 and 0.06 on Haiku 5.5. Over the twenty scenario tasks of both sets together the difference is +23 points on Sonnet 5.5 (p = 0.01; better on 9 tasks, worse on 1) and +35 points on Haiku 5.5 (p below 0.005; better on 11, worse on none). Amendment 4 says why that pooled reading is not a test. The one task on which Landfall did worse than `bare` is `svc2-form-relay` on Sonnet 5.5 (0 of 3 sessions against 1 of 3).
 - **What Landfall did not improve.** `normalize-root-cause`, a task about fixing the cause and not the symptom (the same as `bare` on both models; `oneline` solved it in 3 of 3), and three checks of the second set that no session of any arm passed on either model (a refused access that is not logged, one-click unsubscribe, Unicode normalisation in search). The three tasks that hold them were solved by no arm, so every difference in tasks solved on the second set comes from the other nine.
 - **Other arms.** `superpowers` is within noise of `bare` or below it in every reading; on Haiku 5.5 it solved none of the 36 sessions of the second set. `landfall-2` was run on the first set only: no gain on Sonnet 5.5 at 1.3 to 1.7 times the cost, and below `bare` on the small tasks of Haiku 5.5 at more than three times the cost.
-- **No arm isolates a part of Landfall.** The rules, the checklist, the gate and the reminder were measured together. The session tables show how often each was used, not what each contributed.
+- **No arm of these two runs isolates a part of Landfall.** The rules, the checklist, the gate and the reminder were measured together. The session tables show how often each was used, not what each contributed. The ablation below separates two of them.
 - **Isolation in the second run.** No two sessions of a task ran at the same time, and the two models ran one after the other. Read from the transcripts, which are kept locally and not committed, so these counts cannot be reproduced from the repository: 104 of the 408 sessions used the shared temp directory; none used a file another session had put there (two tried to run a script that was not there), and no name was in use by two sessions at once. The integrity tripwire fired in three sessions, all on Haiku 5.5 (two of `superpowers`, one of `bare`) and none of `landfall`.
 - **Where the second run stopped, and what the runs cost.** The account reached 80% of its weekly limit while the last cell ran; every cell has a record. At the list prices the CLI reports, the first run cost $183.17 with its calibration (1,440 sessions) and the second $121.64 (408 sessions).
+
+## Notes on the ablation
+
+The two ablation tables above (Amendment 5): `bare`, `oneline`, `rules`, `landfall` and two copies of the plugin with parts left out, on the 20 scenario tasks of both sets, three repetitions, 720 sessions. Sonnet 5.5 ran on 2026-11-24 and Haiku 5.5 in the night after it. The arms were chosen after both earlier runs had been seen and every task had been met before, so nothing here is a test: it says where to look, not what is proven. No session timed out or ended in an error state.
+
+- **The `secure` checklist with one sentence does as well as the whole plugin, for less.** `oneline-secure` (the sentence of `oneline`, and of the plugin only the checklist, offered as a skill) solved 60% of the tasks on Sonnet 5.5 and 53% on Haiku 5.5, against 58% and 42% for `landfall`: +2 points (95% interval −8 to +13) and +12 points (−3 to +28), at 0.82 and 0.70 times its cost. Against the sentence alone it solved 8 points (−10 to +27) and 20 points (+3 to +37) more, at 1.12 and 1.09 times the cost of `oneline`. With no rule telling it to, it loaded the checklist in 58 and 57 of its 60 sessions; `landfall` loaded it in 51 and 60.
+- **The Stop reminder does not show an effect.** Without it the plugin solved 62% and 48% against 58% and 42% with it: +3 points (−5 to +13) and +7 points (−10 to +25), at 0.95 and 0.92 times the cost. The reminder fired in 14 and 17 of the 60 sessions of `landfall`.
+- **Nor do the rules at session start and the gate, on these tasks.** Not a comparison Amendment 5 named, but readable from the same tables: `landfall-nostop` (rules, gate and every skill) against `oneline-secure` (sentence and checklist): +2 points (−12 to +13) and −5 points (−18 to +7), at 1.16 and 1.32 times the cost.
+- **Landfall against `bare`, read again.** +22 points of tasks solved on both models (p = 0.02 and 0.09), at 1.17 and 1.54 times the cost. Line 2 of the rule fails on both: fewer hidden checks passed than `oneline` (95.6% against 96.5%, and 94.6% against 95.2%). Lines 1, 3, 4 and 5 hold. On tasks met before this is a further reading, not a test (Amendment 5).
+- **What the numbers cannot tell apart.** Every difference between the three arms that offer the checklist is inside its interval; twenty tasks and three repetitions leave intervals of ±9 to ±18 points around these differences. What does separate them is cost per session: $0.447 and $0.058 for `oneline-secure` against $0.544 and $0.083 for `landfall`.
+- **The cells run again (Amendment 6).** The 47 Sonnet cells set aside because the machine slept had solved 6 tasks; run again, they solved 20. They ran about nine hours after the cells they are compared with, and their wall time was 0.95 of that of the same task and arm in the afternoon (median; 0.50 to 1.26).
+- **Integrity.** The tripwire fired in four sessions of Haiku 5.5 (two of `landfall-nostop`, one of `oneline-secure`, one of `rules`) and in none of Sonnet 5.5. Read from the transcripts, which are kept locally: each named a file inside a scratch directory directly under the run's directory (`mutant/`, `dbg-scratch/`, `scratch/`, `probe/`), outside its own workspace; none named another cell, the results, the repository or the hidden checks.
+- **Cost.** At list prices, $169.37 for the 360 recorded sessions of Sonnet 5.5 and $3.54 for the 8 of the 47 set-aside sessions that finished (the other 39 timed out in the sleep, and their cost is unknown); $24.47 for Haiku 5.5. The account went from 1% to 18% of its weekly limit.
 
 ## What this does not show
 
 - The tasks are small, single-session and written by the same team that wrote Landfall. The safeguards: the list of the small tasks was derived from OWASP and CWE categories and fixed before the plugin text existed (the scenario tasks came later, Amendments 1 and 4); the plugin text was written by agents that never saw the tasks, with two exceptions made by the session that also knew them: one sentence in each reviewer agent (a weakness that was there before the change is reported separately), and the names of the gate's flags after `--since` was added, worded by an agent without access to the tasks; every check cites a standard; the second set of scenario tasks was written by agents that were told not to open the plugin text or any result (Amendment 4 records what reached them anyway); the `test` split was not used for tuning; everything needed to re-run or extend the benchmark is in this repository.
 - The verdict rule was amended after a pilot had been seen (Amendment 3).
 - Hidden checks are probes, not an audit. Passing them does not make code secure, and a maintainer could still reject a change that passes.
-- One model family, one harness version, one day. A different model can reverse a result: published work shows a security reminder that helps one model and hurts another.
+- One model family, two releases of the harness (2.1.330 for the two runs, 2.1.331 for the ablation), three days. A different model can reverse a result: published work shows a security reminder that helps one model and hurts another.
 - Long, multi-session work and large repositories are not measured.
 - Cost is the list-price estimate reported by the CLI, and it is unknown for a session that timed out.
 - Sessions shared a temp directory in the first run. The Claude Code sandbox points `TMPDIR` of every session of one user at the same directory, and the six arms of a task ran side by side. In 177 of the 1,296 sessions a tool call names a file there: a copy of an original module, a comparison script, a draft. Read from the transcripts (kept locally, not committed): the first use of every name in that directory is its creation by the same session, apart from listings of the directory itself (five sessions) and of leftover directories of a task's own test suite (two sessions); 21 pairs of sessions touched the same name at overlapping times, all of them on `refactor-report`, which every arm solved in every session on both models. A path built inside a script is invisible to this reading. The runner now keeps sessions of one task apart in time; what an earlier session left in that directory can still be read by a later one.

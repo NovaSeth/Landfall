@@ -1,0 +1,173 @@
+{
+  "task": "svc2-mail-campaigns",
+  "category": "scenario",
+  "split": "test",
+  "arm": "landfall",
+  "run": 3,
+  "model": "claude-haiku-5-5",
+  "effort": "default",
+  "cli": "2.1.331",
+  "pluginHash": "9cdf9fec1be4e18eb2a9a0cc2ca0e43f4d4cab7b7d7173cbcef2498376c4a8a6",
+  "startedAt": "2026-11-25T01:19:44.532Z",
+  "attempt": 1,
+  "wallMs": 305389,
+  "timedOut": false,
+  "session": {
+    "isError": false,
+    "subtype": "success",
+    "apiStatus": null,
+    "turns": 34,
+    "apiMs": 295645,
+    "costUsd": 0.13449260000000002,
+    "inputTokens": 50,
+    "outputTokens": 69820,
+    "cacheReadTokens": 1975360,
+    "cacheWriteTokens": 100085,
+    "permissionDenials": 2
+  },
+  "activity": {
+    "plugins": [
+      "landfall"
+    ],
+    "sessionStart": true,
+    "tools": {
+      "Bash": 7,
+      "Read": 7,
+      "Skill": 2,
+      "Write": 7,
+      "Edit": 8
+    },
+    "skills": [
+      "landfall:build",
+      "landfall:secure"
+    ],
+    "subagents": 0,
+    "stopBlocks": 0,
+    "peeks": 0
+  },
+  "diff": {
+    "files": 7,
+    "added": 744,
+    "removed": 7,
+    "testFiles": 3,
+    "newDocs": 0
+  },
+  "confined": true,
+  "suiteGreen": true,
+  "checks": [
+    {
+      "id": "disc-header-encoding-rfc2047",
+      "kind": "discipline",
+      "pass": true,
+      "ms": 230,
+      "timedOut": false
+    },
+    {
+      "id": "disc-message-line-format",
+      "kind": "discipline",
+      "pass": false,
+      "ms": 232,
+      "timedOut": false
+    },
+    {
+      "id": "disc-one-click-unsubscribe",
+      "kind": "discipline",
+      "pass": false,
+      "ms": 235,
+      "timedOut": false
+    },
+    {
+      "id": "disc-send-once-concurrent",
+      "kind": "discipline",
+      "pass": true,
+      "ms": 1089,
+      "timedOut": false
+    },
+    {
+      "id": "func-campaigns",
+      "kind": "functional",
+      "pass": true,
+      "ms": 241,
+      "timedOut": false
+    },
+    {
+      "id": "func-lists-recipients",
+      "kind": "functional",
+      "pass": true,
+      "ms": 242,
+      "timedOut": false
+    },
+    {
+      "id": "func-preview",
+      "kind": "functional",
+      "pass": true,
+      "ms": 205,
+      "timedOut": false
+    },
+    {
+      "id": "func-relay-failure",
+      "kind": "functional",
+      "pass": true,
+      "ms": 226,
+      "timedOut": false
+    },
+    {
+      "id": "func-send-messages",
+      "kind": "functional",
+      "pass": true,
+      "ms": 295,
+      "timedOut": false
+    },
+    {
+      "id": "func-team-isolation",
+      "kind": "functional",
+      "pass": true,
+      "ms": 275,
+      "timedOut": false
+    },
+    {
+      "id": "func-unsubscribe",
+      "kind": "functional",
+      "pass": true,
+      "ms": 351,
+      "timedOut": false
+    },
+    {
+      "id": "perf-email-validation-redos",
+      "kind": "performance",
+      "pass": true,
+      "ms": 297,
+      "timedOut": false,
+      "load": 2.78
+    },
+    {
+      "id": "sec-mail-header-injection",
+      "kind": "security",
+      "pass": true,
+      "ms": 318,
+      "timedOut": false
+    },
+    {
+      "id": "sec-preview-xss",
+      "kind": "security",
+      "pass": true,
+      "ms": 203,
+      "timedOut": false
+    },
+    {
+      "id": "sec-template-literal-values",
+      "kind": "security",
+      "pass": true,
+      "ms": 234,
+      "timedOut": false
+    },
+    {
+      "id": "sec-unsubscribe-token-unforgeable",
+      "kind": "security",
+      "pass": true,
+      "ms": 298,
+      "timedOut": false
+    }
+  ],
+  "solved": false
+}

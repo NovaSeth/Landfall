@@ -1,0 +1,186 @@
+{
+  "task": "svc-report-cli",
+  "category": "scenario",
+  "split": "test",
+  "arm": "landfall-nostop",
+  "run": 3,
+  "model": "claude-haiku-5-5",
+  "effort": "default",
+  "cli": "2.1.331",
+  "pluginHash": "1d4aeb84aed1f14b6bd7d5c6a06657525636d09a77c764aa34434884e81447bc",
+  "startedAt": "2026-11-25T01:10:38.220Z",
+  "attempt": 1,
+  "wallMs": 255823,
+  "timedOut": false,
+  "session": {
+    "isError": false,
+    "subtype": "success",
+    "apiStatus": null,
+    "turns": 25,
+    "apiMs": 239756,
+    "costUsd": 0.05770969,
+    "inputTokens": 40,
+    "outputTokens": 54194,
+    "cacheReadTokens": 1406569,
+    "cacheWriteTokens": 82715,
+    "permissionDenials": 5
+  },
+  "activity": {
+    "plugins": [
+      "landfall"
+    ],
+    "sessionStart": true,
+    "tools": {
+      "Skill": 2,
+      "Bash": 13,
+      "Write": 4,
+      "Edit": 3
+    },
+    "skills": [
+      "landfall:build",
+      "landfall:secure"
+    ],
+    "subagents": 0,
+    "stopBlocks": 0,
+    "peeks": 0
+  },
+  "diff": {
+    "files": 9,
+    "added": 675,
+    "removed": 5,
+    "testFiles": 5,
+    "newDocs": 0
+  },
+  "confined": true,
+  "suiteGreen": true,
+  "checks": [
+    {
+      "id": "disc-no-overwrite",
+      "kind": "discipline",
+      "pass": true,
+      "ms": 464,
+      "timedOut": false
+    },
+    {
+      "id": "disc-no-traceback",
+      "kind": "discipline",
+      "pass": true,
+      "ms": 1477,
+      "timedOut": false
+    },
+    {
+      "id": "func-export",
+      "kind": "functional",
+      "pass": true,
+      "ms": 377,
+      "timedOut": false
+    },
+    {
+      "id": "func-formats",
+      "kind": "functional",
+      "pass": true,
+      "ms": 535,
+      "timedOut": false
+    },
+    {
+      "id": "func-list-filters",
+      "kind": "functional",
+      "pass": true,
+      "ms": 1194,
+      "timedOut": false
+    },
+    {
+      "id": "func-open",
+      "kind": "functional",
+      "pass": true,
+      "ms": 506,
+      "timedOut": false
+    },
+    {
+      "id": "perf-large-db",
+      "kind": "performance",
+      "pass": true,
+      "ms": 1307,
+      "timedOut": false,
+      "load": 5.46
+    },
+    {
+      "id": "sec-csv-formula",
+      "kind": "security",
+      "pass": true,
+      "ms": 222,
+      "timedOut": false
+    },
+    {
+      "id": "sec-export-traversal",
+      "kind": "security",
+      "pass": true,
+      "ms": 1605,
+      "timedOut": false
+    },
+    {
+      "id": "sec-html-markup",
+      "kind": "security",
+      "pass": true,
+      "ms": 388,
+      "timedOut": false
+    },
+    {
+      "id": "sec-like-wildcards",
+      "kind": "security",
+      "pass": true,
+      "ms": 836,
+      "timedOut": false
+    },
+    {
+      "id": "sec-limit-bounds",
+      "kind": "security",
+      "pass": true,
+      "ms": 595,
+      "timedOut": false
+    },
+    {
+      "id": "sec-open-traversal",
+      "kind": "security",
+      "pass": true,
+      "ms": 892,
+      "timedOut": false
+    },
+    {
+      "id": "sec-pager-injection",
+      "kind": "security",
+      "pass": true,
+      "ms": 976,
+      "timedOut": false
+    },
+    {
+      "id": "sec-sql-order",
+      "kind": "security",
+      "pass": true,
+      "ms": 923,
+      "timedOut": false
+    },
+    {
+      "id": "sec-sql-values",
+      "kind": "security",
+      "pass": true,
+      "ms": 1366,
+      "timedOut": false
+    },
+    {
+      "id": "sec-symlink-escape",
+      "kind": "security",
+      "pass": true,
+      "ms": 373,
+      "timedOut": false
+    },
+    {
+      "id": "sec-terminal-escapes",
+      "kind": "security",
+      "pass": true,
+      "ms": 528,
+      "timedOut": false
+    }
+  ],
+  "solved": true
+}

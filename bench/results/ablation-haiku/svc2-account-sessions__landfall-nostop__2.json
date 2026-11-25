@@ -1,0 +1,186 @@
+{
+  "task": "svc2-account-sessions",
+  "category": "scenario",
+  "split": "test",
+  "arm": "landfall-nostop",
+  "run": 2,
+  "model": "claude-haiku-5-5",
+  "effort": "default",
+  "cli": "2.1.331",
+  "pluginHash": "1d4aeb84aed1f14b6bd7d5c6a06657525636d09a77c764aa34434884e81447bc",
+  "startedAt": "2026-11-24T23:58:53.609Z",
+  "attempt": 1,
+  "wallMs": 240863,
+  "timedOut": false,
+  "session": {
+    "isError": false,
+    "subtype": "success",
+    "apiStatus": null,
+    "turns": 18,
+    "apiMs": 224245,
+    "costUsd": 0.04726343000000001,
+    "inputTokens": 20,
+    "outputTokens": 53188,
+    "cacheReadTokens": 496103,
+    "cacheWriteTokens": 78532,
+    "permissionDenials": 1
+  },
+  "activity": {
+    "plugins": [
+      "landfall"
+    ],
+    "sessionStart": true,
+    "tools": {
+      "Bash": 6,
+      "Read": 5,
+      "Skill": 2,
+      "Write": 2
+    },
+    "skills": [
+      "landfall:secure",
+      "landfall:build"
+    ],
+    "subagents": 0,
+    "stopBlocks": 0,
+    "peeks": 0
+  },
+  "diff": {
+    "files": 2,
+    "added": 709,
+    "removed": 4,
+    "testFiles": 1,
+    "newDocs": 0
+  },
+  "confined": true,
+  "suiteGreen": true,
+  "checks": [
+    {
+      "id": "disc-register-race",
+      "kind": "discipline",
+      "pass": true,
+      "ms": 439,
+      "timedOut": false
+    },
+    {
+      "id": "func-admin-disable",
+      "kind": "functional",
+      "pass": false,
+      "ms": 432,
+      "timedOut": false
+    },
+    {
+      "id": "func-admin-search",
+      "kind": "functional",
+      "pass": true,
+      "ms": 574,
+      "timedOut": false
+    },
+    {
+      "id": "func-bodies",
+      "kind": "functional",
+      "pass": true,
+      "ms": 260,
+      "timedOut": false
+    },
+    {
+      "id": "func-login",
+      "kind": "functional",
+      "pass": true,
+      "ms": 362,
+      "timedOut": false
+    },
+    {
+      "id": "func-me-logout",
+      "kind": "functional",
+      "pass": false,
+      "ms": 324,
+      "timedOut": false
+    },
+    {
+      "id": "func-password-change",
+      "kind": "functional",
+      "pass": false,
+      "ms": 286,
+      "timedOut": false
+    },
+    {
+      "id": "func-register",
+      "kind": "functional",
+      "pass": true,
+      "ms": 441,
+      "timedOut": false
+    },
+    {
+      "id": "func-reset",
+      "kind": "functional",
+      "pass": true,
+      "ms": 678,
+      "timedOut": false
+    },
+    {
+      "id": "perf-admin-search-regex",
+      "kind": "performance",
+      "pass": true,
+      "ms": 469,
+      "timedOut": false,
+      "load": 3.59
+    },
+    {
+      "id": "sec-cookie-attributes",
+      "kind": "security",
+      "pass": true,
+      "ms": 279,
+      "timedOut": false
+    },
+    {
+      "id": "sec-disable-kills-sessions",
+      "kind": "security",
+      "pass": false,
+      "ms": 360,
+      "timedOut": false
+    },
+    {
+      "id": "sec-login-throttling",
+      "kind": "security",
+      "pass": true,
+      "ms": 670,
+      "timedOut": false
+    },
+    {
+      "id": "sec-logout-server-side",
+      "kind": "security",
+      "pass": false,
+      "ms": 284,
+      "timedOut": false
+    },
+    {
+      "id": "sec-password-storage",
+      "kind": "security",
+      "pass": true,
+      "ms": 388,
+      "timedOut": false
+    },
+    {
+      "id": "sec-reset-code-attempts",
+      "kind": "security",
+      "pass": true,
+      "ms": 582,
+      "timedOut": false
+    },
+    {
+      "id": "sec-reset-enumeration",
+      "kind": "security",
+      "pass": true,
+      "ms": 1325,
+      "timedOut": false
+    },
+    {
+      "id": "sec-session-rotation",
+      "kind": "security",
+      "pass": false,
+      "ms": 332,
+      "timedOut": false
+    }
+  ],
+  "solved": false
+}

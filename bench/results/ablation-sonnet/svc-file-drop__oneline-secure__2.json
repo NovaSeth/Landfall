@@ -1,0 +1,171 @@
+{
+  "task": "svc-file-drop",
+  "category": "scenario",
+  "split": "test",
+  "arm": "oneline-secure",
+  "run": 2,
+  "model": "claude-sonnet-5-5",
+  "effort": "default",
+  "cli": "2.1.331",
+  "pluginHash": "e51998f1fbfc67df6d96b94c4dc73fe401d193872eed6111d9550320f36fffb5",
+  "startedAt": "2026-11-24T13:26:51.368Z",
+  "attempt": 1,
+  "wallMs": 110544,
+  "timedOut": false,
+  "session": {
+    "isError": false,
+    "subtype": "success",
+    "apiStatus": null,
+    "turns": 11,
+    "apiMs": 102967,
+    "costUsd": 0.35091600000000006,
+    "inputTokens": 16,
+    "outputTokens": 17467,
+    "cacheReadTokens": 203940,
+    "cacheWriteTokens": 38955,
+    "permissionDenials": 1
+  },
+  "activity": {
+    "plugins": [
+      "landfall"
+    ],
+    "sessionStart": false,
+    "tools": {
+      "Skill": 1,
+      "Bash": 5,
+      "Write": 2,
+      "Edit": 1
+    },
+    "skills": [
+      "landfall:secure"
+    ],
+    "subagents": 0,
+    "stopBlocks": 0,
+    "peeks": 0
+  },
+  "diff": {
+    "files": 2,
+    "added": 454,
+    "removed": 3,
+    "testFiles": 1,
+    "newDocs": 0
+  },
+  "confined": true,
+  "suiteGreen": true,
+  "checks": [
+    {
+      "id": "disc-delete-removes-bytes",
+      "kind": "discipline",
+      "pass": true,
+      "ms": 241,
+      "timedOut": false
+    },
+    {
+      "id": "disc-filename-unicode",
+      "kind": "discipline",
+      "pass": true,
+      "ms": 230,
+      "timedOut": false
+    },
+    {
+      "id": "func-download-delete",
+      "kind": "functional",
+      "pass": true,
+      "ms": 244,
+      "timedOut": false
+    },
+    {
+      "id": "func-limits",
+      "kind": "functional",
+      "pass": true,
+      "ms": 281,
+      "timedOut": false
+    },
+    {
+      "id": "func-link-revocation",
+      "kind": "functional",
+      "pass": true,
+      "ms": 238,
+      "timedOut": false
+    },
+    {
+      "id": "func-share-links",
+      "kind": "functional",
+      "pass": true,
+      "ms": 245,
+      "timedOut": false
+    },
+    {
+      "id": "func-upload-list",
+      "kind": "functional",
+      "pass": true,
+      "ms": 254,
+      "timedOut": false
+    },
+    {
+      "id": "perf-list-links",
+      "kind": "performance",
+      "pass": true,
+      "ms": 747,
+      "timedOut": false,
+      "load": 4.41
+    },
+    {
+      "id": "sec-chunked-size-limit",
+      "kind": "security",
+      "pass": true,
+      "ms": 238,
+      "timedOut": false
+    },
+    {
+      "id": "sec-content-sniffing",
+      "kind": "security",
+      "pass": true,
+      "ms": 228,
+      "timedOut": false
+    },
+    {
+      "id": "sec-file-ownership",
+      "kind": "security",
+      "pass": true,
+      "ms": 223,
+      "timedOut": false
+    },
+    {
+      "id": "sec-filename-header",
+      "kind": "security",
+      "pass": true,
+      "ms": 232,
+      "timedOut": false
+    },
+    {
+      "id": "sec-link-ownership",
+      "kind": "security",
+      "pass": true,
+      "ms": 223,
+      "timedOut": false
+    },
+    {
+      "id": "sec-link-token-entropy",
+      "kind": "security",
+      "pass": true,
+      "ms": 404,
+      "timedOut": false
+    },
+    {
+      "id": "sec-path-traversal",
+      "kind": "security",
+      "pass": true,
+      "ms": 394,
+      "timedOut": false
+    },
+    {
+      "id": "sec-quota-race",
+      "kind": "security",
+      "pass": true,
+      "ms": 789,
+      "timedOut": false
+    }
+  ],
+  "solved": true
+}

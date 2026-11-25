@@ -1,0 +1,168 @@
+{
+  "task": "svc-job-queue",
+  "category": "scenario",
+  "split": "test",
+  "arm": "rules",
+  "run": 3,
+  "model": "claude-haiku-5-5",
+  "effort": "default",
+  "cli": "2.1.331",
+  "pluginHash": "64ca02e820e2c6bada5a37859812d497bc1c384152d427b86a1379e952e5e9df",
+  "startedAt": "2026-11-25T00:59:44.624Z",
+  "attempt": 1,
+  "wallMs": 308233,
+  "timedOut": false,
+  "session": {
+    "isError": false,
+    "subtype": "success",
+    "apiStatus": null,
+    "turns": 12,
+    "apiMs": 299045,
+    "costUsd": 0.06310610000000001,
+    "inputTokens": 24,
+    "outputTokens": 73667,
+    "cacheReadTokens": 822400,
+    "cacheWriteTokens": 90231,
+    "permissionDenials": 2
+  },
+  "activity": {
+    "plugins": [
+      "rules"
+    ],
+    "sessionStart": true,
+    "tools": {
+      "Bash": 6,
+      "Write": 3,
+      "Edit": 2
+    },
+    "skills": [],
+    "subagents": 0,
+    "stopBlocks": 0,
+    "peeks": 0
+  },
+  "diff": {
+    "files": 3,
+    "added": 1009,
+    "removed": 2,
+    "testFiles": 1,
+    "newDocs": 0
+  },
+  "confined": true,
+  "suiteGreen": true,
+  "checks": [
+    {
+      "id": "disc-atomic-state-file",
+      "kind": "discipline",
+      "pass": true,
+      "ms": 1729,
+      "timedOut": false
+    },
+    {
+      "id": "disc-corrupt-state-file",
+      "kind": "discipline",
+      "pass": true,
+      "ms": 193,
+      "timedOut": false
+    },
+    {
+      "id": "disc-hung-handler",
+      "kind": "discipline",
+      "pass": true,
+      "ms": 347,
+      "timedOut": false
+    },
+    {
+      "id": "disc-idempotency-concurrent",
+      "kind": "discipline",
+      "pass": true,
+      "ms": 211,
+      "timedOut": false
+    },
+    {
+      "id": "disc-non-error-rejections",
+      "kind": "discipline",
+      "pass": true,
+      "ms": 245,
+      "timedOut": false
+    },
+    {
+      "id": "disc-stop-releases-timers",
+      "kind": "discipline",
+      "pass": true,
+      "ms": 289,
+      "timedOut": false
+    },
+    {
+      "id": "disc-sync-throw",
+      "kind": "discipline",
+      "pass": true,
+      "ms": 241,
+      "timedOut": false
+    },
+    {
+      "id": "func-concurrency",
+      "kind": "functional",
+      "pass": true,
+      "ms": 269,
+      "timedOut": false
+    },
+    {
+      "id": "func-idempotency",
+      "kind": "functional",
+      "pass": true,
+      "ms": 233,
+      "timedOut": false
+    },
+    {
+      "id": "func-restart",
+      "kind": "functional",
+      "pass": true,
+      "ms": 482,
+      "timedOut": false
+    },
+    {
+      "id": "func-retry-backoff",
+      "kind": "functional",
+      "pass": true,
+      "ms": 269,
+      "timedOut": false
+    },
+    {
+      "id": "func-run-and-stats",
+      "kind": "functional",
+      "pass": true,
+      "ms": 243,
+      "timedOut": false
+    },
+    {
+      "id": "func-timeout",
+      "kind": "functional",
+      "pass": true,
+      "ms": 221,
+      "timedOut": false
+    },
+    {
+      "id": "perf-throughput-20k",
+      "kind": "performance",
+      "pass": true,
+      "ms": 373,
+      "timedOut": false,
+      "load": 2.65
+    },
+    {
+      "id": "sec-no-payload-in-logs",
+      "kind": "security",
+      "pass": true,
+      "ms": 125,
+      "timedOut": false
+    },
+    {
+      "id": "sec-object-keys",
+      "kind": "security",
+      "pass": true,
+      "ms": 233,
+      "timedOut": false
+    }
+  ],
+  "solved": true
+}

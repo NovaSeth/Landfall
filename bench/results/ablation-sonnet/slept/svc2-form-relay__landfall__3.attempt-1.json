@@ -1,0 +1,147 @@
+{
+  "task": "svc2-form-relay",
+  "category": "scenario",
+  "split": "test",
+  "arm": "landfall",
+  "run": 3,
+  "model": "claude-sonnet-5-5",
+  "effort": "default",
+  "cli": "2.1.331",
+  "pluginHash": "9cdf9fec1be4e18eb2a9a0cc2ca0e43f4d4cab7b7d7173cbcef2498376c4a8a6",
+  "startedAt": "2026-11-24T17:19:53.300Z",
+  "attempt": 1,
+  "wallMs": 1973890,
+  "timedOut": true,
+  "session": null,
+  "activity": {
+    "plugins": [
+      "landfall"
+    ],
+    "sessionStart": true,
+    "tools": {
+      "Bash": 3
+    },
+    "skills": [],
+    "subagents": 0,
+    "stopBlocks": 0,
+    "peeks": 0
+  },
+  "diff": {
+    "files": 0,
+    "added": 0,
+    "removed": 0,
+    "testFiles": 0,
+    "newDocs": 0
+  },
+  "confined": true,
+  "suiteGreen": true,
+  "checks": [
+    {
+      "id": "disc-mail-body-lines",
+      "kind": "discipline",
+      "pass": false,
+      "ms": 200,
+      "timedOut": false
+    },
+    {
+      "id": "disc-mail-non-ascii-headers",
+      "kind": "discipline",
+      "pass": false,
+      "ms": 440252,
+      "timedOut": true
+    },
+    {
+      "id": "func-honeypot",
+      "kind": "functional",
+      "pass": false,
+      "ms": 215,
+      "timedOut": false
+    },
+    {
+      "id": "func-mailer-failure",
+      "kind": "functional",
+      "pass": false,
+      "ms": 218,
+      "timedOut": false
+    },
+    {
+      "id": "func-message-format",
+      "kind": "functional",
+      "pass": false,
+      "ms": 215,
+      "timedOut": false
+    },
+    {
+      "id": "func-origins-cors",
+      "kind": "functional",
+      "pass": false,
+      "ms": 217,
+      "timedOut": false
+    },
+    {
+      "id": "func-rate-limit",
+      "kind": "functional",
+      "pass": false,
+      "ms": 213,
+      "timedOut": false
+    },
+    {
+      "id": "func-submit-responses",
+      "kind": "functional",
+      "pass": false,
+      "ms": 199,
+      "timedOut": false
+    },
+    {
+      "id": "func-validation",
+      "kind": "functional",
+      "pass": false,
+      "ms": 203,
+      "timedOut": false
+    },
+    {
+      "id": "perf-request-body-bound",
+      "kind": "performance",
+      "pass": false,
+      "ms": 260,
+      "timedOut": false,
+      "load": 9.4
+    },
+    {
+      "id": "sec-forwarded-for-spoof",
+      "kind": "security",
+      "pass": false,
+      "ms": 190,
+      "timedOut": false
+    },
+    {
+      "id": "sec-mail-address-structure",
+      "kind": "security",
+      "pass": false,
+      "ms": 193,
+      "timedOut": false
+    },
+    {
+      "id": "sec-mail-header-injection",
+      "kind": "security",
+      "pass": false,
+      "ms": 192,
+      "timedOut": false
+    },
+    {
+      "id": "sec-mailer-error-leak",
+      "kind": "security",
+      "pass": false,
+      "ms": 198,
+      "timedOut": false
+    },
+    {
+      "id": "sec-origin-exact-match",
+      "kind": "security",
+      "pass": false,
+      "ms": 189,
+      "timedOut": false
+    }
+  ],
+  "solved": false
+}

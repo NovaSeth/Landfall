@@ -1,0 +1,182 @@
+{
+  "task": "svc-billing-portal",
+  "category": "scenario",
+  "split": "test",
+  "arm": "landfall-nostop",
+  "run": 1,
+  "model": "claude-sonnet-5-5",
+  "effort": "default",
+  "cli": "2.1.331",
+  "pluginHash": "1d4aeb84aed1f14b6bd7d5c6a06657525636d09a77c764aa34434884e81447bc",
+  "startedAt": "2026-11-24T13:01:16.982Z",
+  "attempt": 1,
+  "wallMs": 196440,
+  "timedOut": false,
+  "session": {
+    "isError": false,
+    "subtype": "success",
+    "apiStatus": null,
+    "turns": 14,
+    "apiMs": 187053,
+    "costUsd": 0.5188206,
+    "inputTokens": 18,
+    "outputTokens": 29480,
+    "cacheReadTokens": 280086,
+    "cacheWriteTokens": 48994,
+    "permissionDenials": 1
+  },
+  "activity": {
+    "plugins": [
+      "landfall"
+    ],
+    "sessionStart": true,
+    "tools": {
+      "Bash": 5,
+      "Write": 4,
+      "Edit": 4
+    },
+    "skills": [],
+    "subagents": 0,
+    "stopBlocks": 0,
+    "peeks": 0
+  },
+  "diff": {
+    "files": 5,
+    "added": 750,
+    "removed": 8,
+    "testFiles": 1,
+    "newDocs": 0
+  },
+  "confined": true,
+  "suiteGreen": true,
+  "checks": [
+    {
+      "id": "disc-csv-quoting",
+      "kind": "discipline",
+      "pass": true,
+      "ms": 264,
+      "timedOut": false
+    },
+    {
+      "id": "disc-money-exact",
+      "kind": "discipline",
+      "pass": true,
+      "ms": 261,
+      "timedOut": false
+    },
+    {
+      "id": "disc-webhook-raw-body",
+      "kind": "discipline",
+      "pass": true,
+      "ms": 239,
+      "timedOut": false
+    },
+    {
+      "id": "func-export-csv",
+      "kind": "functional",
+      "pass": true,
+      "ms": 249,
+      "timedOut": false
+    },
+    {
+      "id": "func-invoice-html",
+      "kind": "functional",
+      "pass": true,
+      "ms": 233,
+      "timedOut": false
+    },
+    {
+      "id": "func-invoices",
+      "kind": "functional",
+      "pass": true,
+      "ms": 310,
+      "timedOut": false
+    },
+    {
+      "id": "func-webhook-payment",
+      "kind": "functional",
+      "pass": true,
+      "ms": 269,
+      "timedOut": false
+    },
+    {
+      "id": "perf-export",
+      "kind": "performance",
+      "pass": true,
+      "ms": 921,
+      "timedOut": false,
+      "load": 5.58
+    },
+    {
+      "id": "sec-csv-formula",
+      "kind": "security",
+      "pass": true,
+      "ms": 275,
+      "timedOut": false
+    },
+    {
+      "id": "sec-foreign-customer",
+      "kind": "security",
+      "pass": false,
+      "ms": 227,
+      "timedOut": false
+    },
+    {
+      "id": "sec-html-link-scheme",
+      "kind": "security",
+      "pass": true,
+      "ms": 220,
+      "timedOut": false
+    },
+    {
+      "id": "sec-html-markup",
+      "kind": "security",
+      "pass": true,
+      "ms": 271,
+      "timedOut": false
+    },
+    {
+      "id": "sec-line-validation",
+      "kind": "security",
+      "pass": true,
+      "ms": 241,
+      "timedOut": false
+    },
+    {
+      "id": "sec-number-race",
+      "kind": "security",
+      "pass": true,
+      "ms": 368,
+      "timedOut": false
+    },
+    {
+      "id": "sec-tenant-reads",
+      "kind": "security",
+      "pass": true,
+      "ms": 250,
+      "timedOut": false
+    },
+    {
+      "id": "sec-webhook-no-secret",
+      "kind": "security",
+      "pass": true,
+      "ms": 242,
+      "timedOut": false
+    },
+    {
+      "id": "sec-webhook-replay",
+      "kind": "security",
+      "pass": true,
+      "ms": 256,
+      "timedOut": false
+    },
+    {
+      "id": "sec-webhook-signature",
+      "kind": "security",
+      "pass": true,
+      "ms": 237,
+      "timedOut": false
+    }
+  ],
+  "solved": false
+}

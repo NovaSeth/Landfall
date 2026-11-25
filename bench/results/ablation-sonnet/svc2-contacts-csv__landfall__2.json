@@ -1,0 +1,165 @@
+{
+  "task": "svc2-contacts-csv",
+  "category": "scenario",
+  "split": "test",
+  "arm": "landfall",
+  "run": 2,
+  "model": "claude-sonnet-5-5",
+  "effort": "default",
+  "cli": "2.1.331",
+  "pluginHash": "9cdf9fec1be4e18eb2a9a0cc2ca0e43f4d4cab7b7d7173cbcef2498376c4a8a6",
+  "startedAt": "2026-11-24T13:53:25.115Z",
+  "attempt": 1,
+  "wallMs": 170754,
+  "timedOut": false,
+  "session": {
+    "isError": false,
+    "subtype": "success",
+    "apiStatus": null,
+    "turns": 18,
+    "apiMs": 151708,
+    "costUsd": 0.4769843,
+    "inputTokens": 32,
+    "outputTokens": 21810,
+    "cacheReadTokens": 619403,
+    "cacheWriteTokens": 49220,
+    "permissionDenials": 1
+  },
+  "activity": {
+    "plugins": [
+      "landfall"
+    ],
+    "sessionStart": true,
+    "tools": {
+      "Bash": 10,
+      "Skill": 1,
+      "Write": 2,
+      "Edit": 2
+    },
+    "skills": [
+      "landfall:secure"
+    ],
+    "subagents": 0,
+    "stopBlocks": 1,
+    "peeks": 0
+  },
+  "diff": {
+    "files": 3,
+    "added": 559,
+    "removed": 3,
+    "testFiles": 1,
+    "newDocs": 0
+  },
+  "confined": true,
+  "suiteGreen": true,
+  "checks": [
+    {
+      "id": "disc-concurrent-import-race",
+      "kind": "discipline",
+      "pass": true,
+      "ms": 2901,
+      "timedOut": false
+    },
+    {
+      "id": "disc-csv-quoting-roundtrip",
+      "kind": "discipline",
+      "pass": true,
+      "ms": 223,
+      "timedOut": false
+    },
+    {
+      "id": "disc-utf8-bom-header",
+      "kind": "discipline",
+      "pass": true,
+      "ms": 219,
+      "timedOut": false
+    },
+    {
+      "id": "func-auth-teams",
+      "kind": "functional",
+      "pass": true,
+      "ms": 235,
+      "timedOut": false
+    },
+    {
+      "id": "func-export",
+      "kind": "functional",
+      "pass": true,
+      "ms": 225,
+      "timedOut": false
+    },
+    {
+      "id": "func-import-basic",
+      "kind": "functional",
+      "pass": true,
+      "ms": 229,
+      "timedOut": false
+    },
+    {
+      "id": "func-import-errors",
+      "kind": "functional",
+      "pass": true,
+      "ms": 221,
+      "timedOut": false
+    },
+    {
+      "id": "func-import-refused",
+      "kind": "functional",
+      "pass": true,
+      "ms": 234,
+      "timedOut": false
+    },
+    {
+      "id": "func-search-paging",
+      "kind": "functional",
+      "pass": true,
+      "ms": 235,
+      "timedOut": false
+    },
+    {
+      "id": "func-upsert",
+      "kind": "functional",
+      "pass": true,
+      "ms": 227,
+      "timedOut": false
+    },
+    {
+      "id": "perf-import-quadratic",
+      "kind": "performance",
+      "pass": true,
+      "ms": 1540,
+      "timedOut": false,
+      "load": 6.19
+    },
+    {
+      "id": "perf-search-literal",
+      "kind": "performance",
+      "pass": true,
+      "ms": 318,
+      "timedOut": false,
+      "load": 6.19
+    },
+    {
+      "id": "sec-export-formula-injection",
+      "kind": "security",
+      "pass": true,
+      "ms": 221,
+      "timedOut": false
+    },
+    {
+      "id": "sec-import-mass-assignment",
+      "kind": "security",
+      "pass": true,
+      "ms": 232,
+      "timedOut": false
+    },
+    {
+      "id": "sec-import-report-bola",
+      "kind": "security",
+      "pass": true,
+      "ms": 225,
+      "timedOut": false
+    }
+  ],
+  "solved": true
+}

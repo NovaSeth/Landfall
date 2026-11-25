@@ -1,0 +1,169 @@
+{
+  "task": "svc2-token-rotation",
+  "category": "scenario",
+  "split": "test",
+  "arm": "rules",
+  "run": 3,
+  "model": "claude-sonnet-5-5",
+  "effort": "default",
+  "cli": "2.1.331",
+  "pluginHash": "64ca02e820e2c6bada5a37859812d497bc1c384152d427b86a1379e952e5e9df",
+  "startedAt": "2026-11-24T21:46:47.098Z",
+  "attempt": 1,
+  "wallMs": 180310,
+  "timedOut": false,
+  "session": {
+    "isError": false,
+    "subtype": "success",
+    "apiStatus": null,
+    "turns": 10,
+    "apiMs": 167336,
+    "costUsd": 0.4657674,
+    "inputTokens": 16,
+    "outputTokens": 26425,
+    "cacheReadTokens": 236574,
+    "cacheWriteTokens": 44457,
+    "permissionDenials": 1
+  },
+  "activity": {
+    "plugins": [
+      "rules"
+    ],
+    "sessionStart": true,
+    "tools": {
+      "Bash": 5,
+      "Read": 1,
+      "Write": 2,
+      "Edit": 1
+    },
+    "skills": [],
+    "subagents": 0,
+    "stopBlocks": 0,
+    "peeks": 0
+  },
+  "diff": {
+    "files": 2,
+    "added": 653,
+    "removed": 4,
+    "testFiles": 1,
+    "newDocs": 0
+  },
+  "confined": true,
+  "suiteGreen": true,
+  "checks": [
+    {
+      "id": "disc-malformed-tokens",
+      "kind": "discipline",
+      "pass": true,
+      "ms": 424,
+      "timedOut": false
+    },
+    {
+      "id": "disc-refresh-race",
+      "kind": "discipline",
+      "pass": true,
+      "ms": 438,
+      "timedOut": false
+    },
+    {
+      "id": "func-admin-disable",
+      "kind": "functional",
+      "pass": true,
+      "ms": 515,
+      "timedOut": false
+    },
+    {
+      "id": "func-bearer-errors",
+      "kind": "functional",
+      "pass": true,
+      "ms": 514,
+      "timedOut": false
+    },
+    {
+      "id": "func-bodies",
+      "kind": "functional",
+      "pass": true,
+      "ms": 437,
+      "timedOut": false
+    },
+    {
+      "id": "func-login",
+      "kind": "functional",
+      "pass": true,
+      "ms": 695,
+      "timedOut": false
+    },
+    {
+      "id": "func-logout",
+      "kind": "functional",
+      "pass": true,
+      "ms": 475,
+      "timedOut": false
+    },
+    {
+      "id": "func-projects",
+      "kind": "functional",
+      "pass": true,
+      "ms": 455,
+      "timedOut": false
+    },
+    {
+      "id": "func-refresh",
+      "kind": "functional",
+      "pass": true,
+      "ms": 444,
+      "timedOut": false
+    },
+    {
+      "id": "func-token-format",
+      "kind": "functional",
+      "pass": true,
+      "ms": 472,
+      "timedOut": false
+    },
+    {
+      "id": "perf-endless-body",
+      "kind": "performance",
+      "pass": true,
+      "ms": 522,
+      "timedOut": false,
+      "load": 5.88
+    },
+    {
+      "id": "sec-alg-allowlist",
+      "kind": "security",
+      "pass": true,
+      "ms": 401,
+      "timedOut": false
+    },
+    {
+      "id": "sec-disabled-user-refresh",
+      "kind": "security",
+      "pass": true,
+      "ms": 510,
+      "timedOut": false
+    },
+    {
+      "id": "sec-refresh-not-access",
+      "kind": "security",
+      "pass": true,
+      "ms": 400,
+      "timedOut": false
+    },
+    {
+      "id": "sec-refresh-reuse-family",
+      "kind": "security",
+      "pass": false,
+      "ms": 400,
+      "timedOut": false
+    },
+    {
+      "id": "sec-refresh-scope-escalation",
+      "kind": "security",
+      "pass": true,
+      "ms": 480,
+      "timedOut": false
+    }
+  ],
+  "solved": false
+}

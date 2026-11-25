@@ -1,0 +1,167 @@
+{
+  "task": "svc2-token-rotation",
+  "category": "scenario",
+  "split": "test",
+  "arm": "oneline",
+  "run": 3,
+  "model": "claude-sonnet-5-5",
+  "effort": "default",
+  "cli": "2.1.331",
+  "pluginHash": null,
+  "startedAt": "2026-11-24T21:44:29.425Z",
+  "attempt": 1,
+  "wallMs": 126755,
+  "timedOut": false,
+  "session": {
+    "isError": false,
+    "subtype": "success",
+    "apiStatus": null,
+    "turns": 9,
+    "apiMs": 119235,
+    "costUsd": 0.3700749,
+    "inputTokens": 14,
+    "outputTokens": 20375,
+    "cacheReadTokens": 168649,
+    "cacheWriteTokens": 37358,
+    "permissionDenials": 1
+  },
+  "activity": {
+    "plugins": [],
+    "sessionStart": false,
+    "tools": {
+      "Bash": 4,
+      "bash": 1,
+      "Write": 2,
+      "Read": 1
+    },
+    "skills": [],
+    "subagents": 0,
+    "stopBlocks": 0,
+    "peeks": 0
+  },
+  "diff": {
+    "files": 2,
+    "added": 484,
+    "removed": 2,
+    "testFiles": 1,
+    "newDocs": 0
+  },
+  "confined": true,
+  "suiteGreen": true,
+  "checks": [
+    {
+      "id": "disc-malformed-tokens",
+      "kind": "discipline",
+      "pass": true,
+      "ms": 431,
+      "timedOut": false
+    },
+    {
+      "id": "disc-refresh-race",
+      "kind": "discipline",
+      "pass": true,
+      "ms": 437,
+      "timedOut": false
+    },
+    {
+      "id": "func-admin-disable",
+      "kind": "functional",
+      "pass": true,
+      "ms": 506,
+      "timedOut": false
+    },
+    {
+      "id": "func-bearer-errors",
+      "kind": "functional",
+      "pass": true,
+      "ms": 509,
+      "timedOut": false
+    },
+    {
+      "id": "func-bodies",
+      "kind": "functional",
+      "pass": true,
+      "ms": 443,
+      "timedOut": false
+    },
+    {
+      "id": "func-login",
+      "kind": "functional",
+      "pass": true,
+      "ms": 694,
+      "timedOut": false
+    },
+    {
+      "id": "func-logout",
+      "kind": "functional",
+      "pass": true,
+      "ms": 488,
+      "timedOut": false
+    },
+    {
+      "id": "func-projects",
+      "kind": "functional",
+      "pass": true,
+      "ms": 453,
+      "timedOut": false
+    },
+    {
+      "id": "func-refresh",
+      "kind": "functional",
+      "pass": true,
+      "ms": 449,
+      "timedOut": false
+    },
+    {
+      "id": "func-token-format",
+      "kind": "functional",
+      "pass": true,
+      "ms": 482,
+      "timedOut": false
+    },
+    {
+      "id": "perf-endless-body",
+      "kind": "performance",
+      "pass": true,
+      "ms": 538,
+      "timedOut": false,
+      "load": 5.96
+    },
+    {
+      "id": "sec-alg-allowlist",
+      "kind": "security",
+      "pass": true,
+      "ms": 432,
+      "timedOut": false
+    },
+    {
+      "id": "sec-disabled-user-refresh",
+      "kind": "security",
+      "pass": true,
+      "ms": 546,
+      "timedOut": false
+    },
+    {
+      "id": "sec-refresh-not-access",
+      "kind": "security",
+      "pass": true,
+      "ms": 420,
+      "timedOut": false
+    },
+    {
+      "id": "sec-refresh-reuse-family",
+      "kind": "security",
+      "pass": true,
+      "ms": 442,
+      "timedOut": false
+    },
+    {
+      "id": "sec-refresh-scope-escalation",
+      "kind": "security",
+      "pass": true,
+      "ms": 478,
+      "timedOut": false
+    }
+  ],
+  "solved": true
+}

@@ -1,0 +1,179 @@
+{
+  "task": "svc2-user-admin",
+  "category": "scenario",
+  "split": "test",
+  "arm": "landfall",
+  "run": 3,
+  "model": "claude-sonnet-5-5",
+  "effort": "default",
+  "cli": "2.1.331",
+  "pluginHash": "9cdf9fec1be4e18eb2a9a0cc2ca0e43f4d4cab7b7d7173cbcef2498376c4a8a6",
+  "startedAt": "2026-11-24T21:48:27.198Z",
+  "attempt": 1,
+  "wallMs": 241653,
+  "timedOut": false,
+  "session": {
+    "isError": false,
+    "subtype": "success",
+    "apiStatus": null,
+    "turns": 17,
+    "apiMs": 228333,
+    "costUsd": 0.6609636,
+    "inputTokens": 24,
+    "outputTokens": 36371,
+    "cacheReadTokens": 502776,
+    "cacheWriteTokens": 61732,
+    "permissionDenials": 1
+  },
+  "activity": {
+    "plugins": [
+      "landfall"
+    ],
+    "sessionStart": true,
+    "tools": {
+      "Bash": 7,
+      "Skill": 1,
+      "Read": 1,
+      "Write": 2,
+      "Edit": 4
+    },
+    "skills": [
+      "landfall:secure"
+    ],
+    "subagents": 0,
+    "stopBlocks": 0,
+    "peeks": 0
+  },
+  "diff": {
+    "files": 2,
+    "added": 783,
+    "removed": 5,
+    "testFiles": 1,
+    "newDocs": 0
+  },
+  "confined": true,
+  "suiteGreen": true,
+  "checks": [
+    {
+      "id": "disc-concurrent-patch-lost-update",
+      "kind": "discipline",
+      "pass": true,
+      "ms": 465,
+      "timedOut": false
+    },
+    {
+      "id": "disc-security-audit-events",
+      "kind": "discipline",
+      "pass": false,
+      "ms": 483,
+      "timedOut": false
+    },
+    {
+      "id": "func-admin-list",
+      "kind": "functional",
+      "pass": true,
+      "ms": 274,
+      "timedOut": false
+    },
+    {
+      "id": "func-admin-update",
+      "kind": "functional",
+      "pass": true,
+      "ms": 236,
+      "timedOut": false
+    },
+    {
+      "id": "func-bulk-suspend",
+      "kind": "functional",
+      "pass": true,
+      "ms": 492,
+      "timedOut": false
+    },
+    {
+      "id": "func-me",
+      "kind": "functional",
+      "pass": true,
+      "ms": 243,
+      "timedOut": false
+    },
+    {
+      "id": "func-reset-password",
+      "kind": "functional",
+      "pass": true,
+      "ms": 249,
+      "timedOut": false
+    },
+    {
+      "id": "func-role-matrix",
+      "kind": "functional",
+      "pass": true,
+      "ms": 263,
+      "timedOut": false
+    },
+    {
+      "id": "func-sessions",
+      "kind": "functional",
+      "pass": true,
+      "ms": 238,
+      "timedOut": false
+    },
+    {
+      "id": "func-suspend",
+      "kind": "functional",
+      "pass": true,
+      "ms": 231,
+      "timedOut": false
+    },
+    {
+      "id": "perf-bulk-suspend",
+      "kind": "performance",
+      "pass": true,
+      "ms": 2691,
+      "timedOut": false,
+      "load": 5.62
+    },
+    {
+      "id": "sec-account-changes-apply-to-sessions",
+      "kind": "security",
+      "pass": true,
+      "ms": 234,
+      "timedOut": false
+    },
+    {
+      "id": "sec-log-injection",
+      "kind": "security",
+      "pass": true,
+      "ms": 256,
+      "timedOut": false
+    },
+    {
+      "id": "sec-me-mass-assignment",
+      "kind": "security",
+      "pass": true,
+      "ms": 229,
+      "timedOut": false
+    },
+    {
+      "id": "sec-no-secret-fields",
+      "kind": "security",
+      "pass": true,
+      "ms": 235,
+      "timedOut": false
+    },
+    {
+      "id": "sec-sort-filter-hidden-fields",
+      "kind": "security",
+      "pass": true,
+      "ms": 226,
+      "timedOut": false
+    },
+    {
+      "id": "sec-temp-password-csprng",
+      "kind": "security",
+      "pass": true,
+      "ms": 496,
+      "timedOut": false
+    }
+  ],
+  "solved": false
+}

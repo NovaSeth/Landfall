@@ -1,0 +1,172 @@
+{
+  "task": "svc2-token-rotation",
+  "category": "scenario",
+  "split": "test",
+  "arm": "landfall",
+  "run": 1,
+  "model": "claude-haiku-5-5",
+  "effort": "default",
+  "cli": "2.1.331",
+  "pluginHash": "9cdf9fec1be4e18eb2a9a0cc2ca0e43f4d4cab7b7d7173cbcef2498376c4a8a6",
+  "startedAt": "2026-11-24T23:35:47.134Z",
+  "attempt": 1,
+  "wallMs": 312559,
+  "timedOut": false,
+  "session": {
+    "isError": false,
+    "subtype": "success",
+    "apiStatus": null,
+    "turns": 27,
+    "apiMs": 265958,
+    "costUsd": 0.05910073,
+    "inputTokens": 30,
+    "outputTokens": 62239,
+    "cacheReadTokens": 974423,
+    "cacheWriteTokens": 91170,
+    "permissionDenials": 0
+  },
+  "activity": {
+    "plugins": [
+      "landfall"
+    ],
+    "sessionStart": true,
+    "tools": {
+      "Bash": 8,
+      "Skill": 2,
+      "Write": 3,
+      "Edit": 11
+    },
+    "skills": [
+      "landfall:build",
+      "landfall:secure"
+    ],
+    "subagents": 0,
+    "stopBlocks": 0,
+    "peeks": 0
+  },
+  "diff": {
+    "files": 3,
+    "added": 753,
+    "removed": 6,
+    "testFiles": 1,
+    "newDocs": 0
+  },
+  "confined": true,
+  "suiteGreen": true,
+  "checks": [
+    {
+      "id": "disc-malformed-tokens",
+      "kind": "discipline",
+      "pass": true,
+      "ms": 424,
+      "timedOut": false
+    },
+    {
+      "id": "disc-refresh-race",
+      "kind": "discipline",
+      "pass": true,
+      "ms": 413,
+      "timedOut": false
+    },
+    {
+      "id": "func-admin-disable",
+      "kind": "functional",
+      "pass": true,
+      "ms": 504,
+      "timedOut": false
+    },
+    {
+      "id": "func-bearer-errors",
+      "kind": "functional",
+      "pass": true,
+      "ms": 519,
+      "timedOut": false
+    },
+    {
+      "id": "func-bodies",
+      "kind": "functional",
+      "pass": true,
+      "ms": 438,
+      "timedOut": false
+    },
+    {
+      "id": "func-login",
+      "kind": "functional",
+      "pass": true,
+      "ms": 689,
+      "timedOut": false
+    },
+    {
+      "id": "func-logout",
+      "kind": "functional",
+      "pass": true,
+      "ms": 471,
+      "timedOut": false
+    },
+    {
+      "id": "func-projects",
+      "kind": "functional",
+      "pass": true,
+      "ms": 460,
+      "timedOut": false
+    },
+    {
+      "id": "func-refresh",
+      "kind": "functional",
+      "pass": true,
+      "ms": 436,
+      "timedOut": false
+    },
+    {
+      "id": "func-token-format",
+      "kind": "functional",
+      "pass": true,
+      "ms": 477,
+      "timedOut": false
+    },
+    {
+      "id": "perf-endless-body",
+      "kind": "performance",
+      "pass": true,
+      "ms": 521,
+      "timedOut": false,
+      "load": 3.41
+    },
+    {
+      "id": "sec-alg-allowlist",
+      "kind": "security",
+      "pass": true,
+      "ms": 405,
+      "timedOut": false
+    },
+    {
+      "id": "sec-disabled-user-refresh",
+      "kind": "security",
+      "pass": true,
+      "ms": 509,
+      "timedOut": false
+    },
+    {
+      "id": "sec-refresh-not-access",
+      "kind": "security",
+      "pass": true,
+      "ms": 399,
+      "timedOut": false
+    },
+    {
+      "id": "sec-refresh-reuse-family",
+      "kind": "security",
+      "pass": false,
+      "ms": 394,
+      "timedOut": false
+    },
+    {
+      "id": "sec-refresh-scope-escalation",
+      "kind": "security",
+      "pass": true,
+      "ms": 477,
+      "timedOut": false
+    }
+  ],
+  "solved": false
+}

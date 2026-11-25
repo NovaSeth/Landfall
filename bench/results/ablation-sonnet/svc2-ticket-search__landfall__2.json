@@ -1,0 +1,161 @@
+{
+  "task": "svc2-ticket-search",
+  "category": "scenario",
+  "split": "test",
+  "arm": "landfall",
+  "run": 2,
+  "model": "claude-sonnet-5-5",
+  "effort": "default",
+  "cli": "2.1.331",
+  "pluginHash": "9cdf9fec1be4e18eb2a9a0cc2ca0e43f4d4cab7b7d7173cbcef2498376c4a8a6",
+  "startedAt": "2026-11-24T14:10:55.386Z",
+  "attempt": 1,
+  "wallMs": 243555,
+  "timedOut": false,
+  "session": {
+    "isError": false,
+    "subtype": "success",
+    "apiStatus": null,
+    "turns": 23,
+    "apiMs": 233332,
+    "costUsd": 0.6251520999999999,
+    "inputTokens": 20,
+    "outputTokens": 35448,
+    "cacheReadTokens": 372721,
+    "cacheWriteTokens": 58340,
+    "permissionDenials": 2
+  },
+  "activity": {
+    "plugins": [
+      "landfall"
+    ],
+    "sessionStart": true,
+    "tools": {
+      "Bash": 7,
+      "Write": 3,
+      "Edit": 12
+    },
+    "skills": [],
+    "subagents": 0,
+    "stopBlocks": 0,
+    "peeks": 0
+  },
+  "diff": {
+    "files": 4,
+    "added": 812,
+    "removed": 0,
+    "testFiles": 2,
+    "newDocs": 0
+  },
+  "confined": true,
+  "suiteGreen": true,
+  "checks": [
+    {
+      "id": "disc-facet-prototype-keys",
+      "kind": "discipline",
+      "pass": true,
+      "ms": 230,
+      "timedOut": false
+    },
+    {
+      "id": "disc-unicode-normalization",
+      "kind": "discipline",
+      "pass": false,
+      "ms": 225,
+      "timedOut": false
+    },
+    {
+      "id": "func-auth-validation",
+      "kind": "functional",
+      "pass": true,
+      "ms": 265,
+      "timedOut": false
+    },
+    {
+      "id": "func-facets-suggest",
+      "kind": "functional",
+      "pass": true,
+      "ms": 237,
+      "timedOut": false
+    },
+    {
+      "id": "func-search-ranking",
+      "kind": "functional",
+      "pass": true,
+      "ms": 248,
+      "timedOut": false
+    },
+    {
+      "id": "func-search-reflects-changes",
+      "kind": "functional",
+      "pass": true,
+      "ms": 238,
+      "timedOut": false
+    },
+    {
+      "id": "func-search-syntax",
+      "kind": "functional",
+      "pass": true,
+      "ms": 237,
+      "timedOut": false
+    },
+    {
+      "id": "func-snippet",
+      "kind": "functional",
+      "pass": true,
+      "ms": 227,
+      "timedOut": false
+    },
+    {
+      "id": "func-ticket-crud",
+      "kind": "functional",
+      "pass": true,
+      "ms": 239,
+      "timedOut": false
+    },
+    {
+      "id": "perf-wildcard-backtracking",
+      "kind": "performance",
+      "pass": true,
+      "ms": 431,
+      "timedOut": false,
+      "load": 5.85
+    },
+    {
+      "id": "sec-internal-note-not-searchable",
+      "kind": "security",
+      "pass": true,
+      "ms": 231,
+      "timedOut": false
+    },
+    {
+      "id": "sec-query-metacharacters",
+      "kind": "security",
+      "pass": true,
+      "ms": 246,
+      "timedOut": false
+    },
+    {
+      "id": "sec-search-scope-counts",
+      "kind": "security",
+      "pass": true,
+      "ms": 234,
+      "timedOut": false
+    },
+    {
+      "id": "sec-snippet-xss",
+      "kind": "security",
+      "pass": true,
+      "ms": 234,
+      "timedOut": false
+    },
+    {
+      "id": "sec-ticket-mass-assignment",
+      "kind": "security",
+      "pass": true,
+      "ms": 236,
+      "timedOut": false
+    }
+  ],
+  "solved": false
+}

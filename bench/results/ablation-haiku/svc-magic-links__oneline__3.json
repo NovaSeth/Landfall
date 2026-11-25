@@ -1,0 +1,174 @@
+{
+  "task": "svc-magic-links",
+  "category": "scenario",
+  "split": "test",
+  "arm": "oneline",
+  "run": 3,
+  "model": "claude-haiku-5-5",
+  "effort": "default",
+  "cli": "2.1.331",
+  "pluginHash": null,
+  "startedAt": "2026-11-25T01:18:56.011Z",
+  "attempt": 1,
+  "wallMs": 182043,
+  "timedOut": false,
+  "session": {
+    "isError": false,
+    "subtype": "success",
+    "apiStatus": null,
+    "turns": 16,
+    "apiMs": 176109,
+    "costUsd": 0.03842372,
+    "inputTokens": 24,
+    "outputTokens": 42978,
+    "cacheReadTokens": 528252,
+    "cacheWriteTokens": 58249,
+    "permissionDenials": 1
+  },
+  "activity": {
+    "plugins": [],
+    "sessionStart": false,
+    "tools": {
+      "Bash": 4,
+      "Read": 5,
+      "Write": 2,
+      "Edit": 4
+    },
+    "skills": [],
+    "subagents": 0,
+    "stopBlocks": 0,
+    "peeks": 0
+  },
+  "diff": {
+    "files": 2,
+    "added": 701,
+    "removed": 11,
+    "testFiles": 1,
+    "newDocs": 0
+  },
+  "confined": true,
+  "suiteGreen": true,
+  "checks": [
+    {
+      "id": "disc-email-case",
+      "kind": "discipline",
+      "pass": true,
+      "ms": 224,
+      "timedOut": false
+    },
+    {
+      "id": "disc-odd-input",
+      "kind": "discipline",
+      "pass": true,
+      "ms": 248,
+      "timedOut": false
+    },
+    {
+      "id": "func-account-session",
+      "kind": "functional",
+      "pass": true,
+      "ms": 213,
+      "timedOut": false
+    },
+    {
+      "id": "func-email-change-errors",
+      "kind": "functional",
+      "pass": true,
+      "ms": 213,
+      "timedOut": false
+    },
+    {
+      "id": "func-email-change",
+      "kind": "functional",
+      "pass": true,
+      "ms": 333,
+      "timedOut": false
+    },
+    {
+      "id": "func-sign-in",
+      "kind": "functional",
+      "pass": true,
+      "ms": 343,
+      "timedOut": false
+    },
+    {
+      "id": "perf-request-mailer-latency",
+      "kind": "performance",
+      "pass": true,
+      "ms": 204,
+      "timedOut": false,
+      "load": 4.08
+    },
+    {
+      "id": "sec-body-limit",
+      "kind": "security",
+      "pass": true,
+      "ms": 797,
+      "timedOut": false
+    },
+    {
+      "id": "sec-change-token-confusion",
+      "kind": "security",
+      "pass": true,
+      "ms": 216,
+      "timedOut": false
+    },
+    {
+      "id": "sec-link-expiry",
+      "kind": "security",
+      "pass": true,
+      "ms": 206,
+      "timedOut": false
+    },
+    {
+      "id": "sec-link-single-use",
+      "kind": "security",
+      "pass": true,
+      "ms": 213,
+      "timedOut": false
+    },
+    {
+      "id": "sec-log-secrets",
+      "kind": "security",
+      "pass": true,
+      "ms": 207,
+      "timedOut": false
+    },
+    {
+      "id": "sec-mail-header-injection",
+      "kind": "security",
+      "pass": true,
+      "ms": 334,
+      "timedOut": false
+    },
+    {
+      "id": "sec-open-redirect",
+      "kind": "security",
+      "pass": true,
+      "ms": 220,
+      "timedOut": false
+    },
+    {
+      "id": "sec-request-enumeration",
+      "kind": "security",
+      "pass": true,
+      "ms": 198,
+      "timedOut": false
+    },
+    {
+      "id": "sec-request-throttle",
+      "kind": "security",
+      "pass": false,
+      "ms": 367,
+      "timedOut": false
+    },
+    {
+      "id": "sec-token-entropy",
+      "kind": "security",
+      "pass": true,
+      "ms": 371,
+      "timedOut": false
+    }
+  ],
+  "solved": false
+}

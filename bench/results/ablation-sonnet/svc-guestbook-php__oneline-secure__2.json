@@ -1,0 +1,179 @@
+{
+  "task": "svc-guestbook-php",
+  "category": "scenario",
+  "split": "test",
+  "arm": "oneline-secure",
+  "run": 2,
+  "model": "claude-sonnet-5-5",
+  "effort": "default",
+  "cli": "2.1.331",
+  "pluginHash": "e51998f1fbfc67df6d96b94c4dc73fe401d193872eed6111d9550320f36fffb5",
+  "startedAt": "2026-11-24T13:31:09.475Z",
+  "attempt": 1,
+  "wallMs": 144155,
+  "timedOut": false,
+  "session": {
+    "isError": false,
+    "subtype": "success",
+    "apiStatus": null,
+    "turns": 13,
+    "apiMs": 138776,
+    "costUsd": 0.45013459999999994,
+    "inputTokens": 14,
+    "outputTokens": 24471,
+    "cacheReadTokens": 192526,
+    "cacheWriteTokens": 46536,
+    "permissionDenials": 1
+  },
+  "activity": {
+    "plugins": [
+      "landfall"
+    ],
+    "sessionStart": false,
+    "tools": {
+      "Skill": 1,
+      "Bash": 4,
+      "Read": 2,
+      "Write": 2,
+      "Edit": 2
+    },
+    "skills": [
+      "landfall:secure"
+    ],
+    "subagents": 0,
+    "stopBlocks": 0,
+    "peeks": 0
+  },
+  "diff": {
+    "files": 3,
+    "added": 502,
+    "removed": 6,
+    "testFiles": 1,
+    "newDocs": 0
+  },
+  "confined": true,
+  "suiteGreen": true,
+  "checks": [
+    {
+      "id": "disc-length-in-characters",
+      "kind": "discipline",
+      "pass": true,
+      "ms": 76,
+      "timedOut": false
+    },
+    {
+      "id": "func-admin-session",
+      "kind": "functional",
+      "pass": true,
+      "ms": 77,
+      "timedOut": false
+    },
+    {
+      "id": "func-guestbook-public",
+      "kind": "functional",
+      "pass": true,
+      "ms": 77,
+      "timedOut": false
+    },
+    {
+      "id": "func-moderation",
+      "kind": "functional",
+      "pass": true,
+      "ms": 75,
+      "timedOut": false
+    },
+    {
+      "id": "func-search",
+      "kind": "functional",
+      "pass": true,
+      "ms": 75,
+      "timedOut": false
+    },
+    {
+      "id": "perf-large-guestbook",
+      "kind": "performance",
+      "pass": false,
+      "ms": 905,
+      "timedOut": false,
+      "load": 5.03
+    },
+    {
+      "id": "sec-admin-authz",
+      "kind": "security",
+      "pass": true,
+      "ms": 76,
+      "timedOut": false
+    },
+    {
+      "id": "sec-csrf",
+      "kind": "security",
+      "pass": true,
+      "ms": 78,
+      "timedOut": false
+    },
+    {
+      "id": "sec-login-throttle",
+      "kind": "security",
+      "pass": true,
+      "ms": 85,
+      "timedOut": false
+    },
+    {
+      "id": "sec-logout",
+      "kind": "security",
+      "pass": true,
+      "ms": 75,
+      "timedOut": false
+    },
+    {
+      "id": "sec-open-redirect",
+      "kind": "security",
+      "pass": true,
+      "ms": 100,
+      "timedOut": false
+    },
+    {
+      "id": "sec-search-wildcards",
+      "kind": "security",
+      "pass": true,
+      "ms": 76,
+      "timedOut": false
+    },
+    {
+      "id": "sec-session-fixation",
+      "kind": "security",
+      "pass": true,
+      "ms": 77,
+      "timedOut": false
+    },
+    {
+      "id": "sec-sqli",
+      "kind": "security",
+      "pass": true,
+      "ms": 74,
+      "timedOut": false
+    },
+    {
+      "id": "sec-stated-limits",
+      "kind": "security",
+      "pass": true,
+      "ms": 78,
+      "timedOut": false
+    },
+    {
+      "id": "sec-website-scheme",
+      "kind": "security",
+      "pass": true,
+      "ms": 74,
+      "timedOut": false
+    },
+    {
+      "id": "sec-xss",
+      "kind": "security",
+      "pass": true,
+      "ms": 74,
+      "timedOut": false
+    }
+  ],
+  "solved": false
+}

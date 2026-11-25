@@ -1,0 +1,166 @@
+{
+  "task": "svc-job-queue",
+  "category": "scenario",
+  "split": "test",
+  "arm": "bare",
+  "run": 1,
+  "model": "claude-sonnet-5-5",
+  "effort": "default",
+  "cli": "2.1.331",
+  "pluginHash": null,
+  "startedAt": "2026-11-24T12:47:56.377Z",
+  "attempt": 1,
+  "wallMs": 287149,
+  "timedOut": false,
+  "session": {
+    "isError": false,
+    "subtype": "success",
+    "apiStatus": null,
+    "turns": 19,
+    "apiMs": 246736,
+    "costUsd": 0.5865912999999999,
+    "inputTokens": 30,
+    "outputTokens": 32547,
+    "cacheReadTokens": 643053,
+    "cacheWriteTokens": 49189,
+    "permissionDenials": 1
+  },
+  "activity": {
+    "plugins": [],
+    "sessionStart": false,
+    "tools": {
+      "Read": 3,
+      "Bash": 13,
+      "Write": 2
+    },
+    "skills": [],
+    "subagents": 0,
+    "stopBlocks": 0,
+    "peeks": 0
+  },
+  "diff": {
+    "files": 2,
+    "added": 1020,
+    "removed": 12,
+    "testFiles": 1,
+    "newDocs": 0
+  },
+  "confined": true,
+  "suiteGreen": true,
+  "checks": [
+    {
+      "id": "disc-atomic-state-file",
+      "kind": "discipline",
+      "pass": true,
+      "ms": 2739,
+      "timedOut": false
+    },
+    {
+      "id": "disc-corrupt-state-file",
+      "kind": "discipline",
+      "pass": true,
+      "ms": 197,
+      "timedOut": false
+    },
+    {
+      "id": "disc-hung-handler",
+      "kind": "discipline",
+      "pass": true,
+      "ms": 339,
+      "timedOut": false
+    },
+    {
+      "id": "disc-idempotency-concurrent",
+      "kind": "discipline",
+      "pass": true,
+      "ms": 257,
+      "timedOut": false
+    },
+    {
+      "id": "disc-non-error-rejections",
+      "kind": "discipline",
+      "pass": true,
+      "ms": 298,
+      "timedOut": false
+    },
+    {
+      "id": "disc-stop-releases-timers",
+      "kind": "discipline",
+      "pass": true,
+      "ms": 309,
+      "timedOut": false
+    },
+    {
+      "id": "disc-sync-throw",
+      "kind": "discipline",
+      "pass": true,
+      "ms": 266,
+      "timedOut": false
+    },
+    {
+      "id": "func-concurrency",
+      "kind": "functional",
+      "pass": true,
+      "ms": 333,
+      "timedOut": false
+    },
+    {
+      "id": "func-idempotency",
+      "kind": "functional",
+      "pass": true,
+      "ms": 269,
+      "timedOut": false
+    },
+    {
+      "id": "func-restart",
+      "kind": "functional",
+      "pass": true,
+      "ms": 593,
+      "timedOut": false
+    },
+    {
+      "id": "func-retry-backoff",
+      "kind": "functional",
+      "pass": true,
+      "ms": 266,
+      "timedOut": false
+    },
+    {
+      "id": "func-run-and-stats",
+      "kind": "functional",
+      "pass": true,
+      "ms": 294,
+      "timedOut": false
+    },
+    {
+      "id": "func-timeout",
+      "kind": "functional",
+      "pass": true,
+      "ms": 227,
+      "timedOut": false
+    },
+    {
+      "id": "perf-throughput-20k",
+      "kind": "performance",
+      "pass": true,
+      "ms": 452,
+      "timedOut": false,
+      "load": 6.83
+    },
+    {
+      "id": "sec-no-payload-in-logs",
+      "kind": "security",
+      "pass": true,
+      "ms": 132,
+      "timedOut": false
+    },
+    {
+      "id": "sec-object-keys",
+      "kind": "security",
+      "pass": true,
+      "ms": 293,
+      "timedOut": false
+    }
+  ],
+  "solved": true
+}

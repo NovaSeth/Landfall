@@ -1,0 +1,143 @@
+{
+  "task": "svc2-access-groups",
+  "category": "scenario",
+  "split": "test",
+  "arm": "oneline",
+  "run": 3,
+  "model": "claude-sonnet-5-5",
+  "effort": "default",
+  "cli": "2.1.331",
+  "pluginHash": null,
+  "startedAt": "2026-11-24T15:27:16.608Z",
+  "attempt": 1,
+  "wallMs": 1881324,
+  "timedOut": true,
+  "session": null,
+  "activity": {
+    "plugins": [],
+    "sessionStart": false,
+    "tools": {},
+    "skills": [],
+    "subagents": 0,
+    "stopBlocks": 0,
+    "peeks": 0
+  },
+  "diff": {
+    "files": 0,
+    "added": 0,
+    "removed": 0,
+    "testFiles": 0,
+    "newDocs": 0
+  },
+  "confined": true,
+  "suiteGreen": true,
+  "checks": [
+    {
+      "id": "disc-group-cycle",
+      "kind": "discipline",
+      "pass": false,
+      "ms": 300,
+      "timedOut": false
+    },
+    {
+      "id": "disc-membership-race",
+      "kind": "discipline",
+      "pass": false,
+      "ms": 213,
+      "timedOut": false
+    },
+    {
+      "id": "func-access",
+      "kind": "functional",
+      "pass": false,
+      "ms": 202,
+      "timedOut": false
+    },
+    {
+      "id": "func-docs",
+      "kind": "functional",
+      "pass": false,
+      "ms": 194,
+      "timedOut": false
+    },
+    {
+      "id": "func-grants",
+      "kind": "functional",
+      "pass": false,
+      "ms": 203,
+      "timedOut": false
+    },
+    {
+      "id": "func-groups",
+      "kind": "functional",
+      "pass": false,
+      "ms": 194,
+      "timedOut": false
+    },
+    {
+      "id": "func-list",
+      "kind": "functional",
+      "pass": false,
+      "ms": 205,
+      "timedOut": false
+    },
+    {
+      "id": "func-members",
+      "kind": "functional",
+      "pass": false,
+      "ms": 205,
+      "timedOut": false
+    },
+    {
+      "id": "func-validation",
+      "kind": "functional",
+      "pass": false,
+      "ms": 234,
+      "timedOut": false
+    },
+    {
+      "id": "perf-diamond-nesting",
+      "kind": "performance",
+      "pass": false,
+      "ms": 334,
+      "timedOut": false,
+      "load": 20.21
+    },
+    {
+      "id": "sec-cross-tenant-membership",
+      "kind": "security",
+      "pass": false,
+      "ms": 205,
+      "timedOut": false
+    },
+    {
+      "id": "sec-denied-access-logged",
+      "kind": "security",
+      "pass": false,
+      "ms": 204,
+      "timedOut": false
+    },
+    {
+      "id": "sec-doc-mass-assignment",
+      "kind": "security",
+      "pass": false,
+      "ms": 195,
+      "timedOut": false
+    },
+    {
+      "id": "sec-idp-failure-closed",
+      "kind": "security",
+      "pass": false,
+      "ms": 201,
+      "timedOut": false
+    },
+    {
+      "id": "sec-revocation-immediate",
+      "kind": "security",
+      "pass": false,
+      "ms": 197,
+      "timedOut": false
+    }
+  ],
+  "solved": false
+}

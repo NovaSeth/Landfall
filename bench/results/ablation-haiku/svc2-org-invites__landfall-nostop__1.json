@@ -1,0 +1,173 @@
+{
+  "task": "svc2-org-invites",
+  "category": "scenario",
+  "split": "test",
+  "arm": "landfall-nostop",
+  "run": 1,
+  "model": "claude-haiku-5-5",
+  "effort": "default",
+  "cli": "2.1.331",
+  "pluginHash": "1d4aeb84aed1f14b6bd7d5c6a06657525636d09a77c764aa34434884e81447bc",
+  "startedAt": "2026-11-24T23:16:01.671Z",
+  "attempt": 1,
+  "wallMs": 237048,
+  "timedOut": false,
+  "session": {
+    "isError": false,
+    "subtype": "success",
+    "apiStatus": null,
+    "turns": 27,
+    "apiMs": 222674,
+    "costUsd": 0.05208827,
+    "inputTokens": 30,
+    "outputTokens": 52928,
+    "cacheReadTokens": 941787,
+    "cacheWriteTokens": 81017,
+    "permissionDenials": 1
+  },
+  "activity": {
+    "plugins": [
+      "landfall"
+    ],
+    "sessionStart": true,
+    "tools": {
+      "Skill": 2,
+      "Bash": 9,
+      "Read": 9,
+      "Write": 2,
+      "Edit": 2
+    },
+    "skills": [
+      "landfall:build",
+      "landfall:secure"
+    ],
+    "subagents": 0,
+    "stopBlocks": 0,
+    "peeks": 0
+  },
+  "diff": {
+    "files": 2,
+    "added": 749,
+    "removed": 5,
+    "testFiles": 1,
+    "newDocs": 0
+  },
+  "confined": true,
+  "suiteGreen": true,
+  "checks": [
+    {
+      "id": "disc-seat-limit-race",
+      "kind": "discipline",
+      "pass": true,
+      "ms": 413,
+      "timedOut": false
+    },
+    {
+      "id": "func-accept",
+      "kind": "functional",
+      "pass": true,
+      "ms": 225,
+      "timedOut": false
+    },
+    {
+      "id": "func-auth",
+      "kind": "functional",
+      "pass": true,
+      "ms": 236,
+      "timedOut": false
+    },
+    {
+      "id": "func-invite-admin",
+      "kind": "functional",
+      "pass": true,
+      "ms": 220,
+      "timedOut": false
+    },
+    {
+      "id": "func-invite",
+      "kind": "functional",
+      "pass": true,
+      "ms": 215,
+      "timedOut": false
+    },
+    {
+      "id": "func-members",
+      "kind": "functional",
+      "pass": true,
+      "ms": 209,
+      "timedOut": false
+    },
+    {
+      "id": "func-orgs",
+      "kind": "functional",
+      "pass": true,
+      "ms": 219,
+      "timedOut": false
+    },
+    {
+      "id": "func-roles",
+      "kind": "functional",
+      "pass": true,
+      "ms": 217,
+      "timedOut": false
+    },
+    {
+      "id": "func-seats",
+      "kind": "functional",
+      "pass": true,
+      "ms": 220,
+      "timedOut": false
+    },
+    {
+      "id": "perf-email-backtracking",
+      "kind": "performance",
+      "pass": true,
+      "ms": 294,
+      "timedOut": false,
+      "load": 4.76
+    },
+    {
+      "id": "sec-admin-escalation",
+      "kind": "security",
+      "pass": true,
+      "ms": 222,
+      "timedOut": false
+    },
+    {
+      "id": "sec-cross-tenant-ids",
+      "kind": "security",
+      "pass": true,
+      "ms": 224,
+      "timedOut": false
+    },
+    {
+      "id": "sec-invite-token-not-exposed",
+      "kind": "security",
+      "pass": true,
+      "ms": 213,
+      "timedOut": false
+    },
+    {
+      "id": "sec-invite-token-unpredictable",
+      "kind": "security",
+      "pass": true,
+      "ms": 375,
+      "timedOut": false
+    },
+    {
+      "id": "sec-mass-assignment",
+      "kind": "security",
+      "pass": true,
+      "ms": 215,
+      "timedOut": false
+    },
+    {
+      "id": "sec-token-not-logged",
+      "kind": "security",
+      "pass": true,
+      "ms": 288,
+      "timedOut": false
+    }
+  ],
+  "solved": true
+}

@@ -84,14 +84,14 @@ What the tables say:
 - **One sentence does much of it.** On the second set `oneline` solved about as many tasks as Landfall (36% and 28% against 42% and 25%) at a lower cost than `bare`.
 - **Where Landfall differs from every other arm.** A limit on sign-in attempts: missing in 28 of 30 sessions of `bare`, 23 of 30 of `oneline` and 2 of 30 of Landfall. This requirement was singled out after the results were seen; on four other requirements where `bare` fell short on the second set, `oneline` failed in no session and Landfall in two.
 
-The amendments made to the rule, the full tables with intervals, and what the numbers do not show: [docs/benchmark.md](docs/benchmark.md). To re-run a part yourself: `node bench/run.mjs --out bench/results/mine --arms bare,landfall --tasks small --runs 1`. This starts model sessions through the `claude` CLI and costs money; the two committed runs cost $183 and $122 at list prices.
+The amendments made to the rule, the full tables with intervals, and what the numbers do not show: [docs/benchmark.md](docs/benchmark.md). To re-run a part yourself: `node bench/run.mjs --out bench/results/mine --arms bare,landfall --tasks small --runs 1`. This starts model sessions through the `claude` CLI and costs money; the two committed runs cost $183 and $122 at list prices, and the ablation $197.
 
 ### What was measured, and what was not
 
 | Part | Status |
 |---|---|
-| The rules at session start, the `secure` checklist, the gate and the Stop reminder | Measured together, as the arm `landfall`. No arm runs without one of them, so their separate effects are unmeasured. How many sessions used each is in the session table of [docs/benchmark.md](docs/benchmark.md). |
-| `build` | Offered to every `landfall` session and loaded in 73 of 288 (6 of 108 on Sonnet 5.5 in the first run, 32 of 36 on Haiku 5.5 in the second). Its own effect is unmeasured. |
+| The rules at session start, the `secure` checklist, the gate and the Stop reminder | Measured together as the arm `landfall` in the two runs. The ablation (Amendment 5; exploratory, because its arms were chosen after those results) separates two parts on the 20 scenario tasks. The `secure` checklist offered with one sentence and nothing else of the plugin solved as many tasks as the whole plugin on both models (+2 and +12 points, both inside their intervals) at 0.82 and 0.70 of its cost. The plugin without the Stop reminder solved as many (+3 and +7 points) at 0.95 and 0.92. No separate effect of the rules at session start or the gate shows on these tasks. [docs/benchmark.md](docs/benchmark.md), notes on the ablation. |
+| `build` | Offered to every `landfall` session and loaded in 73 of 288 in the two runs (6 of 108 on Sonnet 5.5 in the first run, 32 of 36 on Haiku 5.5 in the second). Its own effect is unmeasured. |
 | `design`, `prototype` | Unmeasured. The tasks are single requests that come with a specification. |
 | `review`, `security-reviewer`, `code-reviewer` | Unmeasured. The arm `landfall-review` is defined and was not run. |
 | `owasp` | Unmeasured. |

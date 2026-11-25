@@ -351,11 +351,14 @@ echo "{ sec = $at, usec = 250000 } Sun Sep  9 01:46:40 2001"
 echo "{ sec = $((at + 1)), usec = 0 } Sun Sep  9 01:46:41 2001"
 `;
 
+// A power state that cannot be read: after a sleep the runner counts its three minutes from the last wake, long past.
+const STATE_STAND_IN = '#!/bin/sh\n';
+
 // Starts bench/run.mjs on the task docs-typo with the stand-ins first on PATH, from a shell that has CLAUDE_EFFORT set.
 function runner(t, mode, args) {
   const dir = scratch(t);
-  write(join(dir, 'bin'), { claude: STAND_IN, sysctl: SLEEP_STAND_IN, mode });
-  for (const name of ['claude', 'sysctl']) chmodSync(join(dir, 'bin', name), 0o755);
+  write(join(dir, 'bin'), { claude: STAND_IN, sysctl: SLEEP_STAND_IN, pmset: STATE_STAND_IN, mode });
+  for (const name of ['claude', 'sysctl', 'pmset']) chmodSync(join(dir, 'bin', name), 0o755);
   const child = spawn(process.execPath, [join(BENCH_ROOT, 'run.mjs'), '--out', join(dir, 'out'), '--tasks', 'docs-typo', '--runs', '1', '--max-load', '1000', ...args], {
     env: { ...process.env, PATH: `${join(dir, 'bin')}:${process.env.PATH}`, CLAUDE_EFFORT: 'max' }, stdio: ['ignore', 'pipe', 'pipe'],
   });
@@ -430,19 +433,24 @@ test('a cell during which the machine slept is discarded and run again', async (
 });
 
 test('after a sleep during the run, no session starts until the machine has been fully awake for three minutes', async () => {
-  const now = 10_000_000;
-  const since = { sleep: now - 900_000, wake: now - 800_000 };
-  let pauses = 0;
-  const pause = async () => { pauses += 1; };
-  const marks = [{ sleep: now - 70_000, wake: now - 900_000 }, { sleep: now - 70_000, wake: now - 60_000 }, { sleep: now - 400_000, wake: now - 200_000 }, { sleep: now - 400_000, wake: now - 200_000 }];
-  const awake = [true, true, false, true];
-  await rested(since, { marks: () => marks.shift(), awake: () => awake.shift(), now: () => now, pause });
-  assert.equal(pauses, 3, 'a wake not on record yet, one a minute old and a maintenance wake hold it; a full wake over three minutes old does not');
-  for (const m of [since, null]) {
-    pauses = 0;
-    await rested(since, { marks: () => m, awake: () => false, now: () => now, pause });
-    assert.equal(pauses, 0, 'no sleep since the run began, or no times at all, holds nothing');
-  }
+  let clock = 0;
+  const now = () => clock;
+  const pause = async (ms) => { clock += ms; if (clock > 1e8) throw new Error('rested() never returned'); };
+  const since = { sleep: -9_000_000, wake: -8_000_000 };
+  const slept = { sleep: -100_000, wake: -50_000 };
+  const held = async (awake, { marks = () => slept, seen = {} } = {}) => { const from = clock; await rested(since, { marks, awake, now, pause, seen }); return clock - from; };
+
+  assert.equal(await held(() => true), 180_000, 'counted from the first look that found it fully awake');
+  const brief = [true, false];
+  assert.equal(await held(() => brief.shift() ?? true), 200_000, 'a full wake of seconds inside a maintenance wake is forgotten');
+  const seen = {};
+  await held(() => true, { seen });
+  assert.equal(await held(() => true, { seen }), 0, 'once believed, it holds no later session');
+  const again = { sleep: clock, wake: clock + 1 };
+  assert.equal(await held(() => true, { seen, marks: () => again }), 180_000, 'a new sleep starts the count again');
+  const recent = { sleep: clock - 100_000, wake: clock - 60_000 };
+  assert.equal(await held(() => null, { marks: () => recent }), 120_000, 'where the state cannot be read, from the last wake');
+  for (const marks of [() => since, () => null]) assert.equal(await held(() => false, { marks }), 0, 'no sleep since the run began, or no times at all, holds nothing');
 });
 
 test('a cell that cannot be graded is recorded as failed with the reason, and the run goes on and cleans up', async (t) => {

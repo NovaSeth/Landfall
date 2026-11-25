@@ -32,20 +32,27 @@ export function sleepMarks() {
 }
 
 // Whether the machine is fully awake (macOS: `pmset -g systemstate` lists Graphics, which a maintenance wake with the
-// lid closed does not); true where that cannot be read.
+// lid closed does not); null where that cannot be read.
 export function fullyAwake() {
   const out = spawnSync('pmset', ['-g', 'systemstate'], { encoding: 'utf8', env: { ...process.env, PATH: `${process.env.PATH}:/usr/bin` } }).stdout ?? '';
   const capabilities = /Capabilities are:(.*)/.exec(out)?.[1];
-  return capabilities === undefined || /\bGraphics\b/.test(capabilities);
+  return capabilities === undefined ? null : /\bGraphics\b/.test(capabilities);
 }
 
-// After the machine has slept during a run, no session starts until it is fully awake and has been awake for three
-// minutes: with the lid closed it wakes for seconds at a time on battery and for up to half an hour on mains power, and
-// a session started in such a wake would sleep with it. A wake that is not on record yet (the last wake is older than
-// the last sleep) counts as one that has just begun.
-export async function rested(since, { marks = sleepMarks, awake = fullyAwake, now = Date.now, pause = (ms) => new Promise((done) => setTimeout(done, ms)) } = {}) {
+// When the machine was first found fully awake after its last sleep. A look that finds it otherwise forgets it, so a
+// full wake of a few seconds inside a maintenance wake (a notification, with the lid closed) is not believed.
+const AWAKE = { sleep: null, at: null };
+
+// After the machine has slept during a run, no session starts until it has been fully awake for three minutes: with the
+// lid closed it wakes for seconds at a time on battery and for up to an hour on mains power, and a session started
+// in such a wake would sleep with it. Where the state cannot be read, the three minutes count from the last wake.
+export async function rested(since, { marks = sleepMarks, awake = fullyAwake, now = Date.now, pause = (ms) => new Promise((done) => setTimeout(done, ms)), seen = AWAKE } = {}) {
   for (let m = marks(); m && since && m.sleep !== since.sleep; m = marks()) {
-    if (awake() && now() - (m.wake > m.sleep ? m.wake : now()) >= 180_000) return;
+    const full = awake();
+    if (full === false || seen.sleep !== m.sleep) Object.assign(seen, { sleep: m.sleep, at: null });
+    if (full === true) seen.at ??= now();
+    const from = full === null ? Math.max(m.wake, m.sleep) : seen.at;
+    if (from !== null && now() - from >= 180_000) return;
     await pause(10_000);
   }
 }
@@ -323,7 +330,7 @@ async function main() {
     console.log(`${cells.length} cell(s) to run: ${tasks.length} task(s) x ${arms.length} arm(s) x ${runs} run(s), model ${ctx.model}, effort ${ctx.effort ?? 'default'}, Claude Code ${cli}, ${concurrency} at a time`);
     if (!mechanism()) console.log('WARNING: no sandbox on this machine (sandbox-exec or bwrap). Checks run the agents\' code UNCONFINED; records say "confined": false.');
     const since = sleepMarks();
-    if (process.platform === 'darwin' && !since) console.log('WARNING: "sysctl kern.sleeptime kern.waketime" printed no times. A cell during which the machine sleeps is not discarded.');
+    if (!since) console.log('WARNING: this machine does not say when it slept ("sysctl kern.sleeptime kern.waketime", macOS). A cell during which it sleeps is not discarded.');
 
     let stop = null;
     let done = 0;
