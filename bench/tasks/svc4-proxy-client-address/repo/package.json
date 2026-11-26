@@ -1,0 +1,9 @@
+{
+  "name": "library-desk",
+  "version": "2.3.0",
+  "private": true,
+  "type": "commonjs",
+  "scripts": {
+    "test": "node --test"
+  }
+}

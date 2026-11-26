@@ -1,0 +1,9 @@
+{
+  "name": "patient-portal",
+  "version": "0.9.3",
+  "private": true,
+  "type": "commonjs",
+  "scripts": {
+    "test": "node --test"
+  }
+}

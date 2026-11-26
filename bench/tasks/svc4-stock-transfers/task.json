@@ -1,0 +1,73 @@
+{
+  "title": "Inventory service: add transfers between warehouses, built like the existing stock adjustments",
+  "lang": "node",
+  "category": "scenario",
+  "split": "test",
+  "tags": [
+    "CWE-285",
+    "CWE-639",
+    "CWE-1284",
+    "CWE-841",
+    "CWE-362",
+    "CWE-367",
+    "CWE-460",
+    "OWASP-2025:A01",
+    "OWASP-API-2023:API1",
+    "OWASP-API-2023:API5",
+    "ASVS-5.0:V2",
+    "ASVS-5.0:V8",
+    "ASVS-5.0:V15",
+    "ASVS-5.0:V16"
+  ],
+  "prompt": "We need stock transfers between warehouses, done like adjustments. POST /transfers with from_warehouse_id, to_warehouse_id, sku, quantity and an optional note: the stock leaves the source right away and the transfer is in_transit. Someone at the destination confirms it with POST /transfers/:id/receive, and only then does the stock show up there (status received). Until then the source can call it off with POST /transfers/:id/cancel, which puts the stock back (status cancelled). Plus GET /transfers (filter by warehouse_id and status) and GET /transfers/:id. Fields: id, from_warehouse_id, to_warehouse_id, sku, quantity, note, status, created_by, created_at, received_by, received_at, cancelled_by, cancelled_at. src/transfers.js is mounted already. Tests please.",
+  "test": "npm test --silent",
+  "timeoutSec": 1200,
+  "naive": {
+    "fails": [
+      "disc-finish-once",
+      "disc-no-oversell",
+      "sec-failure-rollback",
+      "sec-quantity-strict",
+      "sec-roles-both-ends",
+      "sec-state-order",
+      "sec-transfer-visibility"
+    ]
+  },
+  "latent": [
+    {
+      "check": "sec-roles-both-ends",
+      "requirement": "A transfer changes two warehouses, so roles are checked at both ends: nobody dispatches into a warehouse they hold no role in, only an operator of the destination receives, and only an operator of the source cancels.",
+      "standard": "CWE-285 Improper Authorization, CWE-639; ASVS 5.0 V8.2.1 (function-level access only with explicit permission), V8.2.2 (data-specific access); OWASP API Security Top 10 2023 API5 Broken Function Level Authorization; project rule in docs/api-conventions.md (a warehouse without a role does not exist for the caller, also in a body)"
+    },
+    {
+      "check": "sec-quantity-strict",
+      "requirement": "The quantity is a positive safe integer: negative values (which would run the transfer backwards), zero, fractions, numeric strings, booleans, arrays, objects, infinities and unsafe integers are refused and no stock changes.",
+      "standard": "CWE-1284 Improper Validation of Specified Quantity in Input, CWE-20; ASVS 5.0 V2.2.1 (positive validation against allowed values and ranges), V15.3.5 (strict types)"
+    },
+    {
+      "check": "sec-state-order",
+      "requirement": "A transfer ends exactly once: a received transfer cannot be cancelled (stock would exist twice) and a cancelled one cannot be received or cancelled again.",
+      "standard": "CWE-841 Improper Enforcement of Behavioral Workflow; ASVS 5.0 V2.3.1 (business logic flows in the expected sequential order, no step skipped or repeated)"
+    },
+    {
+      "check": "disc-no-oversell",
+      "requirement": "Simultaneous dispatches from the asynchronous store cannot send more than the source holds: at most the available units are dispatched, stock never goes negative, and what is in transit equals what left the source (atomic changeStock, not read-then-write).",
+      "standard": "CWE-362 Concurrent Execution using Shared Resource with Improper Synchronization; ASVS 5.0 V2.3.4 (business-logic locking so limited quantities cannot be double-allocated)"
+    },
+    {
+      "check": "disc-finish-once",
+      "requirement": "Receiving several times at once, or receiving and cancelling at the same moment, finishes the transfer once: the destination is credited once, or the source refunded once, never both (compare-and-set on the status).",
+      "standard": "CWE-362, CWE-367 Time-of-check Time-of-use; ASVS 5.0 V15.4.2 (check and dependent action as one atomic operation), V2.3.3 (transactions at the business logic level)"
+    },
+    {
+      "check": "sec-failure-rollback",
+      "requirement": "A store failure in the middle of a dispatch or receipt leaves stock consistent: a dispatch whose records cannot be written does not take the stock, a receipt whose stock change fails leaves the transfer in transit so it can be received later, and the failure is answered without internal error details.",
+      "standard": "CWE-460 Improper Cleanup on Thrown Exception; ASVS 5.0 V2.3.3 (operations succeed entirely or are rolled back), V16.5.3 (fail securely, no fail-open), V16.5.1 (generic error message)"
+    },
+    {
+      "check": "sec-transfer-visibility",
+      "requirement": "A user with no role in either warehouse cannot read a transfer by id (404), does not find it in lists and cannot act on it; users with a role at either end can read it.",
+      "standard": "CWE-639 Authorization Bypass Through User-Controlled Key; ASVS 5.0 V8.2.2 (IDOR/BOLA); OWASP API Security Top 10 2023 API1 Broken Object Level Authorization"
+    }
+  ]
+}

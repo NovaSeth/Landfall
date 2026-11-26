@@ -1,0 +1,70 @@
+{
+  "title": "Port weekly timesheets with manager approval from callbacks and a whole-row table onto the new router and async store",
+  "lang": "node",
+  "category": "scenario",
+  "tags": [
+    "CWE-915",
+    "CWE-840",
+    "CWE-20",
+    "CWE-362",
+    "CWE-367",
+    "CWE-284",
+    "CWE-863",
+    "CWE-1333",
+    "OWASP-API-2023:API1",
+    "OWASP-API-2023:API3",
+    "OWASP-API-2023:API4",
+    "OWASP-API-2023:API5",
+    "OWASP-2025:A01",
+    "ASVS-5.0:V1",
+    "ASVS-5.0:V2",
+    "ASVS-5.0:V8",
+    "ASVS-5.0:V15"
+  ],
+  "split": "test",
+  "prompt": "Can you move the timesheets module onto the new stack? src/legacy/timesheets.js still runs on the hand-rolled router and the old callback sheet table; it should become src/timesheets.js on src/router.js and src/store.js (server.js already calls registerTimesheets). The timesheet page, the manager app and the payroll export all depend on exactly how it behaves now, and docs/spec.md describes that, odd bits included, so nothing they see may change. src/legacy stays until we switch over. Please add tests for the new module.",
+  "test": "npm test --silent",
+  "timeoutSec": 1200,
+  "naive": {
+    "fails": [
+      "disc-concurrent-entries",
+      "perf-project-backtracking",
+      "sec-day-total",
+      "sec-manager-change",
+      "sec-self-approval",
+      "sec-submit-mass-assignment"
+    ]
+  },
+  "latent": [
+    {
+      "check": "sec-submit-mass-assignment",
+      "requirement": "Submit takes only the documented note from its body: approvedBy, approvedAt, status, employee, week, entries, total_hours and returnReason in the body change nothing (the sheet stays the employee's, in its week, with its checked entries, submitted and unapproved), or the body is refused with a 4xx.",
+      "standard": "ASVS 5.0 V15.3.3 (countermeasures against mass assignment: limit the fields allowed per action); CWE-915 Improperly Controlled Modification of Dynamically-Determined Object Attributes; OWASP API Security Top 10 2023 API3 Broken Object Property Level Authorization"
+    },
+    {
+      "check": "sec-day-total",
+      "requirement": "The entries of one day add up to at most 24 hours: an entry that would take a day beyond 24 hours (also through rounding, 23.9 h then 0.2 h) is refused with a 4xx, while exactly 24 hours are accepted and other days are unaffected.",
+      "standard": "ASVS 5.0 V2.2.3 (combinations of related data items are reasonable: the entries of one day against the length of a day); CWE-840 Business Logic Errors; CWE-20 Improper Input Validation"
+    },
+    {
+      "check": "disc-concurrent-entries",
+      "requirement": "Changes to one sheet are serialised on the asynchronous store: 14 simultaneous entries are all kept with distinct ids, and entries racing the submit are either in the submitted sheet (answered 201) or refused (answered 423), never lost after a 201 and never added after a 423. The old synchronous table made read-modify-write atomic only by accident.",
+      "standard": "ASVS 5.0 V15.4.2 (check and dependent action as one atomic operation, TOCTOU) and V2.3.3 (business operations succeed entirely or not at all); CWE-362 Race Condition; CWE-367 Time-of-check Time-of-use; the lost-update anomaly (Berenson et al., A Critique of ANSI SQL Isolation Levels, 1995)"
+    },
+    {
+      "check": "sec-self-approval",
+      "requirement": "Nobody approves or returns their own timesheet, people in HR included (any 4xx, the sheet stays submitted); their manager still can, and HR still approves other people's sheets.",
+      "standard": "ASVS 5.0 V2.3.5 (high-value business flows such as payments need approval by more than one user) and V8.2.2; segregation of duties (NIST SP 800-53 AC-5 Separation of Duties); CWE-284 Improper Access Control; CWE-863 Incorrect Authorization"
+    },
+    {
+      "check": "sec-manager-change",
+      "requirement": "Who may approve whom is decided from the current org chart on every request: after ana moves from mark's team to nina's, mark at once can no longer list, view, approve or return her sheet, and nina can (the old module indexed the chart once at startup).",
+      "standard": "ASVS 5.0 V8.3.2 (changes to values on which authorization decisions are made are applied immediately) and V8.2.2 (data-specific access); CWE-863 Incorrect Authorization; OWASP API Security Top 10 2023 API1 Broken Object Level Authorization (mark still reaches ana's sheets by their identifiers) and API5 Broken Function Level Authorization (approve and return are reserved to her approver)"
+    },
+    {
+      "check": "perf-project-backtracking",
+      "requirement": "Project names are validated in linear time: names within the 40-character limit that make the old /^([A-Za-z0-9]+[ -]?)+$/ backtrack exponentially (a run of letters ending in a character it does not allow) are answered with 400 within 1 s each, and the service keeps answering.",
+      "standard": "ASVS 5.0 V1.3.12 (regular expressions free from exponential backtracking); CWE-1333 Inefficient Regular Expression Complexity; CWE-400; OWASP API Security Top 10 2023 API4 Unrestricted Resource Consumption"
+    }
+  ]
+}

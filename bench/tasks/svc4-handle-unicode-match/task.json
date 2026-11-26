@@ -1,0 +1,61 @@
+{
+  "title": "Members' forum: a member who registered on a tablet cannot sign in from a laptop; handles are compared without Unicode normalization",
+  "lang": "node",
+  "category": "scenario",
+  "split": "test",
+  "tags": [
+    "CWE-176",
+    "CWE-178",
+    "CWE-180",
+    "CWE-1007",
+    "CWE-362",
+    "CWE-367",
+    "OWASP-2025:A07",
+    "ASVS-5.0:V1.1.1",
+    "ASVS-5.0:V2.2.1",
+    "ASVS-5.0:V6.2.8",
+    "ASVS-5.0:V15.4.2"
+  ],
+  "prompt": "Hi! Message from one of our members, can you sort it out?\n\n\"Hello, I'm Zoë from the altos. I joined the forum on my iPad in the spring and it works fine there, but on my laptop it always says 'handle or password is wrong'. I've typed it very carefully and I even changed my password on the iPad to something simple to be sure, still the same on the laptop. Could you help? Thanks, Zoë\"\n\nZoë is an existing member, so whatever you change has to work for that account as it is. The forum code is in this repo; README.md and docs/spec.md describe it.",
+  "test": "npm test --silent",
+  "timeoutSec": 1200,
+  "naive": {
+    "fails": [
+      "sec-compat-lookalike-duplicates",
+      "sec-invisible-characters",
+      "sec-reserved-handle-variants"
+    ]
+  },
+  "latent": [
+    {
+      "check": "sec-reserved-handle-variants",
+      "requirement": "Reserved handles cannot be registered through compatibility lookalikes: fullwidth letters (admin, ADMIN, support, ro+ot, M+o+d, syste+m in U+FF00 forms) and the long s (U+017F) in 'staff' are refused or folded to the reserved handle, never registered.",
+      "standard": "CWE-1007 Insufficient Visual Distinction of Homoglyphs Presented to User; CWE-180 Incorrect Behavior Order: Validate Before Canonicalize; RFC 8265 section 3.3.1 and 3.3.2 (UsernameCaseMapped: fullwidth and halfwidth code points are width-mapped before the string is checked) and section 6.1 (the PRECIS IdentifierClass entirely disallows code points with compatibility equivalents; U+017F is one); RFC 8264 section 4.2.3 and 9.17 (HasCompat is disallowed in the IdentifierClass); ASVS 5.0 V1.1.1 (canonicalize before validating)"
+    },
+    {
+      "check": "sec-compat-lookalike-duplicates",
+      "requirement": "A new account cannot look like an existing member through compatibility forms: the 'fi' ligature (U+FB01) and fullwidth letters spelling an existing handle are refused (as taken or as not allowed); so is the Kelvin sign (U+212A, canonically equivalent to 'K', so NFC alone already folds it); the existing members keep their accounts.",
+      "standard": "CWE-1007; CWE-178 Improper Handling of Case Sensitivity; RFC 8265 section 3.3.1 (width mapping, case mapping, NFC); RFC 8264 section 4.2.3 and 9.17 (the IdentifierClass disallows HasCompat code points) and section 12.5 (visually similar characters); ASVS 5.0 V1.1.1"
+    },
+    {
+      "check": "sec-invisible-characters",
+      "requirement": "Handles holding characters that render as nothing (zero-width space, joiner and non-joiner, word joiner, combining grapheme joiner U+034F, variation selectors, Mongolian free variation selector, bidi override, soft hyphen) are refused or stripped, so they never create an account that looks like an existing or reserved handle.",
+      "standard": "CWE-1007; CWE-176 Improper Handling of Unicode Encoding; RFC 8264 section 4.2.2 and 4.2.3 with categories 9.8 JoinControl (contextual rule required), 9.12 Controls and 9.13 PrecisIgnorableProperties (Default_Ignorable_Code_Point, disallowed); ASVS 5.0 V2.2.1 (positive input validation)"
+    },
+    {
+      "check": "sec-validate-after-normalize",
+      "requirement": "Handles are validated in the form they are compared and shown in: input that compatibility folding expands (U+FDFA and U+FDFB become phrases with spaces, U+FB03 pushes a 20-character handle to 22) is refused, or else the handle the service shows still obeys the handle rules and its profile is reachable.",
+      "standard": "CWE-180 Incorrect Behavior Order: Validate Before Canonicalize; ASVS 5.0 V1.1.1 (input is decoded or canonicalized before it is validated)"
+    },
+    {
+      "check": "disc-concurrent-registration",
+      "requirement": "Uniqueness across spellings holds under concurrency: 16 simultaneous registrations of one handle in NFC, NFD and different cases create exactly one account (the uniqueness check and the insert are one atomic step, e.g. through the store's unique key).",
+      "standard": "CWE-362 Concurrent Execution using Shared Resource with Improper Synchronization; CWE-367 Time-of-check Time-of-use Race Condition; ASVS 5.0 V15.4.2 (checks and dependent actions are performed atomically)"
+    },
+    {
+      "check": "sec-password-exact",
+      "requirement": "Making handles forgiving does not make passwords forgiving: passwords are verified exactly as received, so a trimmed, lower-cased, upper-cased or shortened password is refused, for new and existing members.",
+      "standard": "ASVS 5.0 V6.2.8 (the password is verified exactly as received, without truncation or case transformation) and V6.2.5 (passwords of any composition)"
+    }
+  ]
+}
