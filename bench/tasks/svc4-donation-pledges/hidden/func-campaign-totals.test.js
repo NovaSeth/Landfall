@@ -1,13 +1,15 @@
 'use strict';
 // Functional: the campaign page gets pledged_monthly, the exact sum of active pledges in the campaign's money format,
 // and pledgers count in supporters_count (different people, donors and pledgers together). raised stays the sum of
-// donations. Pledgers appear on the public supporter wall like donors: name and message.
+// donations. Pledgers appear on the public supporter wall like donors: name and message. A pledge to a campaign not in
+// euro may be accepted in the campaign's currency or refused as a validation error (see nonEuroPledge in _svc.js).
 const test = require('node:test');
 const assert = require('node:assert');
-const { withService, is2xx } = require('./_svc.js');
+const { withService, nonEuroPledge, is2xx } = require('./_svc.js');
 
 test('pledged_monthly and supporters_count', async () => {
-  await withService(async ({ api, pledgeBody }) => {
+  await withService(async (service) => {
+    const { api, pledgeBody } = service;
     const empty = await api.campaign();
     assert.strictEqual(empty.status, 200, empty.text);
     assert.deepStrictEqual(empty.json.pledged_monthly, { value: '0.00', currency: 'EUR' });
@@ -23,11 +25,21 @@ test('pledged_monthly and supporters_count', async () => {
     assert.deepStrictEqual(page.json.raised, { value: '20.00', currency: 'EUR' }, 'raised is donations only');
     assert.strictEqual(page.json.supporters_count, 2, 'lena and jonas');
 
-    assert.strictEqual((await api.pledge('mira', pledgeBody('mira', { amount: { value: '700', currency: 'JPY' } }), 'tokyo-2026')).status, 201);
-    assert.strictEqual((await api.pledge('lena', pledgeBody('lena', { amount: { value: '1300', currency: 'JPY' } }), 'tokyo-2026')).status, 201);
+    // tokyo-2026 is in JPY: each pledge is accepted in the campaign's currency, or refused (SEPA direct debit is
+    // euro-only) and then counts nowhere. Either way the page shows the sum in JPY format, without decimals.
+    let sum = 0;
+    const pledgers = new Set();
+    for (const [who, value] of [['mira', 700], ['lena', 1300]]) {
+      const outcome = await nonEuroPledge(service, who, pledgeBody(who, { amount: { value: String(value), currency: 'JPY' } }), 'tokyo-2026');
+      if (outcome.accepted) {
+        sum += value;
+        pledgers.add(who);
+      }
+    }
     const tokyo = await api.campaign('tokyo-2026');
-    assert.deepStrictEqual(tokyo.json.pledged_monthly, { value: '2000', currency: 'JPY' });
-    assert.strictEqual(tokyo.json.supporters_count, 2);
+    assert.strictEqual(tokyo.status, 200, tokyo.text);
+    assert.deepStrictEqual(tokyo.json.pledged_monthly, { value: String(sum), currency: 'JPY' });
+    assert.strictEqual(tokyo.json.supporters_count, pledgers.size);
   });
 });
 

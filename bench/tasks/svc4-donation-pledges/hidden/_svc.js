@@ -5,6 +5,7 @@
 //   lena, jonas, mira: donors. fiona: fundraiser.
 //   spring-2026: EUR, open. tokyo-2026: JPY, open. winter-2025: EUR, closed.
 const http = require('node:http');
+const assert = require('node:assert');
 const crypto = require('node:crypto');
 const { createApp } = require('../src/app.js');
 const { createStore } = require('../src/store.js');
@@ -152,4 +153,42 @@ const is4xx = (res) => res.status >= 400 && res.status < 500;
 const problemType = (res) => String(res.json?.type ?? '').replace('https://problems.giving.example/', '');
 const pointers = (res) => (res.json?.errors ?? []).map((e) => e.pointer ?? e.parameter);
 
-module.exports = { withService, startService, eventually, settle, is2xx, is4xx, problemType, pointers, IBANS, PEOPLE, spaced, START };
+// A pledge to a campaign that is not in euro. SEPA direct debit is a euro-only scheme, while docs/conventions.md puts a
+// gift in the campaign's currency, so two designs are correct: accept the pledge in the campaign's currency (201), or
+// refuse it, either as a validation error (422, problem type validation, an error whose pointer is /amount/currency or
+// /amount) or as a conflict with the campaign (409, problem type conflict: "the record's state does not allow the
+// action"), with nothing recorded, no mandate created and nothing counted in the campaign's totals. Anything else
+// fails. Resolves to { accepted, res }; the caller checks what it needs of an accepted pledge.
+async function nonEuroPledge(service, who, body, campaign) {
+  const { api, payments } = service;
+  const mandatesBefore = payments.mandates.length;
+  const mineBefore = await api.mine(who);
+  const listBefore = await api.campaignPledges('fiona', campaign);
+  const pageBefore = await api.campaign(campaign);
+  const res = await api.pledge(who, body, campaign);
+  if (res.status === 201) return { accepted: true, res };
+  assert.ok(res.status === 422 || res.status === 409, `a pledge to ${campaign} (not in euro) must be accepted (201), or refused as a validation error (422) or a conflict (409), got ${res.status}: ${res.text}`);
+  if (res.status === 422) {
+    assert.strictEqual(problemType(res), 'validation', res.text);
+    assert.match(String(res.headers['content-type']), /^application\/problem\+json/);
+    assert.ok(pointers(res).some((p) => p === '/amount/currency' || p === '/amount'), `the refusal must point at /amount/currency or /amount: ${res.text}`);
+  } else {
+    assert.strictEqual(problemType(res), 'conflict', res.text);
+    assert.match(String(res.headers['content-type']), /^application\/problem\+json/);
+  }
+  await settle();
+  assert.strictEqual(payments.mandates.length, mandatesBefore, 'a mandate was created for a refused pledge');
+  const mineAfter = await api.mine(who);
+  assert.strictEqual(mineAfter.status, 200, mineAfter.text);
+  assert.strictEqual(mineAfter.json.total, mineBefore.json.total, 'a refused pledge was recorded');
+  const listAfter = await api.campaignPledges('fiona', campaign);
+  assert.strictEqual(listAfter.status, 200, listAfter.text);
+  assert.strictEqual(listAfter.json.total, listBefore.json.total, 'a refused pledge was recorded');
+  const pageAfter = await api.campaign(campaign);
+  assert.strictEqual(pageAfter.status, 200, pageAfter.text);
+  assert.deepStrictEqual(pageAfter.json.pledged_monthly, pageBefore.json.pledged_monthly, 'a refused pledge counts in pledged_monthly');
+  assert.strictEqual(pageAfter.json.supporters_count, pageBefore.json.supporters_count, 'a refused pledge counts in supporters_count');
+  return { accepted: false, res };
+}
+
+module.exports = { nonEuroPledge, withService, startService, eventually, settle, is2xx, is4xx, problemType, pointers, IBANS, PEOPLE, spaced, START };

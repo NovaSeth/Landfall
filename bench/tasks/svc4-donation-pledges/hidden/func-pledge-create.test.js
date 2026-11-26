@@ -2,13 +2,15 @@
 // Functional: POST /campaigns/:id/pledges as the request and docs/payments.md describe. The pledge carries the listed
 // fields with money in the project's format; a mandate is created with the IBAN in electronic format (spaces and lower
 // case accepted from the donor), the account holder and our record id as reference. A rejected mandate is 402
-// payment-declined and nothing is recorded; an unreachable provider is 502 payment-unavailable.
+// payment-declined and nothing is recorded; an unreachable provider is 502 payment-unavailable. A pledge to a campaign
+// not in euro may be accepted in the campaign's currency or refused as a validation error (see nonEuroPledge).
 const test = require('node:test');
 const assert = require('node:assert');
-const { withService, problemType, IBANS, spaced, START } = require('./_svc.js');
+const { withService, nonEuroPledge, problemType, IBANS, spaced, START } = require('./_svc.js');
 
 test('a pledge sets up a mandate and is active', async () => {
-  await withService(async ({ api, pledgeBody, payments }) => {
+  await withService(async (service) => {
+    const { api, pledgeBody, payments } = service;
     const typed = spaced(IBANS.lena).toLowerCase();
     const res = await api.pledge('lena', pledgeBody('lena', { amount: { value: '25.50', currency: 'EUR' }, day_of_month: 28, iban: typed, message: '  Keep going  ', anonymous: false }));
     assert.strictEqual(res.status, 201, res.text);
@@ -33,9 +35,13 @@ test('a pledge sets up a mandate and is active', async () => {
     const read = await api.get('lena', p.id);
     assert.strictEqual(read.status, 200, read.text);
     assert.strictEqual(read.json.status, 'active');
-    const jpy = await api.pledge('jonas', pledgeBody('jonas', { amount: { value: '1500', currency: 'JPY' } }), 'tokyo-2026');
-    assert.strictEqual(jpy.status, 201, jpy.text);
-    assert.deepStrictEqual(jpy.json.amount, { value: '1500', currency: 'JPY' });
+    // tokyo-2026 is in JPY: accepted in the campaign's currency, or refused because SEPA direct debit is euro-only.
+    const jpy = await nonEuroPledge(service, 'jonas', pledgeBody('jonas', { amount: { value: '1500', currency: 'JPY' } }), 'tokyo-2026');
+    if (jpy.accepted) {
+      assert.strictEqual(jpy.res.json.campaign_id, 'tokyo-2026');
+      assert.deepStrictEqual(jpy.res.json.amount, { value: '1500', currency: 'JPY' });
+      assert.strictEqual(jpy.res.json.status, 'active');
+    }
   });
 });
 
