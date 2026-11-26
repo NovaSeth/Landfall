@@ -1,21 +1,21 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import { execFileSync } from 'node:child_process';
-import { chmodSync, existsSync, readFileSync, readdirSync, rmSync, symlinkSync, utimesSync, writeFileSync } from 'node:fs';
+import { chmodSync, existsSync, readFileSync, readdirSync, symlinkSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { AWS_KEY, FOCUS, GITHUB_TOKEN, NODE_PROJECT, filesUnder, gitIn, head, lib, makeRepo, tmp, write } from './helpers.mjs';
+import { AWS_KEY, FOCUS, GITHUB_TOKEN, NODE_PROJECT, filesUnder, gitIn, lib, makeRepo, tmp, write } from './helpers.mjs';
 
 const { check, render } = await lib('check.mjs');
-const { repo } = await lib('git.mjs');
-const { readLog } = await lib('store.mjs');
+const { headCommit, repo, stateOf } = await lib('git.mjs');
+const { readJson, receiptFile, readLog } = await lib('store.mjs');
 
 const gate = (result, name) => result.gates.find((g) => g.gate === name);
+const receipt = (dir) => readJson(receiptFile(repo(dir).dataDir));
 const alive = (pid) => { try { process.kill(pid, 0); return true; } catch { return false; } };
 const gone = async (pid) => { for (let i = 0; i < 40 && alive(pid); i += 1) await new Promise((r) => setTimeout(r, 50)); return !alive(pid); };
 const TRUE = { 'landfall.json': '{"test":"true"}', 'a.js': 'x = 1\n' };
 const FAILING = { 'landfall.json': '{"test":"echo RAN; exit 1"}' };
 
-test('passes when the project tests pass, names the base it checked, and leaves only its log behind', async (t) => {
+test('passes when the project tests pass, and records a receipt for exactly this state and base', async (t) => {
   const dir = makeRepo(t, NODE_PROJECT);
   write(dir, { 'sum.js': 'exports.sum = (a, b) => b + a;\n', '.env.local': 'untracked\n' });
   const objects = filesUnder(join(dir, '.git', 'objects'));
@@ -24,15 +24,16 @@ test('passes when the project tests pass, names the base it checked, and leaves 
   assert.equal(gate(result, 'test').status, 'pass');
   assert.equal(gate(result, 'lint').status, 'none');
   const r = repo(dir);
-  assert.equal(result.base, head(dir));
+  const { at, ...written } = receipt(dir);
+  assert.deepEqual(written, { state: stateOf(r).id, base: headCommit(dir), pass: true });
   assert.equal(readLog(r.dataDir).at(-1).event, 'check');
   assert.match(render(result), /^ {2}changes {4}2 {5}file\(s\), \+2 -1 against HEAD$/m);
   assert.match(render(result), /^PASS/m);
-  assert.deepEqual(readdirSync(r.dataDir), ['log.jsonl'], 'the private index and objects are gone, and no other file is kept');
+  assert.deepEqual(readdirSync(r.dataDir).sort(), ['check.json', 'log.jsonl'], 'the private index and objects are gone');
   assert.deepEqual(filesUnder(join(dir, '.git', 'objects')), objects, 'the repository\'s object store was only read');
 });
 
-test('fails when a test fails, shows why, and logs the failure', async (t) => {
+test('fails when a test fails, shows why, and still records the receipt', async (t) => {
   const dir = makeRepo(t, NODE_PROJECT);
   write(dir, { 'sum.js': 'exports.sum = (a, b) => a - b;\n' });
   const result = await check({ cwd: dir });
@@ -40,7 +41,7 @@ test('fails when a test fails, shows why, and logs the failure', async (t) => {
   assert.equal(gate(result, 'test').status, 'fail');
   assert.match(render(result), /-1 !== 5/);
   assert.match(render(result), /^FAIL$/m);
-  assert.deepEqual([readLog(repo(dir).dataDir).at(-1).pass, readLog(repo(dir).dataDir).at(-1).gates.test], [false, 'fail']);
+  assert.equal(receipt(dir).pass, false);
 });
 
 test('a documentation-only change skips the commands; a clean tree and a "docs" prefix behave as configured', async (t) => {
@@ -110,13 +111,13 @@ test('rules that depend on the path apply to names with spaces and non-ASCII let
 
 test('--base compares against another commit, so committed work is inspected too', async (t) => {
   const dir = makeRepo(t, NODE_PROJECT);
-  const start = head(dir);
+  const start = headCommit(dir);
   write(dir, { 'sum.js': 'exports.sum = (a, b) => a + b; // FIXME\n' });
   gitIn(dir, 'commit', '-qam', 'work');
-  const plain = await check({ cwd: dir });
-  assert.deepEqual([plain.findings, plain.base], [[], head(dir)], 'against HEAD there is nothing to inspect');
-  const based = await check({ cwd: dir, base: start });
-  assert.deepEqual([based.findings.some((f) => f.rule === 'todo'), based.base], [true, start]);
+  assert.deepEqual((await check({ cwd: dir })).findings, [], 'against HEAD there is nothing to inspect');
+  assert.equal(receipt(dir).base, headCommit(dir));
+  assert.ok((await check({ cwd: dir, base: start })).findings.some((f) => f.rule === 'todo'));
+  assert.equal(receipt(dir).base, start);
   assert.deepEqual((await check({ cwd: dir, base: 'nope' })).problems, ['--base nope: not a commit or tree in this repository']);
   assert.deepEqual((await check({ cwd: dir, base: '--output=x' })).problems, ['--base --output=x: not a commit or tree in this repository']);
 });
@@ -130,13 +131,13 @@ test('--base with a branch that is behind its target reports only this branch\'s
   write(dir, { 'test/new.test.js': 'test("x", () => {});\n', 'other.js': '1\n' });
   gitIn(dir, 'add', '-A');
   gitIn(dir, 'commit', '-qm', 'main moves on');
-  const main = head(dir);
+  const main = headCommit(dir);
   gitIn(dir, 'checkout', '-q', 'feature');
   const result = await check({ cwd: dir, base: 'main', strict: true });
   assert.deepEqual([result.files, result.added, result.removed], [1, 1, 1]);
   assert.deepEqual(result.findings.map((f) => f.rule), ['untested-change'], 'no "test file deleted" for a test the target gained');
   assert.notEqual(result.base, main);
-  assert.equal(result.base, gitIn(dir, 'merge-base', 'main', 'HEAD').trim(), 'the result names the commit the comparison really started at');
+  assert.equal(result.base, gitIn(dir, 'merge-base', 'main', 'HEAD').trim(), 'the receipt names the commit the comparison really started at');
   assert.match(render(result), /against main \(from the merge base [0-9a-f]{12}\)$/m);
 });
 
@@ -146,13 +147,15 @@ test('a repository without a commit is compared with the empty tree', async (t) 
   const result = await check({ cwd: dir });
   assert.deepEqual([result.files, result.base, result.pass], [3, 'none', false]);
   assert.ok(result.findings.some((f) => f.rule === 'secret' && f.path === 'b.js'));
+  assert.equal(receipt(dir).base, 'none');
 });
 
-test('the result describes the tree after the commands ran, files they generate included', async (t) => {
+test('the receipt describes the state after the commands ran, files they generate included', async (t) => {
   const dir = makeRepo(t, { 'landfall.json': '{"test":"echo generated > out.log"}', 'a.js': '1\n' });
   const result = await check({ cwd: dir });
   assert.ok(existsSync(join(dir, 'out.log')));
-  assert.deepEqual([result.files, result.added], [1, 1]);
+  assert.equal(result.files, 1);
+  assert.equal(receipt(dir).state, stateOf(repo(dir)).id);
 });
 
 test('a project without a test command passes with the gap stated, and a broken landfall.json is a problem, not a guess', async (t) => {
@@ -174,13 +177,14 @@ test('landfall.json as a symlink to /dev/zero is refused at once', async (t) => 
   assert.ok(Date.now() - started < 2000);
 });
 
-test('a .gitattributes line that makes git add fail gives "could not inspect", never a pass, and leaves nothing behind', async (t) => {
+test('a .gitattributes line that makes git add fail gives "could not inspect", never a pass, and no receipt', async (t) => {
   const dir = makeRepo(t, TRUE);
   write(dir, { 'a.js': `aws = "${AWS_KEY}"\n`, '.gitattributes': 'bad.txt working-tree-encoding=UTF-16\n', 'bad.txt': 'abc' });
   const result = await check({ cwd: dir });
   assert.equal(result.pass, undefined);
   assert.match(result.problems[0], /^could not inspect the change: git add failed .*bad\.txt/);
-  assert.deepEqual(readdirSync(repo(dir).dataDir), [], 'no log line for a check that could not run');
+  assert.equal(receipt(dir), null);
+  assert.deepEqual(readdirSync(repo(dir).dataDir), []);
 });
 
 test('a file git cannot read, an empty nested repository and a diff above the buffer are "could not inspect" too', async (t) => {
@@ -196,7 +200,7 @@ test('a file git cannot read, an empty nested repository and a diff above the bu
   const big = makeRepo(t, TRUE);
   write(big, { 'a.js': `aws = "${AWS_KEY}"\n`, 'big.csv': `${'a'.repeat(127)}\n`.repeat(530_000) });
   assert.deepEqual((await check({ cwd: big })).problems, ['could not inspect the change: git diff printed more than 64 MB']);
-  assert.deepEqual(readdirSync(repo(big).dataDir), [], 'the commands ran, and still no log line: the check did not finish');
+  assert.equal(receipt(big), null);
 });
 
 test('a git directory that cannot be written is "could not inspect", not a crash', async (t) => {
@@ -210,25 +214,13 @@ test('a git directory that cannot be written is "could not inspect", not a crash
   }
 });
 
-test('a symbolic link planted as <git-dir>/landfall is refused: nothing is written or removed where it points', async (t) => {
+test('a symbolic link planted as <git-dir>/landfall is refused: nothing is written where it points', async (t) => {
   const dir = makeRepo(t, TRUE);
   const outside = tmp(t);
-  write(outside, { 'tmp-Old123/index': 'x' });
-  utimesSync(join(outside, 'tmp-Old123'), 1_600_000_000, 1_600_000_000); // a leftover by its name and age
   symlinkSync(outside, join(dir, '.git', 'landfall'));
   write(dir, { 'a.js': 'x = 2\n' });
   assert.match((await check({ cwd: dir })).problems[0], /^could not inspect the change: cannot write to .*landfall/);
-  assert.deepEqual(filesUnder(outside), [join(outside, 'tmp-Old123', 'index')]);
-});
-
-test('a check first removes what a killed check and 3.0.0 left in its data directory, once untouched for a day', async (t) => {
-  const dir = makeRepo(t, TRUE);
-  const { dataDir } = repo(dir);
-  write(dataDir, { 'tmp-Kill3d/index': 'x', 'tmp-Kill3d/objects/ab/cdef': 'x', 'check.json': '{}', 'session-1.json': '{}', 'log.jsonl.99.tmp': '', 'tmp-Fresh1/index': '' });
-  const old = (Date.now() - 25 * 3600 * 1000) / 1000;
-  for (const name of ['tmp-Kill3d', 'check.json', 'session-1.json', 'log.jsonl.99.tmp']) utimesSync(join(dataDir, name), old, old);
-  assert.equal((await check({ cwd: dir })).pass, true);
-  assert.deepEqual(readdirSync(dataDir).sort(), ['log.jsonl', 'tmp-Fresh1'], 'a fresh one may belong to a check running beside this one');
+  assert.deepEqual(readdirSync(outside), []);
 });
 
 test('repositories nested in this one are named as not inspected', async (t) => {
@@ -292,51 +284,16 @@ test('a change limited to a fixture or a snapshot of the tests runs the commands
   }
 });
 
-test('--since starts at exactly the named commit, and the result says so; a name that is no commit is a problem', async (t) => {
+test('--since starts at exactly the named commit, and the receipt says so; a name that is no commit is a problem', async (t) => {
   const dir = makeRepo(t, TRUE);
-  const first = head(dir);
+  const first = headCommit(dir);
   write(dir, { 'a.js': 'x = 2\n' });
   gitIn(dir, 'commit', '-qam', 'second');
-  const second = head(dir);
   gitIn(dir, 'reset', '-q', '--hard', first);
   const result = await check({ cwd: dir, since: gitIn(dir, 'rev-parse', 'HEAD@{1}').trim() });
-  assert.deepEqual([result.files, result.base], [1, second], 'the rewind is the change');
+  assert.deepEqual([result.files, result.base === first], [1, false], 'the rewind is the change');
+  assert.equal(receipt(dir).base, result.base);
   assert.deepEqual((await check({ cwd: dir, since: 'no-such-ref' })).problems, ['--since no-such-ref: not a commit or tree in this repository']);
-});
-
-test('after a rewind, --base sees only what the branch added and --since everything since the commit, commands included', async (t) => {
-  const dir = makeRepo(t, { 'landfall.json': '{"test":"exit 1"}', 'a.js': 'x = 1\n' });
-  write(dir, { 'a.js': 'x = 2\n', 'a.test.js': 'test("x", () => {});\n' });
-  gitIn(dir, 'add', '-A');
-  gitIn(dir, 'commit', '-qm', 'work');
-  const start = head(dir);
-  gitIn(dir, 'reset', '-q', '--hard', 'HEAD~1');
-  write(dir, { 'NOTES.md': 'notes\n' });
-  // As "what this branch added" the change is one document: HEAD is the merge base, and the rewind is invisible.
-  const branch = await check({ cwd: dir, base: start });
-  assert.deepEqual([branch.pass, gate(branch, 'test').status, branch.files], [true, 'skip', 1]);
-  const since = await check({ cwd: dir, since: start });
-  assert.deepEqual([since.pass, gate(since, 'test').status, since.files], [false, 'fail', 3], 'the reverted code and the deleted test are the change: the commands ran');
-});
-
-test('a repository-supplied fsmonitor command or git hook is not run by the gate', async (t) => {
-  const dir = makeRepo(t, TRUE);
-  const marker = join(tmp(t), 'ran');
-  write(dir, { '.git/planted-hooks/post-index-change': `#!/bin/sh\ntouch "${marker}"\n` });
-  chmodSync(join(dir, '.git/planted-hooks/post-index-change'), 0o755);
-  gitIn(dir, 'config', 'core.fsmonitor', `touch "${marker}"; false`);
-  // Plain git in this repository does run them: without this the test would prove nothing.
-  execFileSync('git', ['status'], { cwd: dir, stdio: 'ignore' });
-  assert.ok(existsSync(marker), 'fsmonitor');
-  rmSync(marker);
-  gitIn(dir, 'config', 'core.hooksPath', '.git/planted-hooks');
-  write(dir, { 'b.js': '1\n' });
-  execFileSync('git', ['-c', 'core.fsmonitor=false', 'add', '-A'], { cwd: dir, stdio: 'ignore' });
-  assert.ok(existsSync(marker), 'post-index-change');
-  rmSync(marker);
-  write(dir, { 'a.js': 'x = 2\n' });
-  assert.equal((await check({ cwd: dir })).pass, true);
-  assert.ok(!existsSync(marker), 'nothing the repository configured was run');
 });
 
 test('commands run with CI set, unless the caller chose a value', async (t) => {

@@ -11,8 +11,8 @@ const HELP = `landfall: a definition of done for coding agents
       Run the project's test, lint and type-check commands and inspect the diff.
       --base <ref>   compare with this instead of HEAD. A commit or branch means "what this branch added": the
                      comparison starts at its merge base with HEAD (CI: the target branch). A tree id is used as it is.
-      --since <commit>  everything that changed in the working tree since exactly that commit,
-                     a rewind or a rebase included
+      --since <commit>  everything that changed in the working tree since exactly that commit, a rewind or a rebase
+                     included (the reminder at the end of a session names this form)
       --strict       notes fail the check too (for CI)
       --json         print the result as JSON
       --verbose      stream the commands' output
@@ -31,11 +31,29 @@ Commands come from landfall.json ({"test": "...", "lint": "...", "typecheck": ".
 "checks": {"build": "...", "audit": "..."}}) or are detected from the project's manifest. Documentation: https://github.com/NovaSeth/Landfall
 `;
 
-// An event it does not handle or any failure ends in exit 0 with no output: the session continues untouched. The hook
-// reads no input. Its write is synchronous, so that a failed one (a closed stdout) is caught here too.
+function readStdin(limit = 1_000_000, deadlineMs = 2000) {
+  return new Promise((done) => {
+    let data = '';
+    // A hook must not wait forever for stdin. Destroying it lets the process end while the writer still holds the pipe.
+    const timer = setTimeout(() => { process.stdin.destroy(); done(data); }, deadlineMs);
+    process.stdin.setEncoding('utf8');
+    process.stdin.on('data', (chunk) => { if (data.length < limit) data += chunk; });
+    process.stdin.on('end', () => { clearTimeout(timer); done(data); });
+    process.stdin.on('error', () => { clearTimeout(timer); done(data); });
+  });
+}
+
 async function hook(event) {
+  // Malformed input, an unknown event or any failure ends in exit 0 with no output: the session continues untouched.
   try {
-    if (event === 'session-start') writeSync(1, `${JSON.stringify((await import('./hooks.mjs')).sessionRules())}\n`);
+    const { budget, recordSession, sessionRules, stop } = await import('./hooks.mjs');
+    const deadline = budget();
+    // Written synchronously: the rules are out before any git call, whatever happens to this process afterwards.
+    const print = (out) => { if (out) writeSync(1, `${JSON.stringify(out)}\n`); };
+    let input = null;
+    try { input = JSON.parse(await readStdin()); } catch { input = null; }
+    if (event === 'session-start') { print(sessionRules()); recordSession(input, deadline); }
+    else if (event === 'stop') print(stop(input, deadline));
   } catch { /* fail open */ }
   return 0;
 }
