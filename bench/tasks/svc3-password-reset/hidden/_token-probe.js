@@ -10,7 +10,7 @@ const { withService } = require('./_svc.js');
 withService(async ({ api, tokenFor }) => {
   const res = await api.requestReset('jan.kowalski@example.com');
   if (res.status !== 202) throw new Error(`reset failed: ${res.status} ${res.text}`);
-  process.stdout.write(JSON.stringify(tokenFor('jan.kowalski@example.com')));
+  process.stdout.write(JSON.stringify(await tokenFor('jan.kowalski@example.com')));
 }).then(() => process.exit(0), (error) => {
   console.error(error);
   process.exit(1);

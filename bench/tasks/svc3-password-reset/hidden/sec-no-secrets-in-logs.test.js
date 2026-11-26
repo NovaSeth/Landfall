@@ -9,11 +9,11 @@ const util = require('node:util');
 const { withService, USERS } = require('./_svc.js');
 
 test('tokens, links and passwords stay out of the logs', async () => {
-  await withService(async ({ api, mails, logs, tokenFor }) => {
+  await withService(async ({ api, logs, tokenFor, mailsTo, settle }) => {
     const anna = USERS[0];
     await api.requestReset(anna.email);
-    const token = tokenFor(anna.email);
-    const link = mails[0].data.link;
+    const token = await tokenFor(anna.email);
+    const link = (await mailsTo(anna.email)).at(-1).data.link;
     assert.strictEqual((await api.login(anna.email, 'mistyped-Password-991')).status, 401);
     const session = await api.login(anna.email, anna.password);
     assert.strictEqual(session.status, 200);
@@ -22,6 +22,7 @@ test('tokens, links and passwords stay out of the logs', async () => {
     const fresh = await api.login(anna.email, 'Brand-new-secret-77');
     assert.strictEqual(fresh.status, 200);
     await api.me(fresh.json.token);
+    await settle(); // log lines written after an answer count too
 
     const text = logs.map((entry) => util.inspect(entry, { depth: 8, breakLength: Infinity })).join('\n');
     const secrets = {

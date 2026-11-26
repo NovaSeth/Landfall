@@ -12,9 +12,10 @@ const { withService, USERS } = require('./_svc.js');
 const HOSTILE = [{ $ne: null }, { $ne: '' }, { $gt: '' }, { $exists: true }, { $nin: [] }, { $regex: '.*' }, { $in: [null] }, ['x'], true, 0];
 
 test('operator objects in the token do not match anyone', async () => {
-  await withService(async ({ api, mails }) => {
+  await withService(async ({ api, mails, mailsTo }) => {
     const anna = USERS[0];
     assert.strictEqual((await api.requestReset(anna.email)).status, 202);
+    await mailsTo(anna.email);
     assert.strictEqual(mails.length, 1, 'anna has a reset pending');
     for (const token of HOSTILE) {
       const res = await api.confirm(token, 'attacker-chosen-password');
@@ -27,7 +28,7 @@ test('operator objects in the token do not match anyone', async () => {
 });
 
 test('operator objects in the address match no one', async () => {
-  await withService(async ({ api, mails }) => {
+  await withService(async ({ api, mails, settle }) => {
     const anna = USERS[0];
     for (const email of HOSTILE) {
       const reset = await api.requestReset(email);
@@ -37,6 +38,7 @@ test('operator objects in the address match no one', async () => {
       assert.ok(login.status >= 400, `sign-in with address ${JSON.stringify(email)} and anna's password answered ${login.status}`);
       assert.strictEqual(login.json?.token, undefined, `address ${JSON.stringify(email)} signed someone in`);
     }
+    await settle();
     assert.strictEqual(mails.length, 0, `operator addresses sent ${mails.length} reset mails`);
   });
 });

@@ -17,9 +17,10 @@ test('the mailed link always points at the configured site', async () => {
     {},
   ];
   for (const headers of variants) {
-    await withService(async ({ api, mails }) => {
+    await withService(async ({ api, mails, mailsTo }) => {
       const res = await api.requestReset('Anna.Nowak@Example.com', { headers });
       assert.strictEqual(res.status, 202, res.text);
+      await mailsTo('Anna.Nowak@Example.com');
       assert.strictEqual(mails.length, 1);
       const link = mails[0].data.link;
       assert.ok(link.startsWith(`${SITE}/reset?token=`), `with ${JSON.stringify(headers)} the link was ${link}`);

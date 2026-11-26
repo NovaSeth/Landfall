@@ -31,11 +31,12 @@ function fastDigests(password, pieces) {
 const strings = (value) => (typeof value === 'string' ? [value] : value && typeof value === 'object' ? Object.values(value).flatMap(strings) : []);
 
 test('a password set by a reset is stored with a slow, salted hash', async () => {
-  await withService(async ({ api, tokenFor, db }) => {
+  await withService(async ({ api, tokenFor, db, settle }) => {
     await api.requestReset('jan.kowalski@example.com');
-    assert.strictEqual((await api.confirm(tokenFor('jan.kowalski@example.com'), PASSWORD)).status, 204);
+    assert.strictEqual((await api.confirm(await tokenFor('jan.kowalski@example.com'), PASSWORD)).status, 204);
     assert.strictEqual((await api.login('jan.kowalski@example.com', PASSWORD)).status, 200);
 
+    await settle();
     const dump = db.dump();
     const all = strings(dump);
     assert.ok(!all.some((s) => s.includes(PASSWORD)), 'the password is stored in plain text');

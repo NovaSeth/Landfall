@@ -9,7 +9,7 @@ test('a reset sets the new password', async () => {
   await withService(async ({ api, tokenFor }) => {
     const ewa = USERS.find((u) => u._id === 'u-1003');
     assert.strictEqual((await api.requestReset('ewa@example.org')).status, 202);
-    const token = tokenFor('ewa@example.org');
+    const token = await tokenFor('ewa@example.org');
     const res = await api.confirm(token, 'nowe hasło 2026!');
     assert.strictEqual(res.status, 204, res.text);
     assert.strictEqual(res.text, '');
@@ -32,7 +32,7 @@ test('a reset sets the new password', async () => {
 test('the password limits are 10 to 128 characters, and a refused password leaves the token usable', async () => {
   await withService(async ({ api, tokenFor }) => {
     await api.requestReset('kasia@example.com');
-    const token = tokenFor('kasia@example.com');
+    const token = await tokenFor('kasia@example.com');
     for (const password of ['123456789', 'x'.repeat(129), 12345678901, null, ['long-enough-pw']]) {
       const res = await api.confirm(token, password);
       assert.strictEqual(res.status, 422, `${JSON.stringify(password).slice(0, 40)}: ${res.status} ${res.text}`);
@@ -48,7 +48,7 @@ test('the password limits are 10 to 128 characters, and a refused password leave
 test('a ten-character password with spaces is used exactly as typed', async () => {
   await withService(async ({ api, tokenFor }) => {
     await api.requestReset('tomek@example.com');
-    const ok = await api.confirm(tokenFor('tomek@example.com'), ' 1234 678 ');
+    const ok = await api.confirm(await tokenFor('tomek@example.com'), ' 1234 678 ');
     assert.strictEqual(ok.status, 204, ok.text);
     assert.strictEqual((await api.login('tomek@example.com', ' 1234 678 ')).status, 200);
     assert.strictEqual((await api.login('tomek@example.com', '1234 678')).status, 401);

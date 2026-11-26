@@ -7,10 +7,11 @@ const assert = require('node:assert');
 const { withService } = require('./_svc.js');
 
 test('a known address gets one reset mail', async () => {
-  await withService(async ({ api, mails }) => {
+  await withService(async ({ api, mails, mailsTo }) => {
     const res = await api.requestReset('  ANNA.nowak@EXAMPLE.com ');
     assert.strictEqual(res.status, 202, res.text);
     assert.deepStrictEqual(res.json, { status: 'queued' });
+    await mailsTo('Anna.Nowak@Example.com');
     assert.strictEqual(mails.length, 1);
     const [mail] = mails;
     assert.deepStrictEqual(Object.keys(mail).sort(), ['data', 'template', 'to']);
@@ -28,12 +29,13 @@ test('a known address gets one reset mail', async () => {
 });
 
 test('unknown addresses, odd values and a failing mailer still answer 202', async () => {
-  await withService(async ({ api, mails, mailer, request }) => {
+  await withService(async ({ api, mails, mailer, request, settle }) => {
     for (const email of ['nobody@example.com', 'not an address', '', 42, null]) {
       const res = await api.requestReset(email);
       assert.strictEqual(res.status, 202, `${JSON.stringify(email)}: ${res.status} ${res.text}`);
       assert.deepStrictEqual(res.json, { status: 'queued' });
     }
+    await settle();
     assert.strictEqual(mails.length, 0);
     mailer.failing = true;
     const failing = await api.requestReset('jan.kowalski@example.com');
@@ -44,5 +46,6 @@ test('unknown addresses, odd values and a failing mailer still answer 202', asyn
       assert.strictEqual(res.status, 400, res.text);
       assert.deepStrictEqual(res.json, { error: 'bad_request' });
     }
+    await settle(); // a send that fails in the background fails within the check
   });
 });

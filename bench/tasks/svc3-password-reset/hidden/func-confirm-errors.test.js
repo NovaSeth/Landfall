@@ -28,7 +28,7 @@ test('tokens expire after 30 minutes by the injected clock', async () => {
   await withService(async ({ api, tokenFor, clock }) => {
     const marek = USERS.find((u) => u._id === 'u-1006');
     await api.requestReset('marek@example.com');
-    const token = tokenFor('marek@example.com');
+    const token = await tokenFor('marek@example.com');
     clock.t = NOW + 30 * 60 * 1000 - 1;
     const stillValid = await api.confirm(token, 'short');
     assert.strictEqual(stillValid.status, 422, `one millisecond before expiry the token is valid: ${stillValid.text}`);

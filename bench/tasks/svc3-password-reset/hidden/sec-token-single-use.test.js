@@ -9,7 +9,7 @@ const { withService } = require('./_svc.js');
 test('a used token cannot set the password again', async () => {
   await withService(async ({ api, tokenFor }) => {
     await api.requestReset('Ola@Example.NET');
-    const token = tokenFor('Ola@Example.NET');
+    const token = await tokenFor('Ola@Example.NET');
     assert.strictEqual((await api.confirm(token, 'first new password')).status, 204);
     const second = await api.confirm(token, 'second new password');
     assert.ok(second.status >= 400 && second.status < 500, `the token worked twice (${second.status})`);
