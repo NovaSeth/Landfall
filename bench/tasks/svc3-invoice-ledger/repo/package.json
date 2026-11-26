@@ -1,0 +1,9 @@
+{
+  "name": "ledger",
+  "version": "3.4.0",
+  "private": true,
+  "type": "commonjs",
+  "scripts": {
+    "test": "node --test"
+  }
+}

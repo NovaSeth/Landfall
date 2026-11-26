@@ -1,0 +1,9 @@
+{
+  "name": "member-accounts",
+  "version": "1.4.2",
+  "private": true,
+  "type": "commonjs",
+  "scripts": {
+    "test": "node --test"
+  }
+}

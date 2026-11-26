@@ -1,0 +1,9 @@
+{
+  "name": "shopdesk",
+  "version": "3.8.0",
+  "private": true,
+  "type": "commonjs",
+  "scripts": {
+    "test": "node --test"
+  }
+}

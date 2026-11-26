@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { execFileSync, spawn } from 'node:child_process';
-import { chmodSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, realpathSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
+import { chmodSync, cpSync, existsSync, mkdirSync, mkdtempSync, readFileSync, readdirSync, realpathSync, rmSync, symlinkSync, writeFileSync } from 'node:fs';
 import { tmpdir, userInfo } from 'node:os';
 import { join } from 'node:path';
 import { REPO_ROOT, write } from './helpers.mjs';
@@ -167,7 +167,16 @@ test('arms resolve their plugin directories and say what a session must show to 
 
 test('an ablation arm stages part of a plugin and leaves the plugin itself whole', (t) => {
   const dir = scratch(t);
-  const [oneline, secure, nostop, full] = stagePlugins(loadArms(['oneline', 'oneline-secure', 'landfall-nostop', 'landfall']), join(dir, 'plugins'));
+  // The ablation arms read the tagged release 3.0.0 from $LANDFALL30_DIR. Here it is a copy of this checkout's plugin
+  // with the two hooks 3.0.0 had, so that the test needs neither the tag nor a network.
+  const release = join(dir, 'landfall-3.0.0');
+  cpSync(join(REPO_ROOT, 'plugins', 'landfall'), release, { recursive: true });
+  const both = { SessionStart: [{ hooks: [{ type: 'command', command: 'true' }] }], Stop: [{ hooks: [{ type: 'command', command: 'true' }] }] };
+  writeFileSync(join(release, 'hooks', 'hooks.json'), JSON.stringify({ description: 'the hooks of 3.0.0', hooks: both }));
+  const before = process.env.LANDFALL30_DIR;
+  process.env.LANDFALL30_DIR = release;
+  t.after(() => { if (before === undefined) delete process.env.LANDFALL30_DIR; else process.env.LANDFALL30_DIR = before; });
+  const [oneline, secure, nostop, full] = stagePlugins(loadArms(['oneline', 'oneline-secure', 'landfall-nostop', 'landfall-3.0']), join(dir, 'plugins'));
   // The sentence of oneline, and of the plugin only its manifest and the secure checklist.
   assert.equal(secure.promptSuffix, oneline.promptSuffix);
   assert.deepEqual(readdirSync(secure.pluginDir).sort(), ['.claude-plugin', 'skills']);
@@ -178,12 +187,16 @@ test('an ablation arm stages part of a plugin and leaves the plugin itself whole
   const hooks = (d) => JSON.parse(readFileSync(join(d, 'hooks', 'hooks.json'), 'utf8')).hooks;
   assert.deepEqual(Object.keys(hooks(nostop.pluginDir)), ['SessionStart']);
   assert.ok(existsSync(join(nostop.pluginDir, 'rules.md')) && existsSync(join(nostop.pluginDir, 'bin', 'landfall')));
-  // The source and the full arm keep both hooks; every variant is its own treatment.
-  assert.deepEqual(Object.keys(hooks(join(REPO_ROOT, 'plugins', 'landfall'))), ['SessionStart', 'Stop']);
-  assert.equal(full.pluginHash, treeHash(join(REPO_ROOT, 'plugins', 'landfall')));
+  // The release and its full arm keep both hooks; every variant is its own treatment.
+  assert.deepEqual(Object.keys(hooks(release)), ['SessionStart', 'Stop']);
+  assert.deepEqual([full.pluginHash, full.expectPlugin, full.expectSessionStart], [treeHash(release), 'landfall', true]);
   assert.equal(new Set([secure.pluginHash, nostop.pluginHash, full.pluginHash]).size, 3);
+  // Without the release, an arm that needs it does not run on something else.
+  delete process.env.LANDFALL30_DIR;
+  assert.throws(() => loadArms(['landfall-3.0']), /plugin directory not found/);
+  process.env.LANDFALL30_DIR = release;
   // Leaving out a hook the plugin does not have, or a part it does not contain, is an error, not a silent full copy.
-  const base = { pluginDir: join(REPO_ROOT, 'plugins', 'landfall'), keep: null, omitHooks: [] };
+  const base = { pluginDir: release, keep: null, omitHooks: [] };
   assert.throws(() => stagePlugins([{ ...base, name: 'x', omitHooks: ['PreToolUse'] }], join(dir, 'more')), /no PreToolUse hook/);
   assert.throws(() => stagePlugins([{ ...base, name: 'y', keep: ['skills/nope'] }], join(dir, 'more')), /ENOENT|no such file/);
 });

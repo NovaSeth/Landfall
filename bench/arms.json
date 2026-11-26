@@ -19,28 +19,34 @@
     "expectSessionStart": true
   },
   "landfall": {
-    "label": "Landfall 3",
+    "label": "Landfall, as in this checkout",
     "pluginDir": "../plugins/landfall",
     "expectPlugin": "landfall",
     "expectSessionStart": true
   },
+  "landfall-3.0": {
+    "label": "Landfall 3.0.0, the tagged release",
+    "pluginDir": "$LANDFALL30_DIR",
+    "expectPlugin": "landfall",
+    "expectSessionStart": true
+  },
   "landfall-review": {
-    "label": "Landfall 3 + independent review",
+    "label": "Landfall, as in this checkout, + independent review",
     "pluginDir": "../plugins/landfall",
     "expectPlugin": "landfall",
     "expectSessionStart": true,
     "promptSuffix": "\n\nWhen the change is complete, run the landfall:review skill on it and fix what it confirms."
   },
   "oneline-secure": {
-    "label": "The sentence of oneline, and of Landfall 3 only the secure checklist, as a skill",
+    "label": "The sentence of oneline, and of Landfall 3.0.0 only the secure checklist, as a skill",
     "promptSuffixOf": "oneline",
-    "pluginDir": "../plugins/landfall",
+    "pluginDir": "$LANDFALL30_DIR",
     "keep": [".claude-plugin", "skills/secure"],
     "expectPlugin": "landfall"
   },
   "landfall-nostop": {
-    "label": "Landfall 3 without the Stop reminder",
-    "pluginDir": "../plugins/landfall",
+    "label": "Landfall 3.0.0 without the Stop reminder",
+    "pluginDir": "$LANDFALL30_DIR",
     "omitHooks": ["Stop"],
     "expectPlugin": "landfall",
     "expectSessionStart": true
@@ -57,8 +63,6 @@
       "--yes",
       "--json"
     ],
-    "exclude": [
-      ".landfall/"
-    ]
+    "exclude": [".landfall/"]
   }
 }

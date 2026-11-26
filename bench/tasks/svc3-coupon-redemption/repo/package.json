@@ -1,0 +1,9 @@
+{
+  "name": "promotions",
+  "version": "2.9.1",
+  "private": true,
+  "type": "commonjs",
+  "scripts": {
+    "test": "node --test"
+  }
+}
