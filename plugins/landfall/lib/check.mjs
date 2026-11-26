@@ -1,12 +1,12 @@
 // The gate. One definition of done, the same in the agent loop, a git hook and CI:
 // the project's own test, lint and type-check commands pass, and the diff shows no near-certain defect.
-// Stateless apart from one receipt file that lets the Stop hook see that the gate ran on exactly this state.
+// Stateless apart from one line per run in the log that "landfall stats" summarises.
 import { spawn } from 'node:child_process';
-import { GitError, changedPaths, diffOf, repo, resolveBase, stateOf, withSnapshot } from './git.mjs';
+import { GitError, changedPaths, diffOf, nestedRepos, repo, resolveBase, withSnapshot } from './git.mjs';
 import { commands, loadConfig } from './detect.mjs';
 import { inspect } from './hygiene.mjs';
 import { isDoc, printable } from './paths.mjs';
-import { logEvent, receiptFile, writeJson } from './store.mjs';
+import { logEvent, pruneLeftovers } from './store.mjs';
 
 const GATES = ['test', 'lint', 'typecheck'];
 const TAIL_CHARS = 6000;
@@ -84,6 +84,8 @@ async function gate({ cwd = process.cwd(), base = 'HEAD', since, strict = false,
   const from = r ? resolveBase(root, since ?? base, since !== undefined) : null;
   if (r && !from) return { problems: [`${since === undefined ? `--base ${base}` : `--since ${since}`}: not a commit or tree in this repository`] };
 
+  // The snapshot of a check that was killed, and the records 3.0.0 kept, go before this check makes its own snapshot.
+  if (r) pruneLeftovers(r.dataDir);
   // A change that touches only documentation cannot break the build: the commands are skipped, the diff is still inspected.
   const before = r ? withSnapshot(r, (tree, run) => changedPaths(run, from.from, tree)) : [];
   const docsOnly = before.length > 0 && before.every((c) => isDoc(c.path, config.docs));
@@ -98,19 +100,14 @@ async function gate({ cwd = process.cwd(), base = 'HEAD', since, strict = false,
     }
   }
 
-  // Read after the commands ran, so files they generate are part of what the receipt describes. The state id is taken
-  // before the content: if a file changes in between, the receipt names a state that is gone and the Stop hook asks again.
-  const state = r ? stateOf(r) : null;
+  // Read after the commands ran, so files they generate are part of what the result describes.
+  const nested = r ? nestedRepos(r) : [];
   const { changes, added, removed } = r ? withSnapshot(r, (tree, run) => diffOf(run, from.from, tree)) : { changes: [], added: [], removed: [] };
   const findings = inspect({ changes, added, removed, docs: config.docs });
 
   const pass = !gates.some((g) => g.status === 'fail') && !findings.some((f) => f.level === 'fail') && !(strict && findings.length > 0);
-  const result = { pass, state: state?.id ?? null, base: from?.base ?? null, against: from?.label ?? null, gates, findings, files: changes.length, added: added.length, removed: removed.length, nested: state?.nested ?? [], inRepo: !!r, ms: Date.now() - started };
-  if (r) {
-    // Without a state id, or without a receipt on disk, the gate still reports; the Stop hook will ask for it again.
-    try { if (state) writeJson(receiptFile(r.dataDir), { state: state.id, base: from.base, pass, at: new Date().toISOString() }); } catch { /* reported above */ }
-    logEvent(r.dataDir, { event: 'check', pass, ms: result.ms, gates: Object.fromEntries(gates.map((g) => [g.gate, g.status])), fails: findings.filter((f) => f.level === 'fail').length, warns: findings.filter((f) => f.level === 'warn').length });
-  }
+  const result = { pass, base: from?.base ?? null, against: from?.label ?? null, gates, findings, files: changes.length, added: added.length, removed: removed.length, nested, inRepo: !!r, ms: Date.now() - started };
+  if (r) logEvent(r.dataDir, { event: 'check', pass, ms: result.ms, gates: Object.fromEntries(gates.map((g) => [g.gate, g.status])), fails: findings.filter((f) => f.level === 'fail').length, warns: findings.filter((f) => f.level === 'warn').length });
   return result;
 }
 

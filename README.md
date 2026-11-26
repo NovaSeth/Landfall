@@ -2,7 +2,7 @@
 
 A definition of done for coding agents, and the numbers to check whether it helps.
 
-Landfall is a small Claude Code plugin. It gives the model a short set of working rules, runs your project's own checks before work is called done, offers an independent security and code review on request, and ships the benchmark it is measured with.
+Landfall is a small Claude Code plugin. It gives the model a short set of working rules and a gate, `landfall check`, that runs your project's own checks and inspects the diff. The gate runs when the model runs it, as the rules tell it to before it reports the work done. Landfall also offers an independent security and code review on request, and ships the benchmark it is measured with.
 
 ## Does it help?
 
@@ -90,7 +90,7 @@ The amendments made to the rule, the full tables with intervals, and what the nu
 
 | Part | Status |
 |---|---|
-| The rules at session start, the `secure` checklist, the gate and the Stop reminder | Measured together as the arm `landfall` in the two runs. The ablation (Amendment 5; exploratory, because its arms were chosen after those results) separates two parts on the 20 scenario tasks. The `secure` checklist offered with one sentence and nothing else of the plugin solved as many tasks as the whole plugin on both models (+2 and +12 points, both inside their intervals) at 0.82 and 0.70 of its cost. The plugin without the Stop reminder solved as many (+3 and +7 points) at 0.95 and 0.92. No separate effect of the rules at session start or the gate shows on these tasks. [docs/benchmark.md](docs/benchmark.md), notes on the ablation. |
+| The rules at session start, the `secure` checklist and the gate | Measured together, with a Stop reminder that has since been removed, as the arm `landfall` in the two runs. The ablation (Amendment 5; exploratory, because its arms were chosen after those results) separates two parts on the 20 scenario tasks. The `secure` checklist offered with one sentence and nothing else of the plugin solved as many tasks as the whole plugin on both models (+2 and +12 points, both inside their intervals) at 0.82 and 0.70 of its cost. The plugin without the Stop reminder solved as many (+3 and +7 points) at 0.95 and 0.92. No separate effect of the rules at session start or the gate shows on these tasks. [docs/benchmark.md](docs/benchmark.md), notes on the ablation. |
 | `build` | Offered to every `landfall` session and loaded in 73 of 288 in the two runs (6 of 108 on Sonnet 5.5 in the first run, 32 of 36 on Haiku 5.5 in the second). Its own effect is unmeasured. |
 | `design`, `prototype` | Unmeasured. The tasks are single requests that come with a specification. |
 | `review`, `security-reviewer`, `code-reviewer` | Unmeasured. The arm `landfall-review` is defined and was not run. |
@@ -100,28 +100,30 @@ The amendments made to the rule, the full tables with intervals, and what the nu
 ## How it works
 
 ```
-session starts ──► the rules enter the context (190 words, once)
-                   test first · security by surface · smallest diff · honest report
+session starts ──► the rules enter the context (120 words, once)
+                   security by surface · the smallest change that fully solves the task, with tests
+                   causes, not symptoms · unrequested safeguards break no spec, test or client
+                   where the request is silent, follow the project, except where it lacks safeguards
 
 you ask for a change ──► the model works
-                         touching auth, tenant data, paths, SQL, HTML, webhooks, money, concurrency?
+                         touching identity, permissions, outside input, files, outbound requests,
+                         secrets, money, concurrency, dependencies or model calls?
                          it loads the checklist for that surface (the "secure" skill)
 
-the model says "done" ──► Stop hook: did this session change anything but documentation,
-                          and has the gate run on exactly this state, compared with where
-                          the session started? If not: one reminder, never two.
-
-landfall check ──► your test, lint and type-check commands, plus any check you name
-                   then the diff: a credential in a known format, a conflict marker or a
-                   focused test fails it; skipped tests, lost assertions, untested changes,
-                   leftovers and new dependencies are noted
-                   exit 0 pass · 1 fail · 2 could not run (a change git cannot show is never a pass)
+the model finishes ──► it runs landfall check, as the rules tell it to
+                       (--since <the commit it started from> if it committed)
+                       your test, lint and type-check commands, plus any check you name
+                       then the diff: a credential in a known format, a conflict marker or a
+                       focused test fails it; skipped tests, lost assertions, untested changes,
+                       leftovers and new dependencies are noted
+                       exit 0 pass · 1 fail · 2 could not run (a change git cannot show is never a pass)
+                       it reads the output and reports what it changed and verified, or why it could not
 
 /landfall:review ──► two reviewers that never saw how the code was written:
                      security (OWASP) and code; a blocking finding needs a reproduction
 ```
 
-Nothing else happens. There is no task state, no approval step, no hook on tool calls, and nothing is written into your working tree. All state is in `.git/landfall/`: the receipt of the last check, one small record per session, and a log. While a check runs, a private index and the objects it needs are there too, and are removed when it ends; your index and object store are only read.
+Nothing else happens. The one hook delivers the rules at session start; there is no task state, no approval step, no hook on tool calls or at the end of a session, and nothing is written into your working tree. All state is the gate's log in `.git/landfall/`. While a check runs, a private index and the objects it needs are there too, and are removed when it ends; if the check is killed first, a later check removes them once they are a day old, as it does the session records and receipt that 3.0.0 kept there. Your index and object store are only read.
 
 ## Install
 
@@ -134,7 +136,7 @@ Node 22 or newer and git. No dependencies. To try it for one session without ins
 
 ## Use
 
-Work as usual. The rules and the gate apply by themselves. When the work is bigger than one change, the pipeline is four skills:
+Work as usual. The rules apply by themselves, and they tell the model to run the gate before it reports the work done. When the work is bigger than one change, the pipeline is four skills:
 
 | Skill | When |
 |---|---|
@@ -178,8 +180,8 @@ Examples for legacy and mixed repositories, CI snippets and a pilot plan: [docs/
 
 - It does not make code secure. The checklist and the reviewers lower the odds of a known class of mistake; they are not an audit.
 - It does not sandbox or police commands. Claude Code's permission modes and sandbox do that; Landfall 2 tried to do it with a hook, which by its own measurement blocked 7% of harmless commands.
-- It does not run your tests from a hook. The two hooks start only `git rev-parse`, `git ls-files` and `git hash-object`, with the repository's own configuration unable to add a command (no fsmonitor, no git hooks, no fetch, no bare repository found by accident); they write no git object and run no filter. `landfall check` is different: it runs your commands and `git add` into a private index, which runs the clean filters your git configuration names. The model runs it under your permission settings.
-- The Stop hook is a reminder, not a lock. It tells one state of the working tree from another by file names, sizes and modification times and never reads content, so it also fires once when a file was rewritten with the same content, when you switch branches or when another session edits the same tree; the model is told to report, not fix, what it did not touch. The command it names, `landfall check --since <the commit the session started at>`, compares content.
+- It does not run your tests from a hook, and nothing but the rules makes the model run the gate. The one hook prints the rules at session start and starts no program, not even git. `landfall check` is different: it runs your commands and `git add` into a private index, which runs the clean filters your git configuration names. The model runs it under your permission settings; to make the gate binding, run it in CI.
+- It does not know where a session started. The rules give the model `--since <the commit you started from>` for work it committed; in a repository that had no commit yet, that start is the empty tree: `landfall check --since "$(git hash-object -t tree /dev/null)"`.
 - It does not look inside nested repositories. Submodules and clones inside the working tree are named in the gate's output as not inspected; run the gate in each.
 - `landfall secrets` reads tracked and untracked files of any size. It does not read ignored files or the history, does not follow symbolic links, and skips lock files; it lists what it skipped. A database URL counts only with a host that can be a real server and a password that is not a stock word such as `password`.
 - It does not manage tasks, branches or merges.

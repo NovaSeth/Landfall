@@ -20,6 +20,9 @@ export function gitIn(dir, ...args) {
   return execFileSync('git', [...GIT, ...args], { cwd: dir, encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] });
 }
 
+// The commit HEAD names.
+export const head = (dir) => gitIn(dir, 'rev-parse', 'HEAD').trim();
+
 export function write(dir, files) {
   for (const [name, content] of Object.entries(files)) {
     mkdirSync(dirname(join(dir, name)), { recursive: true });

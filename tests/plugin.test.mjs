@@ -44,7 +44,7 @@ test('the launcher works from a copy outside this repository (as a plugin instal
   const broken = run(['hook', 'session-start'], '{}');
   assert.deepEqual([broken.status, broken.stdout, broken.stderr], [0, '', '']);
   rmSync(join(dir, 'landfall', 'lib', 'cli.mjs'));
-  const gone = run(['hook', 'stop'], '{}');
+  const gone = run(['hook', 'session-start'], '{}');
   assert.deepEqual([gone.status, gone.stdout, gone.stderr], [0, '', '']);
   const command = run(['check']);
   assert.deepEqual([command.status, command.stdout], [2, '']);
@@ -70,6 +70,7 @@ test('the library stays small: at most 1,200 lines', () => {
 test('the always-on text stays small: rules under 190 words, one-sentence descriptions', () => {
   const rules = readFileSync(join(PLUGIN, 'rules.md'), 'utf8');
   assert.ok(words(rules) <= 190, `rules.md has ${words(rules)} words`);
+  assert.ok(readFileSync(join(REPO_ROOT, 'README.md'), 'utf8').includes(`the rules enter the context (${words(rules)} words, once)`), 'the README gives the word count of rules.md');
   let alwaysOn = words(rules);
   const skills = readdirSync(join(PLUGIN, 'skills'));
   assert.deepEqual(skills.sort(), ['build', 'design', 'owasp', 'prototype', 'review', 'secure']);

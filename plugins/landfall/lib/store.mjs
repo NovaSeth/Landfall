@@ -1,15 +1,14 @@
-// Landfall's only state: small files inside the repository's git directory (<git-dir>/landfall/), never in the working
-// tree. check.json is the receipt of the last check; session-<id>.json is where a session started; log.jsonl is an
-// append-only record that "landfall stats" summarises. Every read tolerates a missing or broken file, and nothing here
-// follows a symbolic link: whoever can write into this directory must not be able to send a read or a write elsewhere.
+// Landfall's only state: the gate's log, log.jsonl in the repository's git directory (<git-dir>/landfall/), never in
+// the working tree; "landfall stats" summarises it. A read tolerates a missing or broken file, and nothing here follows
+// a symbolic link: whoever can write into this directory must not be able to send a read, a write or a removal elsewhere.
 import { closeSync, constants, lstatSync, mkdirSync, openSync, readdirSync, renameSync, rmSync, writeFileSync, writeSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import { readRegular } from './files.mjs';
 
-const STATE_MAX_BYTES = 64 * 1024;
 const LOG_MAX_BYTES = 512 * 1024;
-const SESSION_MAX_AGE_MS = 14 * 24 * 3600 * 1000;
-const safe = (id) => String(id).replace(/[^A-Za-z0-9_-]/g, '').slice(0, 80);
+const LEFTOVER_MAX_AGE_MS = 24 * 3600 * 1000;
+// A snapshot directory and a temporary file that a killed check left behind; the session records and the receipt of 3.0.0.
+const LEFTOVER = /^tmp-|\.tmp$|^session-[\w-]*\.json$|^check\.json$/;
 const plain = (value) => value !== null && typeof value === 'object' && !Array.isArray(value);
 
 // True when the data directory is a real directory (optionally creating it); false for a link in its place.
@@ -22,17 +21,6 @@ export function dataDirOk(dataDir, create = false) {
   }
 }
 
-// A plain object, or null.
-export function readJson(file) {
-  if (!dataDirOk(dirname(file))) return null;
-  try {
-    const data = JSON.parse(readRegular(file, STATE_MAX_BYTES).text);
-    return plain(data) ? data : null;
-  } catch {
-    return null;
-  }
-}
-
 function replaceFile(file, text) {
   if (!dataDirOk(dirname(file), true)) throw new Error(`${dirname(file)} is not a directory`);
   const tmp = `${file}.${process.pid}.tmp`;
@@ -41,9 +29,6 @@ function replaceFile(file, text) {
   renameSync(tmp, file); // atomic: a reader never sees half a file, and a link at the final name is replaced, not followed
 }
 
-export const writeJson = (file, data) => replaceFile(file, `${JSON.stringify(data)}\n`);
-export const receiptFile = (dataDir) => join(dataDir, 'check.json');
-export const sessionFile = (dataDir, sessionId) => join(dataDir, `session-${safe(sessionId)}.json`);
 const logFile = (dataDir) => join(dataDir, 'log.jsonl');
 
 export function logEvent(dataDir, event) {
@@ -69,14 +54,16 @@ export function readLog(dataDir) {
   });
 }
 
-// Removes session records and leftover temporary files that nobody has touched for two weeks. Nothing else is removed.
-export function pruneSessions(dataDir, now = Date.now()) {
-  try {
-    if (!dataDirOk(dataDir)) return;
-    for (const name of readdirSync(dataDir)) {
-      if (!/^session-.*\.json$|^tmp-|\.tmp$/.test(name)) continue;
-      const file = join(dataDir, name);
-      if (now - lstatSync(file).mtimeMs > SESSION_MAX_AGE_MS) rmSync(file, { force: true, recursive: true });
-    }
-  } catch { /* nothing to prune */ }
+// Removes the leftovers that nothing has touched for a day: a snapshot lasts minutes, so by then no running check owns
+// one. Nothing else is removed, and nothing through a link: a linked data directory is left alone, and an entry that is
+// a link goes as a link, never what it points to (rmSync follows no link, at the top or further down).
+export function pruneLeftovers(dataDir) {
+  let names = [];
+  try { if (dataDirOk(dataDir)) names = readdirSync(dataDir); } catch { /* nothing to prune */ }
+  for (const name of names.filter((n) => LEFTOVER.test(n))) {
+    const file = join(dataDir, name);
+    try {
+      if (Date.now() - lstatSync(file).mtimeMs > LEFTOVER_MAX_AGE_MS) rmSync(file, { recursive: true, force: true });
+    } catch { /* removed meanwhile, or not removable now: the next check tries again */ }
+  }
 }

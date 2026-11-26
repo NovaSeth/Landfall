@@ -1,5 +1,14 @@
 # Changelog
 
+## 3.1.0
+
+The ablation of 3.0.0 (`docs/benchmark.md`, Amendment 5) found the effect in the `secure` checklist and none that its tasks could show in the longer rules, the gate or the Stop reminder. Version 3.1 keeps the checklist, shortens what every session reads, and drops the reminder.
+
+- Rules: 120 words at session start, down from 190. Follow security practice and load `landfall:secure` on a risk surface; the smallest change that fully solves the task, with tests; fix causes, not symptoms; an unrequested safeguard must not break the specification, the tests or existing clients, and where every form of it would, name the risk; where the request is silent, follow similar code in the project unless it lacks safeguards; finish with `landfall check` (`--since <start>` after a commit), never fake a result.
+- The Stop hook is gone, and with it the record of where a session started, the gate's receipt and the reminder count in `landfall stats`. The SessionStart hook now only prints the rules and starts no program.
+- `landfall check` removes its own leftovers older than a day from `.git/landfall/` (snapshot copies of a check that was killed, and the session records of 3.0.0). The working-tree id it used to print with `--json` is gone.
+- The `secure` checklist says that a project's convention never removes a control; the rules say when the specification wins.
+
 ## 3.0.0
 
 Landfall was rebuilt from scratch. Version 2 (28,000 lines: a task state machine, a trust store, a command guard, a dashboard) scored below bare Claude Code on its own benchmark at 1.8 times the cost, and failed on process, not on code. Version 3 keeps what has a reason to change the outcome of agent-written code and measures each part.
