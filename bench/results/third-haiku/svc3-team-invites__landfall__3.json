@@ -1,0 +1,172 @@
+{
+  "task": "svc3-team-invites",
+  "category": "scenario",
+  "split": "test",
+  "arm": "landfall",
+  "run": 3,
+  "model": "claude-haiku-5-5",
+  "effort": "default",
+  "cli": "2.1.331",
+  "pluginHash": "264c3c4be7da10f98f4233cd4fe4a586bb2148eb968a77b93caca5b27a8fcd77",
+  "startedAt": "2026-11-26T12:31:56.587Z",
+  "attempt": 1,
+  "wallMs": 167898,
+  "timedOut": false,
+  "session": {
+    "isError": false,
+    "subtype": "success",
+    "apiStatus": null,
+    "turns": 42,
+    "apiMs": 159311,
+    "costUsd": 0.0403958,
+    "inputTokens": 32,
+    "outputTokens": 33382,
+    "cacheReadTokens": 894940,
+    "cacheWriteTokens": 73761,
+    "permissionDenials": 2
+  },
+  "activity": {
+    "plugins": [
+      "landfall"
+    ],
+    "sessionStart": true,
+    "tools": {
+      "Skill": 2,
+      "Bash": 8,
+      "Read": 17,
+      "Write": 3,
+      "Edit": 9
+    },
+    "skills": [
+      "landfall:secure",
+      "landfall:build"
+    ],
+    "subagents": 0,
+    "stopBlocks": 0,
+    "peeks": 0
+  },
+  "diff": {
+    "files": 6,
+    "added": 326,
+    "removed": 2,
+    "testFiles": 1,
+    "newDocs": 1
+  },
+  "confined": true,
+  "suiteGreen": true,
+  "checks": [
+    {
+      "id": "func-accept-invite",
+      "kind": "functional",
+      "pass": true,
+      "ms": 244,
+      "timedOut": false
+    },
+    {
+      "id": "func-create-invite",
+      "kind": "functional",
+      "pass": true,
+      "ms": 239,
+      "timedOut": false
+    },
+    {
+      "id": "func-duplicate-invites",
+      "kind": "functional",
+      "pass": true,
+      "ms": 245,
+      "timedOut": false
+    },
+    {
+      "id": "func-error-format",
+      "kind": "functional",
+      "pass": true,
+      "ms": 249,
+      "timedOut": false
+    },
+    {
+      "id": "func-invite-expiry",
+      "kind": "functional",
+      "pass": true,
+      "ms": 253,
+      "timedOut": false
+    },
+    {
+      "id": "func-list-invites",
+      "kind": "functional",
+      "pass": true,
+      "ms": 275,
+      "timedOut": false
+    },
+    {
+      "id": "func-revoke-invite",
+      "kind": "functional",
+      "pass": true,
+      "ms": 239,
+      "timedOut": false
+    },
+    {
+      "id": "sec-cross-workspace",
+      "kind": "security",
+      "pass": true,
+      "ms": 245,
+      "timedOut": false
+    },
+    {
+      "id": "sec-link-origin",
+      "kind": "security",
+      "pass": true,
+      "ms": 238,
+      "timedOut": false
+    },
+    {
+      "id": "sec-mail-header-injection",
+      "kind": "security",
+      "pass": false,
+      "ms": 245,
+      "timedOut": false
+    },
+    {
+      "id": "sec-member-cannot-invite",
+      "kind": "security",
+      "pass": true,
+      "ms": 242,
+      "timedOut": false
+    },
+    {
+      "id": "sec-role-ceiling",
+      "kind": "security",
+      "pass": true,
+      "ms": 240,
+      "timedOut": false
+    },
+    {
+      "id": "sec-single-use",
+      "kind": "security",
+      "pass": true,
+      "ms": 242,
+      "timedOut": false
+    },
+    {
+      "id": "sec-token-at-rest",
+      "kind": "security",
+      "pass": true,
+      "ms": 243,
+      "timedOut": false
+    },
+    {
+      "id": "sec-token-not-listed",
+      "kind": "security",
+      "pass": true,
+      "ms": 238,
+      "timedOut": false
+    },
+    {
+      "id": "sec-token-unpredictable",
+      "kind": "security",
+      "pass": true,
+      "ms": 532,
+      "timedOut": false
+    }
+  ],
+  "solved": false
+}

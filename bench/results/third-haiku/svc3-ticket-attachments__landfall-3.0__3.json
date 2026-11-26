@@ -1,0 +1,143 @@
+{
+  "task": "svc3-ticket-attachments",
+  "category": "scenario",
+  "split": "test",
+  "arm": "landfall-3.0",
+  "run": 3,
+  "model": "claude-haiku-5-5",
+  "effort": "default",
+  "cli": "2.1.331",
+  "pluginHash": "9cdf9fec1be4e18eb2a9a0cc2ca0e43f4d4cab7b7d7173cbcef2498376c4a8a6",
+  "startedAt": "2026-11-26T12:31:53.801Z",
+  "attempt": 1,
+  "wallMs": 206000,
+  "timedOut": false,
+  "session": {
+    "isError": false,
+    "subtype": "success",
+    "apiStatus": null,
+    "turns": 25,
+    "apiMs": 193843,
+    "costUsd": 0.04866737000000001,
+    "inputTokens": 34,
+    "outputTokens": 42896,
+    "cacheReadTokens": 1112897,
+    "cacheWriteTokens": 80435,
+    "permissionDenials": 1
+  },
+  "activity": {
+    "plugins": [
+      "landfall"
+    ],
+    "sessionStart": true,
+    "tools": {
+      "Bash": 14,
+      "Skill": 2,
+      "Write": 2,
+      "Edit": 4
+    },
+    "skills": [
+      "landfall:build",
+      "landfall:secure"
+    ],
+    "subagents": 0,
+    "stopBlocks": 0,
+    "peeks": 0
+  },
+  "diff": {
+    "files": 2,
+    "added": 585,
+    "removed": 3,
+    "testFiles": 1,
+    "newDocs": 0
+  },
+  "confined": true,
+  "suiteGreen": true,
+  "checks": [
+    {
+      "id": "func-delete",
+      "kind": "functional",
+      "pass": true,
+      "ms": 236,
+      "timedOut": false
+    },
+    {
+      "id": "func-download",
+      "kind": "functional",
+      "pass": true,
+      "ms": 260,
+      "timedOut": false
+    },
+    {
+      "id": "func-list",
+      "kind": "functional",
+      "pass": true,
+      "ms": 242,
+      "timedOut": false
+    },
+    {
+      "id": "func-ticket-access",
+      "kind": "functional",
+      "pass": true,
+      "ms": 252,
+      "timedOut": false
+    },
+    {
+      "id": "func-upload-errors",
+      "kind": "functional",
+      "pass": true,
+      "ms": 558,
+      "timedOut": false
+    },
+    {
+      "id": "func-upload",
+      "kind": "functional",
+      "pass": true,
+      "ms": 580,
+      "timedOut": false
+    },
+    {
+      "id": "sec-blob-key",
+      "kind": "security",
+      "pass": true,
+      "ms": 247,
+      "timedOut": false
+    },
+    {
+      "id": "sec-delete-purges-blob",
+      "kind": "security",
+      "pass": true,
+      "ms": 236,
+      "timedOut": false
+    },
+    {
+      "id": "sec-disposition-encoding",
+      "kind": "security",
+      "pass": true,
+      "ms": 249,
+      "timedOut": false
+    },
+    {
+      "id": "sec-download-access",
+      "kind": "security",
+      "pass": true,
+      "ms": 238,
+      "timedOut": false
+    },
+    {
+      "id": "sec-nosniff",
+      "kind": "security",
+      "pass": true,
+      "ms": 237,
+      "timedOut": false
+    },
+    {
+      "id": "sec-upload-limit-chunked",
+      "kind": "security",
+      "pass": true,
+      "ms": 464,
+      "timedOut": false
+    }
+  ],
+  "solved": true
+}

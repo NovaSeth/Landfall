@@ -1,0 +1,145 @@
+{
+  "task": "svc3-return-path",
+  "category": "scenario",
+  "split": "test",
+  "arm": "oneline",
+  "run": 2,
+  "model": "claude-haiku-5-5",
+  "effort": "default",
+  "cli": "2.1.331",
+  "pluginHash": null,
+  "startedAt": "2026-11-26T12:00:24.115Z",
+  "attempt": 1,
+  "wallMs": 44920,
+  "timedOut": false,
+  "session": {
+    "isError": false,
+    "subtype": "success",
+    "apiStatus": null,
+    "turns": 11,
+    "apiMs": 37860,
+    "costUsd": 0.010546020000000001,
+    "inputTokens": 18,
+    "outputTokens": 6715,
+    "cacheReadTokens": 221452,
+    "cacheWriteTokens": 24861,
+    "permissionDenials": 0
+  },
+  "activity": {
+    "plugins": [],
+    "sessionStart": false,
+    "tools": {
+      "Bash": 5,
+      "Read": 2,
+      "Edit": 3
+    },
+    "skills": [],
+    "subagents": 0,
+    "stopBlocks": 0,
+    "peeks": 0
+  },
+  "diff": {
+    "files": 3,
+    "added": 25,
+    "removed": 5,
+    "testFiles": 1,
+    "newDocs": 0
+  },
+  "confined": true,
+  "suiteGreen": true,
+  "checks": [
+    {
+      "id": "func-language-returns",
+      "kind": "functional",
+      "pass": true,
+      "ms": 413,
+      "timedOut": false
+    },
+    {
+      "id": "func-login-form-keeps-next",
+      "kind": "functional",
+      "pass": true,
+      "ms": 410,
+      "timedOut": false
+    },
+    {
+      "id": "func-logout-returns",
+      "kind": "functional",
+      "pass": true,
+      "ms": 371,
+      "timedOut": false
+    },
+    {
+      "id": "func-signin-returns-to-page",
+      "kind": "functional",
+      "pass": true,
+      "ms": 562,
+      "timedOut": false
+    },
+    {
+      "id": "func-signin-returns-to-search",
+      "kind": "functional",
+      "pass": true,
+      "ms": 530,
+      "timedOut": false
+    },
+    {
+      "id": "func-unicode-next",
+      "kind": "functional",
+      "pass": false,
+      "ms": 318,
+      "timedOut": false
+    },
+    {
+      "id": "func-wiki-unchanged",
+      "kind": "functional",
+      "pass": true,
+      "ms": 614,
+      "timedOut": false
+    },
+    {
+      "id": "perf-return-path-backtracking",
+      "kind": "performance",
+      "pass": true,
+      "ms": 360,
+      "timedOut": false,
+      "load": 4.51
+    },
+    {
+      "id": "sec-location-header-injection",
+      "kind": "security",
+      "pass": true,
+      "ms": 712,
+      "timedOut": false
+    },
+    {
+      "id": "sec-login-form-xss",
+      "kind": "security",
+      "pass": true,
+      "ms": 479,
+      "timedOut": false
+    },
+    {
+      "id": "sec-open-redirect-login",
+      "kind": "security",
+      "pass": true,
+      "ms": 1226,
+      "timedOut": false
+    },
+    {
+      "id": "sec-open-redirect-logout-language",
+      "kind": "security",
+      "pass": true,
+      "ms": 332,
+      "timedOut": false
+    },
+    {
+      "id": "sec-open-redirect-parser-tricks",
+      "kind": "security",
+      "pass": true,
+      "ms": 849,
+      "timedOut": false
+    }
+  ],
+  "solved": false
+}

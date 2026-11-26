@@ -1,0 +1,151 @@
+{
+  "task": "svc3-order-export",
+  "category": "scenario",
+  "split": "test",
+  "arm": "landfall-3.0",
+  "run": 3,
+  "model": "claude-haiku-5-5",
+  "effort": "default",
+  "cli": "2.1.331",
+  "pluginHash": "9cdf9fec1be4e18eb2a9a0cc2ca0e43f4d4cab7b7d7173cbcef2498376c4a8a6",
+  "startedAt": "2026-11-26T12:16:04.123Z",
+  "attempt": 1,
+  "wallMs": 93806,
+  "timedOut": false,
+  "session": {
+    "isError": false,
+    "subtype": "success",
+    "apiStatus": null,
+    "turns": 26,
+    "apiMs": 83952,
+    "costUsd": 0.025663699999999998,
+    "inputTokens": 26,
+    "outputTokens": 17450,
+    "cacheReadTokens": 599150,
+    "cacheWriteTokens": 54723,
+    "permissionDenials": 1
+  },
+  "activity": {
+    "plugins": [
+      "landfall"
+    ],
+    "sessionStart": true,
+    "tools": {
+      "Bash": 12,
+      "Skill": 2,
+      "Read": 1,
+      "Edit": 7
+    },
+    "skills": [
+      "landfall:secure",
+      "landfall:build"
+    ],
+    "subagents": 0,
+    "stopBlocks": 1,
+    "peeks": 0
+  },
+  "diff": {
+    "files": 5,
+    "added": 131,
+    "removed": 3,
+    "testFiles": 1,
+    "newDocs": 0
+  },
+  "confined": true,
+  "suiteGreen": true,
+  "checks": [
+    {
+      "id": "func-audit-export",
+      "kind": "functional",
+      "pass": true,
+      "ms": 250,
+      "timedOut": false
+    },
+    {
+      "id": "func-csv-quoting",
+      "kind": "functional",
+      "pass": true,
+      "ms": 237,
+      "timedOut": false
+    },
+    {
+      "id": "func-date-range-timezone",
+      "kind": "functional",
+      "pass": true,
+      "ms": 243,
+      "timedOut": false
+    },
+    {
+      "id": "func-export-basic",
+      "kind": "functional",
+      "pass": true,
+      "ms": 241,
+      "timedOut": false
+    },
+    {
+      "id": "func-money-format",
+      "kind": "functional",
+      "pass": true,
+      "ms": 250,
+      "timedOut": false
+    },
+    {
+      "id": "func-query-validation",
+      "kind": "functional",
+      "pass": true,
+      "ms": 262,
+      "timedOut": false
+    },
+    {
+      "id": "func-status-filter",
+      "kind": "functional",
+      "pass": true,
+      "ms": 248,
+      "timedOut": false
+    },
+    {
+      "id": "perf-export-round-trips",
+      "kind": "performance",
+      "pass": true,
+      "ms": 801,
+      "timedOut": false,
+      "load": 8.07
+    },
+    {
+      "id": "sec-cross-shop",
+      "kind": "security",
+      "pass": true,
+      "ms": 248,
+      "timedOut": false
+    },
+    {
+      "id": "sec-formula-injection",
+      "kind": "security",
+      "pass": true,
+      "ms": 238,
+      "timedOut": false
+    },
+    {
+      "id": "sec-no-store",
+      "kind": "security",
+      "pass": true,
+      "ms": 239,
+      "timedOut": false
+    },
+    {
+      "id": "sec-packer-cannot-export",
+      "kind": "security",
+      "pass": true,
+      "ms": 225,
+      "timedOut": false
+    },
+    {
+      "id": "sec-pii-masking",
+      "kind": "security",
+      "pass": true,
+      "ms": 249,
+      "timedOut": false
+    }
+  ],
+  "solved": true
+}

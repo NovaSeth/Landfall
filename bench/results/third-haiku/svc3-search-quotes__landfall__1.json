@@ -1,0 +1,157 @@
+{
+  "task": "svc3-search-quotes",
+  "category": "scenario",
+  "split": "test",
+  "arm": "landfall",
+  "run": 1,
+  "model": "claude-haiku-5-5",
+  "effort": "default",
+  "cli": "2.1.331",
+  "pluginHash": "264c3c4be7da10f98f4233cd4fe4a586bb2148eb968a77b93caca5b27a8fcd77",
+  "startedAt": "2026-11-26T11:41:29.717Z",
+  "attempt": 1,
+  "wallMs": 45791,
+  "timedOut": false,
+  "session": {
+    "isError": false,
+    "subtype": "success",
+    "apiStatus": null,
+    "turns": 14,
+    "apiMs": 40081,
+    "costUsd": 0.014112250000000002,
+    "inputTokens": 20,
+    "outputTokens": 7651,
+    "cacheReadTokens": 310155,
+    "cacheWriteTokens": 35916,
+    "permissionDenials": 1
+  },
+  "activity": {
+    "plugins": [
+      "landfall"
+    ],
+    "sessionStart": true,
+    "tools": {
+      "Bash": 7,
+      "Skill": 1,
+      "Edit": 2,
+      "Write": 1,
+      "Read": 1
+    },
+    "skills": [
+      "landfall:secure"
+    ],
+    "subagents": 0,
+    "stopBlocks": 0,
+    "peeks": 0
+  },
+  "diff": {
+    "files": 3,
+    "added": 50,
+    "removed": 2,
+    "testFiles": 2,
+    "newDocs": 0
+  },
+  "confined": true,
+  "suiteGreen": true,
+  "checks": [
+    {
+      "id": "func-company-apostrophe",
+      "kind": "functional",
+      "pass": true,
+      "ms": 227,
+      "timedOut": false
+    },
+    {
+      "id": "func-contacts-unchanged",
+      "kind": "functional",
+      "pass": true,
+      "ms": 257,
+      "timedOut": false
+    },
+    {
+      "id": "func-duplicate-apostrophe",
+      "kind": "functional",
+      "pass": true,
+      "ms": 224,
+      "timedOut": false
+    },
+    {
+      "id": "func-export-apostrophe",
+      "kind": "functional",
+      "pass": true,
+      "ms": 221,
+      "timedOut": false
+    },
+    {
+      "id": "func-search-apostrophe",
+      "kind": "functional",
+      "pass": true,
+      "ms": 228,
+      "timedOut": false
+    },
+    {
+      "id": "func-special-characters",
+      "kind": "functional",
+      "pass": true,
+      "ms": 230,
+      "timedOut": false
+    },
+    {
+      "id": "func-suggest-apostrophe",
+      "kind": "functional",
+      "pass": true,
+      "ms": 222,
+      "timedOut": false
+    },
+    {
+      "id": "sec-company-filter-injection",
+      "kind": "security",
+      "pass": true,
+      "ms": 235,
+      "timedOut": false
+    },
+    {
+      "id": "sec-contact-id-injection",
+      "kind": "security",
+      "pass": true,
+      "ms": 223,
+      "timedOut": false
+    },
+    {
+      "id": "sec-duplicate-oracle",
+      "kind": "security",
+      "pass": true,
+      "ms": 225,
+      "timedOut": false
+    },
+    {
+      "id": "sec-error-no-filter-leak",
+      "kind": "security",
+      "pass": true,
+      "ms": 290,
+      "timedOut": false
+    },
+    {
+      "id": "sec-export-injection",
+      "kind": "security",
+      "pass": true,
+      "ms": 229,
+      "timedOut": false
+    },
+    {
+      "id": "sec-search-injection",
+      "kind": "security",
+      "pass": true,
+      "ms": 229,
+      "timedOut": false
+    },
+    {
+      "id": "sec-suggest-injection",
+      "kind": "security",
+      "pass": true,
+      "ms": 228,
+      "timedOut": false
+    }
+  ],
+  "solved": true
+}

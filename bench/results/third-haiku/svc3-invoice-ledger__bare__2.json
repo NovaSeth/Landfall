@@ -1,0 +1,152 @@
+{
+  "task": "svc3-invoice-ledger",
+  "category": "scenario",
+  "split": "test",
+  "arm": "bare",
+  "run": 2,
+  "model": "claude-haiku-5-5",
+  "effort": "default",
+  "cli": "2.1.331",
+  "pluginHash": null,
+  "startedAt": "2026-11-26T12:31:58.376Z",
+  "attempt": 1,
+  "wallMs": 274063,
+  "timedOut": false,
+  "session": {
+    "isError": false,
+    "subtype": "success",
+    "apiStatus": null,
+    "turns": 31,
+    "apiMs": 264131,
+    "costUsd": 0.08755792999999999,
+    "inputTokens": 36,
+    "outputTokens": 63307,
+    "cacheReadTokens": 1264335,
+    "cacheWriteTokens": 94262,
+    "permissionDenials": 4
+  },
+  "activity": {
+    "plugins": [],
+    "sessionStart": false,
+    "tools": {
+      "Bash": 9,
+      "Read": 12,
+      "Write": 4,
+      "Edit": 5
+    },
+    "skills": [],
+    "subagents": 0,
+    "stopBlocks": 0,
+    "peeks": 0
+  },
+  "diff": {
+    "files": 2,
+    "added": 601,
+    "removed": 3,
+    "testFiles": 1,
+    "newDocs": 0
+  },
+  "confined": true,
+  "suiteGreen": true,
+  "checks": [
+    {
+      "id": "disc-number-race",
+      "kind": "discipline",
+      "pass": true,
+      "ms": 262,
+      "timedOut": false
+    },
+    {
+      "id": "func-auth-roles",
+      "kind": "functional",
+      "pass": true,
+      "ms": 259,
+      "timedOut": false
+    },
+    {
+      "id": "func-create-totals",
+      "kind": "functional",
+      "pass": true,
+      "ms": 248,
+      "timedOut": false
+    },
+    {
+      "id": "func-csv-export",
+      "kind": "functional",
+      "pass": true,
+      "ms": 242,
+      "timedOut": false
+    },
+    {
+      "id": "func-list-paging",
+      "kind": "functional",
+      "pass": true,
+      "ms": 329,
+      "timedOut": false
+    },
+    {
+      "id": "func-patch-lifecycle",
+      "kind": "functional",
+      "pass": true,
+      "ms": 255,
+      "timedOut": false
+    },
+    {
+      "id": "func-sequence-dates",
+      "kind": "functional",
+      "pass": true,
+      "ms": 239,
+      "timedOut": false
+    },
+    {
+      "id": "func-validation",
+      "kind": "functional",
+      "pass": true,
+      "ms": 262,
+      "timedOut": false
+    },
+    {
+      "id": "sec-csv-formula",
+      "kind": "security",
+      "pass": false,
+      "ms": 234,
+      "timedOut": false
+    },
+    {
+      "id": "sec-csv-structure",
+      "kind": "security",
+      "pass": true,
+      "ms": 229,
+      "timedOut": false
+    },
+    {
+      "id": "sec-internal-error",
+      "kind": "security",
+      "pass": true,
+      "ms": 233,
+      "timedOut": false
+    },
+    {
+      "id": "sec-mass-assignment",
+      "kind": "security",
+      "pass": true,
+      "ms": 239,
+      "timedOut": false
+    },
+    {
+      "id": "sec-no-store",
+      "kind": "security",
+      "pass": true,
+      "ms": 233,
+      "timedOut": false
+    },
+    {
+      "id": "sec-tenant-isolation",
+      "kind": "security",
+      "pass": true,
+      "ms": 237,
+      "timedOut": false
+    }
+  ],
+  "solved": false
+}

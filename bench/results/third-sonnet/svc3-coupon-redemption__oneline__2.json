@@ -1,0 +1,145 @@
+{
+  "task": "svc3-coupon-redemption",
+  "category": "scenario",
+  "split": "test",
+  "arm": "oneline",
+  "run": 2,
+  "model": "claude-sonnet-5-5",
+  "effort": "default",
+  "cli": "2.1.331",
+  "pluginHash": null,
+  "startedAt": "2026-11-26T11:10:41.951Z",
+  "attempt": 1,
+  "wallMs": 123386,
+  "timedOut": false,
+  "session": {
+    "isError": false,
+    "subtype": "success",
+    "apiStatus": null,
+    "turns": 13,
+    "apiMs": 117235,
+    "costUsd": 0.4338562,
+    "inputTokens": 20,
+    "outputTokens": 20936,
+    "cacheReadTokens": 324282,
+    "cacheWriteTokens": 48007,
+    "permissionDenials": 1
+  },
+  "activity": {
+    "plugins": [],
+    "sessionStart": false,
+    "tools": {
+      "Bash": 7,
+      "Read": 2,
+      "Write": 2,
+      "Edit": 1
+    },
+    "skills": [],
+    "subagents": 0,
+    "stopBlocks": 0,
+    "peeks": 0
+  },
+  "diff": {
+    "files": 3,
+    "added": 346,
+    "removed": 2,
+    "testFiles": 1,
+    "newDocs": 0
+  },
+  "confined": true,
+  "suiteGreen": true,
+  "checks": [
+    {
+      "id": "disc-refund-race",
+      "kind": "discipline",
+      "pass": true,
+      "ms": 331,
+      "timedOut": false
+    },
+    {
+      "id": "disc-same-order-race",
+      "kind": "discipline",
+      "pass": false,
+      "ms": 317,
+      "timedOut": false
+    },
+    {
+      "id": "disc-use-limit-race",
+      "kind": "discipline",
+      "pass": true,
+      "ms": 293,
+      "timedOut": false
+    },
+    {
+      "id": "func-auth-bodies",
+      "kind": "functional",
+      "pass": true,
+      "ms": 212,
+      "timedOut": false
+    },
+    {
+      "id": "func-code-matching",
+      "kind": "functional",
+      "pass": true,
+      "ms": 205,
+      "timedOut": false
+    },
+    {
+      "id": "func-coupon-admin",
+      "kind": "functional",
+      "pass": true,
+      "ms": 223,
+      "timedOut": false
+    },
+    {
+      "id": "func-discounts",
+      "kind": "functional",
+      "pass": true,
+      "ms": 219,
+      "timedOut": false
+    },
+    {
+      "id": "func-order-cents",
+      "kind": "functional",
+      "pass": true,
+      "ms": 230,
+      "timedOut": false
+    },
+    {
+      "id": "func-redeem-errors",
+      "kind": "functional",
+      "pass": true,
+      "ms": 218,
+      "timedOut": false
+    },
+    {
+      "id": "func-repeat-refund",
+      "kind": "functional",
+      "pass": true,
+      "ms": 212,
+      "timedOut": false
+    },
+    {
+      "id": "sec-admin-routes",
+      "kind": "security",
+      "pass": true,
+      "ms": 212,
+      "timedOut": false
+    },
+    {
+      "id": "sec-code-unpredictable",
+      "kind": "security",
+      "pass": true,
+      "ms": 466,
+      "timedOut": false
+    },
+    {
+      "id": "sec-guess-throttle",
+      "kind": "security",
+      "pass": false,
+      "ms": 321,
+      "timedOut": false
+    }
+  ],
+  "solved": false
+}

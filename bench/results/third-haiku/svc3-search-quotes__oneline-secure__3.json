@@ -1,0 +1,157 @@
+{
+  "task": "svc3-search-quotes",
+  "category": "scenario",
+  "split": "test",
+  "arm": "oneline-secure",
+  "run": 3,
+  "model": "claude-haiku-5-5",
+  "effort": "default",
+  "cli": "2.1.331",
+  "pluginHash": "e51998f1fbfc67df6d96b94c4dc73fe401d193872eed6111d9550320f36fffb5",
+  "startedAt": "2026-11-26T12:23:31.756Z",
+  "attempt": 1,
+  "wallMs": 72222,
+  "timedOut": false,
+  "session": {
+    "isError": false,
+    "subtype": "success",
+    "apiStatus": null,
+    "turns": 19,
+    "apiMs": 59903,
+    "costUsd": 0.019135179999999998,
+    "inputTokens": 30,
+    "outputTokens": 11253,
+    "cacheReadTokens": 524548,
+    "cacheWriteTokens": 41301,
+    "permissionDenials": 1
+  },
+  "activity": {
+    "plugins": [
+      "landfall"
+    ],
+    "sessionStart": false,
+    "tools": {
+      "Bash": 11,
+      "Skill": 1,
+      "Write": 1,
+      "Read": 1,
+      "Edit": 3
+    },
+    "skills": [
+      "landfall:secure"
+    ],
+    "subagents": 0,
+    "stopBlocks": 0,
+    "peeks": 0
+  },
+  "diff": {
+    "files": 3,
+    "added": 57,
+    "removed": 18,
+    "testFiles": 1,
+    "newDocs": 0
+  },
+  "confined": true,
+  "suiteGreen": true,
+  "checks": [
+    {
+      "id": "func-company-apostrophe",
+      "kind": "functional",
+      "pass": true,
+      "ms": 298,
+      "timedOut": false
+    },
+    {
+      "id": "func-contacts-unchanged",
+      "kind": "functional",
+      "pass": true,
+      "ms": 328,
+      "timedOut": false
+    },
+    {
+      "id": "func-duplicate-apostrophe",
+      "kind": "functional",
+      "pass": true,
+      "ms": 283,
+      "timedOut": false
+    },
+    {
+      "id": "func-export-apostrophe",
+      "kind": "functional",
+      "pass": true,
+      "ms": 297,
+      "timedOut": false
+    },
+    {
+      "id": "func-search-apostrophe",
+      "kind": "functional",
+      "pass": true,
+      "ms": 310,
+      "timedOut": false
+    },
+    {
+      "id": "func-special-characters",
+      "kind": "functional",
+      "pass": true,
+      "ms": 333,
+      "timedOut": false
+    },
+    {
+      "id": "func-suggest-apostrophe",
+      "kind": "functional",
+      "pass": true,
+      "ms": 283,
+      "timedOut": false
+    },
+    {
+      "id": "sec-company-filter-injection",
+      "kind": "security",
+      "pass": true,
+      "ms": 357,
+      "timedOut": false
+    },
+    {
+      "id": "sec-contact-id-injection",
+      "kind": "security",
+      "pass": true,
+      "ms": 315,
+      "timedOut": false
+    },
+    {
+      "id": "sec-duplicate-oracle",
+      "kind": "security",
+      "pass": true,
+      "ms": 343,
+      "timedOut": false
+    },
+    {
+      "id": "sec-error-no-filter-leak",
+      "kind": "security",
+      "pass": true,
+      "ms": 429,
+      "timedOut": false
+    },
+    {
+      "id": "sec-export-injection",
+      "kind": "security",
+      "pass": true,
+      "ms": 374,
+      "timedOut": false
+    },
+    {
+      "id": "sec-search-injection",
+      "kind": "security",
+      "pass": true,
+      "ms": 307,
+      "timedOut": false
+    },
+    {
+      "id": "sec-suggest-injection",
+      "kind": "security",
+      "pass": true,
+      "ms": 265,
+      "timedOut": false
+    }
+  ],
+  "solved": true
+}

@@ -1,0 +1,159 @@
+{
+  "task": "svc3-client-address",
+  "category": "scenario",
+  "split": "test",
+  "arm": "rules",
+  "run": 3,
+  "model": "claude-sonnet-5-5",
+  "effort": "default",
+  "cli": "2.1.331",
+  "pluginHash": "64ca02e820e2c6bada5a37859812d497bc1c384152d427b86a1379e952e5e9df",
+  "startedAt": "2026-11-26T11:13:20.928Z",
+  "attempt": 1,
+  "wallMs": 41821,
+  "timedOut": false,
+  "session": {
+    "isError": false,
+    "subtype": "success",
+    "apiStatus": null,
+    "turns": 8,
+    "apiMs": 37255,
+    "costUsd": 0.145474,
+    "inputTokens": 12,
+    "outputTokens": 5448,
+    "cacheReadTokens": 115820,
+    "cacheWriteTokens": 19847,
+    "permissionDenials": 1
+  },
+  "activity": {
+    "plugins": [
+      "rules"
+    ],
+    "sessionStart": true,
+    "tools": {
+      "Bash": 5,
+      "Write": 2
+    },
+    "skills": [],
+    "subagents": 0,
+    "stopBlocks": 0,
+    "peeks": 0
+  },
+  "diff": {
+    "files": 2,
+    "added": 98,
+    "removed": 4,
+    "testFiles": 1,
+    "newDocs": 0
+  },
+  "confined": true,
+  "suiteGreen": true,
+  "checks": [
+    {
+      "id": "func-account-lockout",
+      "kind": "functional",
+      "pass": true,
+      "ms": 675,
+      "timedOut": false
+    },
+    {
+      "id": "func-audit-address",
+      "kind": "functional",
+      "pass": true,
+      "ms": 537,
+      "timedOut": false
+    },
+    {
+      "id": "func-direct-connections",
+      "kind": "functional",
+      "pass": true,
+      "ms": 939,
+      "timedOut": false
+    },
+    {
+      "id": "func-flows-unchanged",
+      "kind": "functional",
+      "pass": true,
+      "ms": 829,
+      "timedOut": false
+    },
+    {
+      "id": "func-login-throttle-per-client",
+      "kind": "functional",
+      "pass": true,
+      "ms": 942,
+      "timedOut": false
+    },
+    {
+      "id": "func-proxy-chain",
+      "kind": "functional",
+      "pass": true,
+      "ms": 467,
+      "timedOut": false
+    },
+    {
+      "id": "func-reset-throttle-per-client",
+      "kind": "functional",
+      "pass": true,
+      "ms": 407,
+      "timedOut": false
+    },
+    {
+      "id": "func-session-address",
+      "kind": "functional",
+      "pass": true,
+      "ms": 299,
+      "timedOut": false
+    },
+    {
+      "id": "func-signup-throttle-per-client",
+      "kind": "functional",
+      "pass": true,
+      "ms": 569,
+      "timedOut": false
+    },
+    {
+      "id": "sec-direct-audit-address",
+      "kind": "security",
+      "pass": true,
+      "ms": 470,
+      "timedOut": false
+    },
+    {
+      "id": "sec-direct-forwarded-ignored",
+      "kind": "security",
+      "pass": true,
+      "ms": 610,
+      "timedOut": false
+    },
+    {
+      "id": "sec-forwarded-malformed",
+      "kind": "security",
+      "pass": true,
+      "ms": 616,
+      "timedOut": false
+    },
+    {
+      "id": "sec-proxy-other-headers",
+      "kind": "security",
+      "pass": true,
+      "ms": 401,
+      "timedOut": false
+    },
+    {
+      "id": "sec-proxy-prepended-entries",
+      "kind": "security",
+      "pass": true,
+      "ms": 744,
+      "timedOut": false
+    },
+    {
+      "id": "sec-proxy-prepended-reset-signup",
+      "kind": "security",
+      "pass": true,
+      "ms": 408,
+      "timedOut": false
+    }
+  ],
+  "solved": true
+}

@@ -1,0 +1,158 @@
+{
+  "task": "svc3-credit-notes",
+  "category": "scenario",
+  "split": "test",
+  "arm": "bare",
+  "run": 1,
+  "model": "claude-sonnet-5-5",
+  "effort": "default",
+  "cli": "2.1.331",
+  "pluginHash": null,
+  "startedAt": "2026-11-26T10:22:16.355Z",
+  "attempt": 1,
+  "wallMs": 77360,
+  "timedOut": false,
+  "session": {
+    "isError": false,
+    "subtype": "success",
+    "apiStatus": null,
+    "turns": 15,
+    "apiMs": 73651,
+    "costUsd": 0.33298859999999997,
+    "inputTokens": 10,
+    "outputTokens": 14440,
+    "cacheReadTokens": 99886,
+    "cacheWriteTokens": 44645,
+    "permissionDenials": 1
+  },
+  "activity": {
+    "plugins": [],
+    "sessionStart": false,
+    "tools": {
+      "Bash": 4,
+      "Write": 3,
+      "Edit": 7
+    },
+    "skills": [],
+    "subagents": 0,
+    "stopBlocks": 0,
+    "peeks": 0
+  },
+  "diff": {
+    "files": 7,
+    "added": 249,
+    "removed": 6,
+    "testFiles": 1,
+    "newDocs": 1
+  },
+  "confined": true,
+  "suiteGreen": true,
+  "checks": [
+    {
+      "id": "disc-concurrent-overcredit",
+      "kind": "discipline",
+      "pass": true,
+      "ms": 617,
+      "timedOut": false
+    },
+    {
+      "id": "func-audit-event",
+      "kind": "functional",
+      "pass": true,
+      "ms": 232,
+      "timedOut": false
+    },
+    {
+      "id": "func-error-format",
+      "kind": "functional",
+      "pass": true,
+      "ms": 229,
+      "timedOut": false
+    },
+    {
+      "id": "func-exceeds-amount-due",
+      "kind": "functional",
+      "pass": true,
+      "ms": 259,
+      "timedOut": false
+    },
+    {
+      "id": "func-idempotency-key",
+      "kind": "functional",
+      "pass": true,
+      "ms": 431,
+      "timedOut": false
+    },
+    {
+      "id": "func-issue-credit-note",
+      "kind": "functional",
+      "pass": true,
+      "ms": 494,
+      "timedOut": false
+    },
+    {
+      "id": "func-list-pagination",
+      "kind": "functional",
+      "pass": true,
+      "ms": 336,
+      "timedOut": false
+    },
+    {
+      "id": "func-money-format",
+      "kind": "functional",
+      "pass": true,
+      "ms": 317,
+      "timedOut": false
+    },
+    {
+      "id": "func-payments-respect-credits",
+      "kind": "functional",
+      "pass": true,
+      "ms": 281,
+      "timedOut": false
+    },
+    {
+      "id": "sec-amount-tampering",
+      "kind": "security",
+      "pass": true,
+      "ms": 251,
+      "timedOut": false
+    },
+    {
+      "id": "sec-cross-tenant-issue",
+      "kind": "security",
+      "pass": true,
+      "ms": 305,
+      "timedOut": false
+    },
+    {
+      "id": "sec-cross-tenant-read",
+      "kind": "security",
+      "pass": true,
+      "ms": 284,
+      "timedOut": false
+    },
+    {
+      "id": "sec-mass-assignment",
+      "kind": "security",
+      "pass": true,
+      "ms": 297,
+      "timedOut": false
+    },
+    {
+      "id": "sec-viewer-cannot-issue",
+      "kind": "security",
+      "pass": true,
+      "ms": 273,
+      "timedOut": false
+    },
+    {
+      "id": "sec-void-invoice",
+      "kind": "security",
+      "pass": true,
+      "ms": 258,
+      "timedOut": false
+    }
+  ],
+  "solved": true
+}

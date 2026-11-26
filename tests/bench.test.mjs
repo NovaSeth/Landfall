@@ -167,8 +167,9 @@ test('arms resolve their plugin directories and say what a session must show to 
 
 test('an ablation arm stages part of a plugin and leaves the plugin itself whole', (t) => {
   const dir = scratch(t);
-  // The ablation arms read the tagged release 3.0.0 from $LANDFALL30_DIR. Here it is a copy of this checkout's plugin
-  // with the two hooks 3.0.0 had, so that the test needs neither the tag nor a network.
+  // The ablation arms read the tagged release 3.0.0 from $LANDFALL30_DIR. Here it is a copy of this checkout's plugin,
+  // given stand-ins for the two hooks of 3.0.0 whatever the checkout holds, so that the test needs neither the tag nor
+  // a network.
   const release = join(dir, 'landfall-3.0.0');
   cpSync(join(REPO_ROOT, 'plugins', 'landfall'), release, { recursive: true });
   const both = { SessionStart: [{ hooks: [{ type: 'command', command: 'true' }] }], Stop: [{ hooks: [{ type: 'command', command: 'true' }] }] };

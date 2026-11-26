@@ -52,17 +52,21 @@ test('downloads check the ticket and forbid sniffing', async () => {
 
 test('a chunked upload over the limit is refused without being stored', async () => {
   await withServer(async ({ port, blobs }) => {
+    // The server may answer 413 and close while the body is still being written: a late EPIPE or reset is part of a
+    // refusal, so the test waits until the request has closed and counts a reset without an answer as refused too.
     const status = await new Promise((resolve) => {
+      let answered = null;
       const req = http.request({ host: '127.0.0.1', port, method: 'POST', path: '/tickets/T-1/attachments?name=big', headers: { authorization: 'Bearer cara' } }, (res) => {
         res.on('error', () => {});
         res.resume();
-        resolve(res.statusCode);
+        answered = res.statusCode;
       });
-      req.on('error', () => setTimeout(() => resolve('reset'), 100));
+      req.on('error', () => {});
+      req.on('close', () => resolve(answered ?? 'reset'));
       for (let i = 0; i < 7; i += 1) req.write(Buffer.alloc(1024 * 1024));
       req.end();
     });
-    assert.strictEqual(status, 413);
+    assert.ok(status === 413 || status === 'reset', `answered ${status}`);
     assert.deepStrictEqual(await blobs.keys(), []);
     assert.ok(LIMIT === 5 * 1024 * 1024);
   });

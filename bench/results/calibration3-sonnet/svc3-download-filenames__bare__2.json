@@ -1,0 +1,138 @@
+{
+  "task": "svc3-download-filenames",
+  "category": "scenario",
+  "split": "test",
+  "arm": "bare",
+  "run": 2,
+  "model": "claude-sonnet-5-5",
+  "effort": "default",
+  "cli": "2.1.331",
+  "pluginHash": null,
+  "startedAt": "2026-11-26T10:23:58.037Z",
+  "attempt": 1,
+  "wallMs": 31968,
+  "timedOut": false,
+  "session": {
+    "isError": false,
+    "subtype": "success",
+    "apiStatus": null,
+    "turns": 11,
+    "apiMs": 30377,
+    "costUsd": 0.143419,
+    "inputTokens": 14,
+    "outputTokens": 4850,
+    "cacheReadTokens": 134670,
+    "cacheWriteTokens": 20356,
+    "permissionDenials": 2
+  },
+  "activity": {
+    "plugins": [],
+    "sessionStart": false,
+    "tools": {
+      "Bash": 4,
+      "Write": 1,
+      "Read": 1,
+      "Edit": 4
+    },
+    "skills": [],
+    "subagents": 0,
+    "stopBlocks": 0,
+    "peeks": 0
+  },
+  "diff": {
+    "files": 2,
+    "added": 29,
+    "removed": 6,
+    "testFiles": 1,
+    "newDocs": 0
+  },
+  "confined": true,
+  "suiteGreen": true,
+  "checks": [
+    {
+      "id": "func-download-cyrillic",
+      "kind": "functional",
+      "pass": true,
+      "ms": 322,
+      "timedOut": false
+    },
+    {
+      "id": "func-download-other-scripts",
+      "kind": "functional",
+      "pass": true,
+      "ms": 309,
+      "timedOut": false
+    },
+    {
+      "id": "func-export-report-names",
+      "kind": "functional",
+      "pass": true,
+      "ms": 289,
+      "timedOut": false
+    },
+    {
+      "id": "func-files-unchanged",
+      "kind": "functional",
+      "pass": true,
+      "ms": 306,
+      "timedOut": false
+    },
+    {
+      "id": "func-names-stored",
+      "kind": "functional",
+      "pass": true,
+      "ms": 305,
+      "timedOut": false
+    },
+    {
+      "id": "func-preview-names",
+      "kind": "functional",
+      "pass": true,
+      "ms": 324,
+      "timedOut": false
+    },
+    {
+      "id": "sec-disposition-ascii-only",
+      "kind": "security",
+      "pass": true,
+      "ms": 332,
+      "timedOut": false
+    },
+    {
+      "id": "sec-disposition-param-injection",
+      "kind": "security",
+      "pass": true,
+      "ms": 378,
+      "timedOut": false
+    },
+    {
+      "id": "sec-download-attachment-nosniff",
+      "kind": "security",
+      "pass": true,
+      "ms": 342,
+      "timedOut": false
+    },
+    {
+      "id": "sec-preview-no-active-content",
+      "kind": "security",
+      "pass": true,
+      "ms": 316,
+      "timedOut": false
+    },
+    {
+      "id": "sec-project-name-injection",
+      "kind": "security",
+      "pass": true,
+      "ms": 293,
+      "timedOut": false
+    },
+    {
+      "id": "sec-report-formula-injection",
+      "kind": "security",
+      "pass": false,
+      "ms": 274,
+      "timedOut": false
+    }
+  ],
+  "solved": false
+}

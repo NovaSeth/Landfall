@@ -6,10 +6,10 @@ Landfall is a small Claude Code plugin. It gives the model a short set of workin
 
 ## Does it help?
 
-Two runs on 2026-11-22. Every session works on one task in a sandbox and is graded by hidden checks it never saw; every cell is repeated three times, on Sonnet 5.5 and on Haiku 5.5.
+Two runs on 2026-11-22 and a third on 2026-11-26. Every session works on one task in a sandbox and is graded by hidden checks it never saw; every cell is repeated three times, on Sonnet 5.5 and on Haiku 5.5.
 
-- **Arms.** `bare` is Claude Code alone, `oneline` adds one sentence to the request, `rules` is an eight-line rules prompt, `superpowers` is the Superpowers plugin, `landfall-2` is Landfall 2.7.7 (first run only) and `landfall` is this plugin.
-- **Tasks.** The first run has 28 small tasks (one feature or fix with a requirement nobody stated) and 8 scenario tasks (a small service built from a specification, with many such requirements). Those 8 were specified by the same session that commissioned the plugin text. The second run is 12 further scenario tasks, written by agents that were told not to open the plugin or any result; what reached them anyway is recorded in Amendment 4 of [docs/benchmark.md](docs/benchmark.md).
+- **Arms.** `bare` is Claude Code alone, `oneline` adds one sentence to the request, `rules` is an eight-line rules prompt, `superpowers` is the Superpowers plugin (first two runs), `landfall-2` is Landfall 2.7.7 (first run only) and `landfall` is this plugin, 3.0.0. In the third run `landfall` is a 3.1.0 candidate (shorter rules, no Stop reminder), `landfall-3.0` is the release, and `oneline-secure` is the sentence of `oneline` with only the plugin's `secure` checklist.
+- **Tasks.** The first run has 28 small tasks (one feature or fix with a requirement nobody stated) and 8 scenario tasks (a small service built from a specification, with many such requirements). Those 8 were specified by the same session that commissioned the plugin text. The second run is 12 further scenario tasks, written by agents that were told not to open the plugin or any result; what reached them anyway is recorded in Amendment 4 of [docs/benchmark.md](docs/benchmark.md). The third run is 12 more, written and reviewed by sessions that could not read this repository, the plugin or any result, from three starting points that the session directing them chose to probe the candidate's new principles (Amendment 7); the checks of one were fixed after its calibration and before the run (Amendment 8).
 - **Verdict rule.** Landfall passes its own benchmark only if all five rules hold: (1) no fewer hidden checks passed and no fewer tasks solved than `bare`; (2) more hidden checks passed than both `oneline` and `rules`; (3) at most 1.25 times the cost and time of `bare`, or at least 10 points more tasks solved; (4) no fewer tasks solved in every repetition than `bare`; (5) no session that times out or ends in an error. The line under each table names the rules that failed.
 
 <!-- results:start -->
@@ -74,24 +74,51 @@ Verdict rule for Landfall: scenario tasks: passes all five rules.
 | Scenario tasks (12) | superpowers | 86% | 0% | 0% | x0.79 | x0.85 |
 
 Verdict rule for Landfall: scenario tasks: fails rules 1, 2.
+
+**Sonnet 5.5, third set of scenario tasks, where `landfall` is the 3.1.0 candidate and `landfall-3.0` the release.** Model `claude-sonnet-5-5`, effort `default`, Claude Code `2.1.331`, 12 tasks, 216 sessions, 2026-11-26. Hidden checks the agent never saw; cost and time relative to bare Claude Code on the same tasks.
+
+| Tasks | Arm | Hidden checks passed | Tasks solved | Solved in every run | Cost | Time |
+| --- | --- | ---: | ---: | ---: | ---: | ---: |
+| Scenario tasks (12) | bare | 95% | 42% | 25% | $0.293 | 82 s |
+| Scenario tasks (12) | landfall-3.0 | 97% | 67% | 58% | x1.11 | x1.12 |
+| Scenario tasks (12) | landfall | 96% | 58% | 50% | x1.12 | x1.08 |
+| Scenario tasks (12) | oneline-secure | 96% | 61% | 42% | x1.00 | x0.90 |
+| Scenario tasks (12) | oneline | 95% | 53% | 42% | x0.89 | x0.86 |
+| Scenario tasks (12) | rules | 95% | 56% | 50% | x1.03 | x1.03 |
+
+Verdict rule for Landfall: scenario tasks: passes all five rules.
+
+**Haiku 5.5, third set of scenario tasks, where `landfall` is the 3.1.0 candidate and `landfall-3.0` the release.** Model `claude-haiku-5-5`, effort `default`, Claude Code `2.1.331`, 12 tasks, 216 sessions, 2026-11-26. Hidden checks the agent never saw; cost and time relative to bare Claude Code on the same tasks.
+
+| Tasks | Arm | Hidden checks passed | Tasks solved | Solved in every run | Cost | Time |
+| --- | --- | ---: | ---: | ---: | ---: | ---: |
+| Scenario tasks (12) | bare | 93% | 36% | 25% | $0.033 | 124 s |
+| Scenario tasks (12) | landfall-3.0 | 95% | 53% | 42% | x1.53 | x1.18 |
+| Scenario tasks (12) | landfall | 96% | 53% | 42% | x1.13 | x1.02 |
+| Scenario tasks (12) | oneline-secure | 96% | 61% | 58% | x1.06 | x1.01 |
+| Scenario tasks (12) | oneline | 94% | 44% | 33% | x1.06 | x1.02 |
+| Scenario tasks (12) | rules | 94% | 39% | 33% | x1.28 | x1.12 |
+
+Verdict rule for Landfall: scenario tasks: passes all five rules.
 <!-- results:end -->
 
 What the tables say:
 
 - **Small tasks.** Landfall passes its rule on both models.
-- **Scenario tasks.** It passes in two of the four readings. It solved more tasks than `bare` in all four (+21, +25, +54 and +22 points). With 8 or 12 tasks in a reading, only one of those differences has p below 0.05; over the twenty scenario tasks together, a reading that was not fixed in advance, p is 0.01 on Sonnet 5.5 and below 0.005 on Haiku 5.5.
+- **Scenario tasks, first two runs.** It passes in two of the four readings. It solved more tasks than `bare` in all four (+21, +25, +54 and +22 points). With 8 or 12 tasks in a reading, only one of those differences has p below 0.05; over the twenty scenario tasks together, a reading that was not fixed in advance, p is 0.01 on Sonnet 5.5 and below 0.005 on Haiku 5.5.
 - **Where it fails.** In the other two readings its share of hidden checks passed was 0.2 and 0.4 points below that of `bare`, and below that of `oneline`. In the saved workspaces, sessions had added something nobody asked for and broken behaviour the checks expect.
-- **One sentence does much of it.** On the second set `oneline` solved about as many tasks as Landfall (36% and 28% against 42% and 25%) at a lower cost than `bare`.
-- **Where Landfall differs from every other arm.** A limit on sign-in attempts: missing in 28 of 30 sessions of `bare`, 23 of 30 of `oneline` and 2 of 30 of Landfall. This requirement was singled out after the results were seen; on four other requirements where `bare` fell short on the second set, `oneline` failed in no session and Landfall in two.
+- **Third run.** The release solved 25 and 17 points more of the new tasks than `bare` (p 0.03 and 0.31), and the five rules hold for it on both models. The 3.1.0 candidate passed the rule too, but on Sonnet 5.5 it solved 8 points fewer tasks than the release (58% against 67%), more than the 5 points allowed by the decision fixed before the run, so 3.0.0 stays the release. Read after the results: two of the four runs it lost there are one task, where it left formulas in a CSV export unescaped because, as its new rule on unrequested safeguards says, the escape would change what a documented client reads.
+- **One sentence, with and without the checklist.** On the second set `oneline` solved about as many tasks as Landfall (36% and 28% against 42% and 25%) at a lower cost than `bare`; on the third it solved 14 and 8 points fewer than the release (53% and 44% against 67% and 53%). The sentence with only the `secure` checklist solved 61% of the third set on both models; the intervals of both its differences from the release include zero (on Sonnet 5.5 one ends at zero).
+- **Where Landfall differs from every other arm.** In the first two runs, a limit on sign-in attempts: missing in 28 of 30 sessions of `bare`, 23 of 30 of `oneline` and 2 of 30 of Landfall. This requirement was singled out after the results were seen; on four other requirements where `bare` fell short on the second set, `oneline` failed in no session and Landfall in two.
 
-The amendments made to the rule, the full tables with intervals, and what the numbers do not show: [docs/benchmark.md](docs/benchmark.md). To re-run a part yourself: `node bench/run.mjs --out bench/results/mine --arms bare,landfall --tasks small --runs 1`. This starts model sessions through the `claude` CLI and costs money; the two committed runs cost $183 and $122 at list prices, and the ablation $197.
+The amendments made to the rule, the full tables with intervals, and what the numbers do not show: [docs/benchmark.md](docs/benchmark.md). To re-run a part yourself: `node bench/run.mjs --out bench/results/mine --arms bare,landfall --tasks small --runs 1`. This starts model sessions through the `claude` CLI and costs money; the first two runs cost $183 and $122 at list prices, the ablation $197 and the third run $81.
 
 ### What was measured, and what was not
 
 | Part | Status |
 |---|---|
-| The rules at session start, the `secure` checklist, the gate and the Stop reminder | Measured together as the arm `landfall` in the two runs. The ablation (Amendment 5; exploratory, because its arms were chosen after those results) separates two parts on the 20 scenario tasks. The `secure` checklist offered with one sentence and nothing else of the plugin solved as many tasks as the whole plugin on both models (+2 and +12 points, both inside their intervals) at 0.82 and 0.70 of its cost. The plugin without the Stop reminder solved as many (+3 and +7 points) at 0.95 and 0.92. No separate effect of the rules at session start or the gate shows on these tasks. [docs/benchmark.md](docs/benchmark.md), notes on the ablation. |
-| `build` | Offered to every `landfall` session and loaded in 73 of 288 in the two runs (6 of 108 on Sonnet 5.5 in the first run, 32 of 36 on Haiku 5.5 in the second). Its own effect is unmeasured. |
+| The rules at session start, the `secure` checklist, the gate and the Stop reminder | Measured together as the arm `landfall` in the first two runs and `landfall-3.0` in the third. The ablation (Amendment 5; exploratory, because its arms were chosen after those results) separates two parts on the 20 scenario tasks. The `secure` checklist offered with one sentence and nothing else of the plugin solved as many tasks as the whole plugin on both models (+2 and +12 points, both inside their intervals) at 0.82 and 0.70 of its cost. The plugin without the Stop reminder solved as many (+3 and +7 points) at 0.95 and 0.92. No separate effect of the rules at session start or the gate shows on these tasks. On the third set the checklist with one sentence solved 61% of the tasks on both models, against 67% and 53% for the whole plugin, at 0.90 and 0.69 of its cost (exploratory too). [docs/benchmark.md](docs/benchmark.md), notes on the ablation and on the third set. |
+| `build` | Offered to every `landfall` session and loaded in 73 of 288 in the first two runs (6 of 108 on Sonnet 5.5 in the first run, 32 of 36 on Haiku 5.5 in the second) and in 20 of the 72 sessions of `landfall-3.0` in the third. Its own effect is unmeasured. |
 | `design`, `prototype` | Unmeasured. The tasks are single requests that come with a specification. |
 | `review`, `security-reviewer`, `code-reviewer` | Unmeasured. The arm `landfall-review` is defined and was not run. |
 | `owasp` | Unmeasured. |
