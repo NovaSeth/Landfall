@@ -3,9 +3,9 @@ import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
 import { chmodSync, existsSync, mkdirSync, readFileSync, readdirSync, renameSync, rmSync, symlinkSync, utimesSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
-import { AWS_KEY, FOCUS, filesUnder, gitIn, lib, makeRepo, tmp, write } from './helpers.mjs';
+import { AWS_KEY, FOCUS, filesUnder, gitIn, head, lib, makeRepo, tmp, write } from './helpers.mjs';
 
-const { GitError, ID, changedPaths, diffOf, git, headCommit, listFiles, parsePatch, repo, resolveBase, stateOf, withSnapshot } = await lib('git.mjs');
+const { GitError, ID, changedPaths, diffOf, git, listFiles, nestedRepos, parsePatch, repo, resolveBase, withSnapshot } = await lib('git.mjs');
 
 const snapshotTree = (r) => withSnapshot(r, (tree) => tree);
 const diffFrom = (dir, base = 'HEAD') => withSnapshot(repo(dir), (tree, run) => diffOf(run, resolveBase(dir, base).from, tree));
@@ -27,12 +27,11 @@ test('repo() is null outside a repository and finds root and git dir inside one'
 test('git() says why it failed, and repo() throws on anything but "not a repository"', (t) => {
   const dir = makeRepo(t);
   assert.match(git(dir, ['rev-parse', '--verify', 'no-such-ref']).why, /^git rev-parse failed \(exit 128\): fatal: /);
-  assert.match(git(dir, ['version'], { deadline: Date.now() - 1 }).why, /no time left/);
   assert.match(git(join(dir, 'missing'), ['version']).why, /could not be started/);
   withPath('/nonexistent', () => {
     assert.match(git(dir, ['version']).why, /could not be started/);
     assert.throws(() => repo(dir), GitError, 'a missing git is not "no repository"');
-    assert.equal(stateOf({ root: dir }), null);
+    assert.deepEqual(nestedRepos({ root: dir }), [], 'unknown, so the report names none');
   });
   const slow = tmp(t);
   write(slow, { git: '#!/bin/sh\nexec sleep 20\n' });
@@ -48,66 +47,27 @@ test('a tracked directory shaped like a bare repository is not taken for a repos
   assert.throws(() => repo(join(dir, 'tools', 'cache')), /bare repository/);
 });
 
-test('the state id is stable when nothing changes and changes on any edit, also one of the same size in the same second', (t) => {
-  const dir = makeRepo(t, { 'a.js': 'exports.sum = (a, b) => a + b;\n' });
-  const r = repo(dir);
-  const second = 1_600_000_000;
-  utimesSync(join(dir, 'a.js'), second, second);
-  const first = stateOf(r);
-  assert.match(first.id, /^[0-9a-f]{64}$/);
-  assert.equal(stateOf(r).id, first.id);
-  write(dir, { 'a.js': 'exports.sum = (a, b) => a - b;\n' });
-  utimesSync(join(dir, 'a.js'), second, second + 0.001);
-  assert.notEqual(stateOf(r).id, first.id);
-  chmodSync(join(dir, 'a.js'), 0o755);
-  utimesSync(join(dir, 'a.js'), second, second);
-  assert.notEqual(stateOf(r).id, first.id, 'a mode change counts');
-  const before = stateOf(r).id;
-  write(dir, { 'a.js': 'exports.sum = (a, b) => a - b - 0;\n' });
-  utimesSync(join(dir, 'a.js'), second, second);
-  assert.notEqual(stateOf(r).id, before, 'an edit that keeps the modification time is seen through the size');
-});
-
-test('the state id is the same before and after committing the same content, a deletion included', (t) => {
-  const dir = makeRepo(t, { 'a.txt': 'one\n', 'gone.txt': 'bye\n' });
-  const r = repo(dir);
-  const clean = stateOf(r).id;
-  write(dir, { 'a.txt': 'two\n', 'new.txt': 'untracked\n' });
-  rmSync(join(dir, 'gone.txt'));
-  const dirty = stateOf(r).id;
-  assert.notEqual(dirty, clean);
-  gitIn(dir, 'add', '-A');
-  gitIn(dir, 'commit', '-q', '-m', 'second');
-  assert.equal(stateOf(r).id, dirty);
-});
-
-test('the state id sees untracked files, ignores gitignored ones, and writes nothing at all', (t) => {
+test('the file list holds tracked and untracked files and no ignored one, and listing writes nothing at all', (t) => {
   const dir = makeRepo(t, { 'a.txt': 'one\n', '.gitignore': 'build/\n' });
   const r = repo(dir);
-  const clean = stateOf(r);
   const before = filesUnder(join(dir, '.git'));
-  write(dir, { 'build/out.js': 'generated\n' });
-  assert.equal(stateOf(r).id, clean.id, 'an ignored file does not change the state');
-  write(dir, { '.env.local': `AWS=${AWS_KEY}\n` });
-  const now = stateOf(r);
-  assert.notEqual(now.id, clean.id, 'an untracked file does');
+  write(dir, { 'build/out.js': 'generated\n', '.env.local': `AWS=${AWS_KEY}\n` });
   assert.deepEqual(listFiles(r).map((f) => f.path), ['.env.local', '.gitignore', 'a.txt']);
+  assert.deepEqual(nestedRepos(r), []);
   assert.deepEqual(filesUnder(join(dir, '.git')), before, 'no object, no index, no state file');
   assert.match(gitIn(dir, 'status', '--porcelain'), /^\?\? \.env\.local$/m);
 });
 
-test('the state id never follows a symbolic link and names repositories nested in this one', (t) => {
+test('repositories nested in this one are named, and a symbolic link to one is not followed', (t) => {
   const dir = makeRepo(t, { 'a.txt': 'one\n' });
   const outside = tmp(t);
-  write(outside, { 'target.txt': 'x\n' });
-  symlinkSync(join(outside, 'target.txt'), join(dir, 'link'));
+  gitIn(outside, 'init', '-q');
+  symlinkSync(outside, join(dir, 'link'));
   const r = repo(dir);
-  const first = stateOf(r);
-  write(outside, { 'target.txt': 'changed and longer\n' });
-  assert.equal(stateOf(r).id, first.id, 'the target of a link is not part of the state');
-  assert.deepEqual(first.nested, []);
+  assert.ok(listFiles(r).some((f) => f.path === 'link'), 'git lists the link');
+  assert.deepEqual(nestedRepos(r), [], 'a link to a repository is a link');
   gitIn(dir, 'init', '-q', 'vendor/lib');
-  assert.deepEqual(stateOf(r).nested, ['vendor/lib/']);
+  assert.deepEqual(nestedRepos(r), ['vendor/lib/']);
 });
 
 test('a snapshot names the content, is the same before and after a commit, and leaves the index and the object store alone', (t) => {
@@ -161,7 +121,7 @@ test('the diff describes the change between a commit and the working tree, with 
   assert.deepEqual(changes, [{ status: 'A', path: 'added.txt' }, { status: 'M', path: 'edit.txt' }, { status: 'A', path: 'empty.txt' }, { status: 'D', path: 'gone.txt' }]);
   assert.deepEqual(added, [{ path: 'added.txt', line: 1, text: 'fresh' }, { path: 'edit.txt', line: 1, text: 'new line' }, { path: 'edit.txt', line: 3, text: 'new end' }, { path: 'edit.txt', line: 4, text: 'and more' }]);
   assert.deepEqual(removed, [{ path: 'edit.txt', text: 'old line' }, { path: 'edit.txt', text: 'old end' }, { path: 'gone.txt', text: 'bye' }]);
-  assert.deepEqual(withSnapshot(repo(dir), (tree, run) => changedPaths(run, headCommit(dir), tree)), changes);
+  assert.deepEqual(withSnapshot(repo(dir), (tree, run) => changedPaths(run, head(dir), tree)), changes);
 });
 
 test('content that looks like a diff header is content: "++ /dev/null" and a removed "-- comment" hide nothing', (t) => {
@@ -211,7 +171,7 @@ test('UTF-16 text in a change is readable: the NUL bytes between its characters 
 
 test('resolveBase: a commit stands for the merge base with HEAD, a tree id is used as it is, anything else is refused', (t) => {
   const dir = makeRepo(t, { 'sum.js': '1\n' });
-  const root = headCommit(dir);
+  const root = head(dir);
   gitIn(dir, 'checkout', '-q', '-b', 'feature');
   write(dir, { 'sum.js': '2\n' });
   gitIn(dir, 'commit', '-qam', 'feature work');
@@ -219,11 +179,11 @@ test('resolveBase: a commit stands for the merge base with HEAD, a tree id is us
   write(dir, { 'other.js': '3\n' });
   gitIn(dir, 'add', '-A');
   gitIn(dir, 'commit', '-qm', 'main moves on');
-  const main = headCommit(dir);
+  const main = head(dir);
   gitIn(dir, 'checkout', '-q', 'feature');
   assert.deepEqual(resolveBase(dir, 'main'), { from: root, base: root, label: `main (from the merge base ${root.slice(0, 12)})` });
   assert.deepEqual(resolveBase(dir, 'main', true), { from: main, base: main, label: 'main' }, 'exact: the commit itself, whatever HEAD is');
-  assert.deepEqual(resolveBase(dir), { from: headCommit(dir), base: headCommit(dir), label: 'HEAD' });
+  assert.deepEqual(resolveBase(dir), { from: head(dir), base: head(dir), label: 'HEAD' });
   const tree = gitIn(dir, 'rev-parse', 'main^{tree}').trim();
   assert.deepEqual(resolveBase(dir, tree), { from: tree, base: tree, label: tree });
   assert.equal(resolveBase(dir, tree.slice(0, 12)).from, tree);
@@ -234,14 +194,14 @@ test('resolveBase: a commit stands for the merge base with HEAD, a tree id is us
 test('resolveBase: without a commit the base is the empty tree, recorded as "none"; unrelated history starts at the commit itself', (t) => {
   const dir = makeRepo(t, null);
   const empty = gitIn(dir, 'hash-object', '-t', 'tree', '/dev/null').trim();
-  assert.equal(headCommit(dir), null);
   assert.deepEqual(resolveBase(dir), { from: empty, base: 'none', label: 'the empty tree' });
   assert.equal(resolveBase(dir, 'main'), null);
   write(dir, { 'a.txt': 'one\n' });
   gitIn(dir, 'add', '-A');
   gitIn(dir, 'commit', '-qm', 'first');
   assert.equal(resolveBase(dir, empty).base, 'none');
-  const first = headCommit(dir);
+  assert.deepEqual(resolveBase(dir, empty, true), { from: empty, base: 'none', label: 'the empty tree' }, 'exact (--since) takes the empty tree too');
+  const first = head(dir);
   gitIn(dir, 'checkout', '-q', '--orphan', 'elsewhere');
   gitIn(dir, 'commit', '-qm', 'unrelated');
   assert.deepEqual(resolveBase(dir, 'main'), { from: first, base: first, label: 'main' });
@@ -287,16 +247,4 @@ test('a snapshot opens nothing that was planted in the data directory, and remov
   assert.match(snapshotTree(r), ID);
   assert.equal(readFileSync(victim, 'utf8'), 'precious\n');
   assert.deepEqual(readdirSync(r.dataDir).sort(), [...planted].sort());
-});
-
-test('the state id gives up when its time runs out in the middle of the files', (t) => {
-  const dir = makeRepo(t);
-  write(dir, Object.fromEntries(Array.from({ length: 4200 }, (_, i) => [`many/f${i}`, ''])));
-  const r = repo(dir);
-  assert.match(stateOf(r, { deadline: Date.now() + 60_000 }).id, /^[0-9a-f]{64}$/);
-  // Time enough for git to list the files, and none left once the walk has begun.
-  let asked = 0;
-  const opts = { get deadline() { asked += 1; return asked === 1 ? Date.now() + 60_000 : 0; } };
-  assert.equal(stateOf(r, opts), null);
-  assert.ok(asked >= 2);
 });

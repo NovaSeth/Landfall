@@ -3,7 +3,7 @@ name: secure
 description: What code must do on each risk surface (authentication, authorization, input and output, files, SQL, shell, HTML and exports, outbound requests, webhooks, parsing, secrets, money, concurrency, dependencies, model calls). Load before writing or reviewing code that touches one.
 ---
 
-Each heading below is a risk surface. Read the sections for the surfaces your change touches, apply each line while you write, and hold each line against the diff in your final re-read: a control the task never mentioned is still required. Where the task or the project's existing convention fixes a different value (a status code, a length, a format, a library), use that value; this never removes the control itself.
+Each heading below is a risk surface. Read the sections for the surfaces your change touches, apply each line while you write, and hold each line against the diff in your final re-read: a control the task never mentioned is still required. Where the task or the project's existing convention fixes a different value (a status code, a length, a format, a library), use that value; a convention never removes the control itself.
 ## Authentication and sessions
 - Store passwords only as Argon2id, scrypt, bcrypt or PBKDF2 hashes with a per-user salt; verify them exactly as entered (no trimming, no truncation); require at least 8 characters and impose no composition rules. [A04:2025, ASVS 11.4.2, 6.2.1, 6.2.8, CWE-916, CWE-521]
 - Answer login, registration and password reset with the same status, body and timing whether or not the account exists, and rate-limit them per account and per client. [A07:2025, ASVS 6.3.1, CWE-204, CWE-307]

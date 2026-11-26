@@ -1,6 +1,6 @@
 {
   "name": "landfall",
-  "version": "3.0.0",
+  "version": "3.2.0",
   "private": true,
   "description": "A definition of done for coding agents: short rules, a gate that runs the project's own checks, independent review, and a benchmark that measures the difference.",
   "license": "MIT",

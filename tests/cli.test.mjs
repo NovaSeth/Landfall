@@ -39,7 +39,7 @@ test('check --strict fails on a note, --base chooses the comparison, --json prin
   assert.equal(based.status, 1);
   const result = JSON.parse(based.stdout);
   assert.deepEqual([result.pass, result.base, result.files, result.findings.map((f) => f.rule)], [false, start, 2, ['todo']]);
-  assert.match(result.state, /^[0-9a-f]{64}$/);
+  assert.deepEqual(Object.keys(result), ['pass', 'base', 'against', 'gates', 'findings', 'files', 'added', 'removed', 'nested', 'inRepo', 'ms'], 'what --json prints, and no state id');
   const since = JSON.parse(landfall(['check', '--since', start, '--json'], { cwd: dir }).stdout);
   assert.deepEqual([since.pass, since.base, since.files, since.against], [true, start, 2, start]);
   const verbose = landfall(['check', '--verbose'], { cwd: dir });
@@ -88,7 +88,7 @@ test('stats: exit 0 with the numbers of this repository, also from a broken log;
   assert.deepEqual([text.status, text.stderr], [0, '']);
   assert.match(text.stdout, /checks run {12}1\n {2}pass rate {13}100%/);
   const json = JSON.parse(landfall(['stats', '--json'], { cwd: dir }).stdout);
-  assert.deepEqual([json.checks, json.passed, json.nudges], [1, 1, 1]);
+  assert.deepEqual([json.checks, json.passed], [1, 1], 'a line of another kind (here one that 3.0.0 wrote) counts for nothing');
   const elsewhere = makeRepo(t, PROJECT);
   assert.equal(JSON.parse(landfall(['stats', '--json'], { cwd: elsewhere }).stdout).checks, 0, 'another repository has its own log');
   const outside = landfall(['stats'], { cwd: tmp(t) });

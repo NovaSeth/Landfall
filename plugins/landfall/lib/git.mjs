@@ -1,11 +1,9 @@
 // Synchronous git access, hardened against the repository it inspects. git() never throws: a failure is
-// { ok: false, why }. The functions built on it return null where the hooks need "unknown" and throw GitError where the
-// gate needs to say why it could not read the change.
+// { ok: false, why }. The functions built on it throw GitError when git fails, so that the gate can say why it could
+// not read the change; nestedRepos, which only adds a line to the gate's report, answers [] instead.
 import { spawnSync } from 'node:child_process';
-import { createHash } from 'node:crypto';
 import { copyFileSync, existsSync, lstatSync, mkdirSync, mkdtempSync, rmSync, statSync, utimesSync } from 'node:fs';
 import { dirname, join, resolve } from 'node:path';
-import { isDoc } from './paths.mjs';
 import { dataDirOk } from './store.mjs';
 
 // The inspected repository's configuration must not be able to run a command (fsmonitor, hooks) or to pose as a
@@ -18,16 +16,13 @@ export const ID = /^[0-9a-f]{40}([0-9a-f]{24})?$/;
 
 export class GitError extends Error {}
 
-// deadline: an absolute time (ms) that a series of calls shares; each call gets what is left of it.
-export function git(cwd, args, { timeout = 15_000, deadline = Infinity, env = {}, encoding = 'utf8' } = {}) {
-  const ms = Math.min(timeout, deadline - Date.now());
-  if (!(ms > 0)) return { ok: false, why: `git ${args[0]}: no time left`, status: null, out: '', err: '' };
-  const result = spawnSync('git', [...HARDENED, ...args], { cwd, timeout: ms, killSignal: 'SIGKILL', encoding, maxBuffer: MAX_OUTPUT, env: { ...process.env, ...env } });
+export function git(cwd, args, { timeout = 15_000, env = {}, encoding = 'utf8' } = {}) {
+  const result = spawnSync('git', [...HARDENED, ...args], { cwd, timeout, killSignal: 'SIGKILL', encoding, maxBuffer: MAX_OUTPUT, env: { ...process.env, ...env } });
   const err = String(result.stderr ?? '');
   const code = result.error?.code;
   const said = err.split('\n').find((line) => /^(fatal|error):/.test(line)) ?? err.trim().split('\n')[0];
   const why = code === 'ENOENT' ? `git could not be started in ${cwd}: is it installed and on PATH?`
-    : code === 'ETIMEDOUT' ? `git ${args[0]} did not finish within ${Math.ceil(ms / 1000)} s`
+    : code === 'ETIMEDOUT' ? `git ${args[0]} did not finish within ${Math.ceil(timeout / 1000)} s`
     : code === 'ENOBUFS' ? `git ${args[0]} printed more than ${MAX_OUTPUT >> 20} MB`
     : result.error ? `git ${args[0]}: ${result.error.message}`
     : result.status !== 0 ? `git ${args[0]} failed (${result.signal ?? `exit ${result.status}`})${said ? `: ${said}` : ''}`
@@ -43,8 +38,8 @@ const gitAbove = (dir) => !!process.env.GIT_DIR || existsSync(join(dir, '.git'))
 // The repository that contains cwd: its working-tree root and its git directory (per worktree). Null when cwd is in no
 // repository, which is decided on the file system: git's own message depends on its version and language. Any other
 // failure throws: "git is missing" or "git refused this repository" is not "nothing to inspect".
-export function repo(cwd, opts) {
-  const found = git(cwd, ['rev-parse', '--show-toplevel', '--absolute-git-dir'], opts);
+export function repo(cwd) {
+  const found = git(cwd, ['rev-parse', '--show-toplevel', '--absolute-git-dir']);
   if (!found.ok && !gitAbove(resolve(cwd))) return null;
   const [root, gitDir, ...rest] = must(found).trimEnd().split('\n');
   if (!root || !gitDir || rest.length) throw new GitError('git rev-parse printed something unexpected (a newline in the path?)');
@@ -52,24 +47,22 @@ export function repo(cwd, opts) {
 }
 
 // The id a revision names, or null when it names nothing.
-function rev(root, spec, opts) {
-  const found = git(root, ['rev-parse', '--verify', '-q', '--end-of-options', spec], opts);
+function rev(root, spec) {
+  const found = git(root, ['rev-parse', '--verify', '-q', '--end-of-options', spec]);
   if (found.status === 1) return null;
   const id = must(found).trim();
   if (!ID.test(id)) throw new GitError('git rev-parse printed something that is not an object id');
   return id;
 }
 
-// HEAD's commit id; null in a repository without a commit.
-export const headCommit = (root, opts) => rev(root, 'HEAD^{commit}', opts);
 // The base to compare against when there is no commit. Asked from git because its id depends on the hash algorithm.
-export const emptyTree = (root, opts) => must(git(root, ['hash-object', '--no-filters', '-t', 'tree', '/dev/null'], opts)).trim();
+const emptyTree = (root) => must(git(root, ['hash-object', '--no-filters', '-t', 'tree', '/dev/null'])).trim();
 
 // Where the gate's comparison starts: { from, base, label }, or null when ref names nothing usable. "base" is what the
-// receipt records: the commit the comparison really started at, or "none" for the empty tree. Two readings of a commit:
+// result reports: the commit the comparison really started at, or "none" for the empty tree. Two readings of a commit:
 // "what this branch added" starts at its merge base with HEAD, so on a branch behind its target the target's newer
 // commits are not this change (--base); "everything since then" starts at the commit itself, so history that was
-// rewound or rewritten since is part of the change (exact: --since, which the Stop hook names).
+// rewound or rewritten since is part of the change (exact: --since).
 export function resolveBase(root, ref = 'HEAD', exact = false) {
   // A ref comes from the command line: one that looks like an option or holds control characters is refused, never passed on.
   if (typeof ref !== 'string' || !ref || ref.startsWith('-') || /[\s\0-\x1f\x7f]/.test(ref)) return null;
@@ -85,39 +78,21 @@ export function resolveBase(root, ref = 'HEAD', exact = false) {
   return !tree || tree === empty ? { from: empty, base: 'none', label: 'the empty tree' } : { from: tree, base: tree, label: ref };
 }
 
-// State id: what the working tree holds now, told from names and lstat alone. No object is written and no filter runs,
-// so the hooks can afford it and it executes nothing the repository supplies. Committing the same content leaves it
-// unchanged; any edit changes it (a same-size one through the nanosecond mtime, one that keeps the mtime through the
-// size). A file rewritten with the same content counts as changed: the hooks never read content. Returns { id, code,
-// nested: [path] }, or null when git cannot list the files, a file cannot be examined, or time runs out. "code" is the
-// same id over everything that is not documentation (opts.docs: the project's own prefixes).
-export function stateOf(r, opts = {}) {
+// The repositories inside this one (a submodule, a clone in the working tree), for the gate to name as not inspected:
+// git lists each as one entry and never looks inside. Told from the file list and lstat alone, so a link to a
+// repository is not one of them and nothing is written. [path], or [] when git cannot list the files.
+export function nestedRepos(r) {
   let listed;
-  try { listed = listFiles(r, opts); } catch { return null; }
-  const all = createHash('sha256');
-  const code = createHash('sha256');
-  const nested = [];
-  for (const [i, { path, file }] of listed.entries()) {
-    if (i % 4096 === 4095 && Date.now() > (opts.deadline ?? Infinity)) return null;
-    let st;
-    try { st = lstatSync(file, { bigint: true }); } catch (error) {
-      // Deleted from the working tree but still in the index: left out, exactly as it will be once the deletion is committed.
-      if (error.code === 'ENOENT' || error.code === 'ENOTDIR') continue;
-      return null;
-    }
-    const entry = `${path}\0${st.size}\0${st.mtimeNs}\0${st.mode}\n`;
-    all.update(entry);
-    if (!isDoc(path, opts.docs)) code.update(entry);
-    // git lists a repository inside this one (a submodule, a nested clone) as one entry and never looks inside.
-    if (st.isDirectory() && existsSync(join(r.root, path, '.git'))) nested.push(path);
-  }
-  return { id: all.digest('hex'), code: code.digest('hex'), nested };
+  try { listed = listFiles(r); } catch { return []; }
+  return listed.filter(({ path, file }) => {
+    try { return lstatSync(file).isDirectory() && existsSync(join(r.root, path, '.git')); } catch { return false; }
+  }).map(({ path }) => path);
 }
 
 // Every file git tracks or would add here (untracked ones too, .gitignore respected), sorted: [{ path, file }]. "path"
 // is text for reports, "file" the bytes for the file system, because a file name need not be valid UTF-8.
-export function listFiles(r, opts = {}) {
-  const out = must(git(r.root, ['ls-files', '-z', '--cached', '--others', '--exclude-standard'], { ...opts, encoding: 'latin1' }));
+export function listFiles(r) {
+  const out = must(git(r.root, ['ls-files', '-z', '--cached', '--others', '--exclude-standard'], { encoding: 'latin1' }));
   const prefix = Buffer.from(`${r.root}/`);
   return [...new Set(out.split('\0'))].filter(Boolean).sort().map((name) => {
     const bytes = Buffer.from(name, 'latin1');
@@ -127,10 +102,10 @@ export function listFiles(r, opts = {}) {
 
 // Content snapshot: the working tree as a git tree (tracked and untracked files, .gitignore respected), for the gate's
 // diff. "git add" may run the repository's clean filters, so only "landfall check" does this, never a hook. The index and
-// the objects it writes are private files under <git-dir>/landfall/, removed afterwards: the user's index and object
-// store are only read. They live in a directory of their own, created under a name nobody can know in advance, so
-// nothing planted in the data directory (a symbolic link, a FIFO) is ever opened. use(tree, run) receives the tree id
-// and a git that sees the private objects.
+// the objects it writes are private files under <git-dir>/landfall/, removed afterwards (by a later check, through
+// pruneLeftovers, if this process is killed first): the user's index and object store are only read. They live in a
+// directory of their own, created under a name nobody can know in advance, so nothing planted in the data directory (a
+// symbolic link, a FIFO) is ever opened. use(tree, run) receives the tree id and a git that sees the private objects.
 export function withSnapshot(r, use) {
   if (!dataDirOk(r.dataDir, true)) throw new GitError(`cannot write to ${r.dataDir}: it must be a directory this user can create or write`);
   let scratch;
