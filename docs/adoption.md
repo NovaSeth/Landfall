@@ -1,6 +1,6 @@
 # Adopting Landfall in a team
 
-Landfall has two parts with different reach. The gate (`landfall check`, `landfall secrets`) is a plain command with an exit code: it needs Node 22 and git, no Claude Code and no model, so it runs the same on a laptop, in a git hook and in CI. The plugin part (rules, skills, reviewers) adds convenience inside Claude Code and enforces nothing: the rules tell the model to run the gate before it reports the work done, and nothing else makes the model do so. To make the gate binding, run it in CI.
+Landfall has two parts with different reach. The gate (`landfall check`, `landfall secrets`) is a plain command with an exit code: it needs Node 22 and git, no Claude Code and no model, so it runs the same on a laptop, in a git hook and in CI. The plugin part (rules, skills, reviewers, the Stop reminder) adds convenience inside Claude Code and enforces nothing that the gate does not.
 
 ## 1. Before the first session
 
@@ -93,9 +93,9 @@ landfall check --base origin/main --strict
 
 `--base <branch>` means "what this branch added": the comparison starts at the merge base of that branch and `HEAD`, so commits the target gained after the branch left it are not counted as this change. That needs history: in a shallow clone without the merge base the comparison falls back to the tip of the target branch. The gate also needs to write its private index under `.git/landfall/`, and exits with 2, never with a pass, when git cannot show the change (a missing git, a checkout owned by another user, a read-only `.git`).
 
-`--since <commit>` is the other reading: everything that changed in the working tree since exactly that commit. A session that committed during its work, or rewound or rewrote history, has changed more than a comparison with `HEAD` shows; compare with the commit it started from.
+`--since <commit>` is the other reading: everything that changed in the working tree since exactly that commit. It is what the reminder at the end of a session names, with the commit the session started at, because a session that rewinds or rewrites history has changed more than its branch added.
 
-Pin what the job runs. Each example names a commit: replace `<commit>` with the full commit id of the release you reviewed (`git ls-remote https://github.com/NovaSeth/Landfall v<the version you reviewed>` prints it). A tag or a branch can be moved after you looked; a commit id cannot. Pin a container image by its digest for the same reason. The gate runs your project's commands, so it needs the project's toolchain beside Node: where a job runs it in a Node image, that fits a Node project.
+Pin what the job runs. Each example names a commit: replace `<commit>` with the full commit id of the release you reviewed (`git ls-remote https://github.com/NovaSeth/Landfall v3.0.0` prints it). A tag or a branch can be moved after you looked; a commit id cannot. Pin a container image by its digest for the same reason. The gate runs your project's commands, so it needs the project's toolchain beside Node: where a job runs it in a Node image, that fits a Node project.
 
 GitHub Actions:
 
@@ -131,7 +131,7 @@ stage('gate') {
 
 Start with the job reporting and not blocking. Make it blocking after two weeks without a false failure.
 
-Judge a change by this job, not by what the session that wrote it says. A session writes its own closing report and can write anything in `.git/landfall/`; the job runs the gate again on what was pushed.
+Judge a change by this job, not by what the session that wrote it says. A session can write its closing report and the gate's receipt in `.git/landfall/` itself; the job runs the gate again on what was pushed.
 
 The gate runs what the checked-out change says. A branch can set `"test": false`, widen `docs`, or make a script in the manifest always succeed, and so change its own definition of done: with code and a test changed beside it, `--strict` still passes, and only the line `test none` in the job's log shows it. Give code owners and required review to the files that define done: `landfall.json`, the test, lint and type-check configuration and the scripts in the manifest, the CI job that runs the gate, `CLAUDE.md`, `.claude/` and `.mcp.json`. Review a new MCP server like a new dependency.
 
@@ -147,7 +147,7 @@ The rules are plain text. `landfall rules` prints them; put the output into `AGE
 
 ## 6. Measuring it
 
-`landfall stats` summarises the gate's own log for one repository: checks run, pass rate, failed checks that a later check turned into a pass, what the failed checks failed on (tests, lint, type check, diff), the notes raised, and the median gate time. `--json` gives the same numbers for a weekly report. The log is a file in `.git/landfall/` of that working tree; past 512 KB it keeps its newer half. It holds times and outcomes only. It has no user field, so it cannot be turned into a per-person measure.
+`landfall stats` summarises the gate's own log for one repository: checks run, pass rate, failed checks that a later check turned into a pass, how often a session tried to finish without running the gate, and the median gate time. `--json` gives the same numbers for a weekly report. The log is a file in `.git/landfall/` of that working tree; past 512 KB it keeps its newer half. It holds times and outcomes only. It has no user field, so it cannot be turned into a per-person measure.
 
 What to watch in a pilot, in pairs so that speed is never read without quality:
 

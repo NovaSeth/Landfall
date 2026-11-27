@@ -3,6 +3,7 @@ import { readLog } from './store.mjs';
 
 export function summarize(events) {
   const checks = events.filter((e) => e.event === 'check');
+  const nudges = events.filter((e) => e.event === 'stop-nudge').length;
   const failed = checks.filter((c) => !c.pass);
   // A "catch" is a failed check that a later check in the log turned into a pass: a defect stopped before it was called done.
   let catches = 0;
@@ -19,6 +20,7 @@ export function summarize(events) {
     failed: failed.length,
     passRate: checks.length ? (checks.length - failed.length) / checks.length : null,
     catches,
+    nudges,
     testFailures: count('test', 'fail'),
     lintFailures: count('lint', 'fail'),
     typecheckFailures: count('typecheck', 'fail'),
@@ -30,7 +32,7 @@ export function summarize(events) {
 }
 
 export function renderStats(s) {
-  if (!s.checks) return 'landfall stats: no checks recorded in this repository yet\n';
+  if (!s.checks && !s.nudges) return 'landfall stats: no checks recorded in this repository yet\n';
   const pct = (x) => (x === null ? 'n/a' : `${Math.round(x * 100)}%`);
   return [
     `landfall stats${s.since ? ` (since ${s.since.slice(0, 10)})` : ''}`,
@@ -39,6 +41,7 @@ export function renderStats(s) {
     `  defects caught        ${s.catches}  (a failed check later turned into a pass)`,
     `  failed on             tests ${s.testFailures}, lint ${s.lintFailures}, typecheck ${s.typecheckFailures}, diff ${s.hygieneFailures}`,
     `  notes raised          ${s.notes}`,
+    `  stop reminders        ${s.nudges}  (a session tried to finish without running the gate)`,
     `  median check time     ${s.medianSeconds === null ? 'n/a' : `${s.medianSeconds.toFixed(1)} s`}`,
     '',
   ].join('\n');
