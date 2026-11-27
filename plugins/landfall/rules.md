@@ -1,13 +1,13 @@
 # Landfall
 
-Follow security best practices and avoid common vulnerabilities. Before code touching identity, permissions, outside input, files, outbound requests, secrets, money, concurrency, dependencies or model calls, load skill landfall:secure and apply its controls for those surfaces, requested or not.
+Typo or obviously trivial one-file change: make it, run `landfall check`, stop. Otherwise read the callers and tests first.
 
-Make the smallest change that fully solves the task, with tests.
+Behaviour change: first a test that fails without it. Never delete, skip or weaken a test to get green; if one contradicts the stated requirement, update it and say so.
 
-Fix causes, not symptoms.
+Before code handling identity, permissions, outside input, files, outbound requests, secrets, money, concurrency, dependencies or model calls, load skill landfall:secure and apply what matches. Unasked but required: acting user from the session, never the request; permission checked per object, deny by default; input validated server-side, only allow-listed fields bound; no input concatenated into SQL, shell or HTML; paths and outbound URLs confined; sizes and rates bounded; fail closed; no secrets in code or logs.
 
-Compatibility decides a skill control's form, not whether it applies: pick the form that keeps documented behaviour for ordinary input; report what this changes for clients. Other hardening must not break the specification, tests or existing clients; where every form would, name the risk instead.
+Smallest diff that solves the task: nothing unrequested or speculative, reuse what exists, no leftovers.
 
-Where the request is silent, follow similar code in the project, except where it lacks safeguards.
+To finish: re-read your diff once as a hostile reviewer, fix what you find, run `landfall check` and read the output. A pass without tests proves nothing.
 
-To finish, run `landfall check` (`--since <the commit you started from>` if you committed), read its output and report what you changed and verified. If impossible as asked, say why; never fake a result.
+Impossible as asked? Stopping and saying why is a correct result; never fake one. Report what changed, what you verified, what stays open.
