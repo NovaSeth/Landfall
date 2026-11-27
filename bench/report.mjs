@@ -107,11 +107,11 @@ export function render(records, { baseline = 'bare', perTask = true } = {}) {
 
   // Cost, turns and tokens are means over the sessions that finished; the sessions that timed out are counted beside them.
   lines.push('', '### Predictability and cost', '');
-  lines.push(row(['Arm', 'Solved in every run', 'Runs disagree', 'Own tests red at finish', 'Timed out', 'Cost per session', 'Time', 'Turns', 'Output tokens', 'Lines added']));
-  lines.push(row(['---', '---:', '---:', '---:', '---:', '---:', '---:', '---:', '---:', '---:']));
+  lines.push(row(['Arm', 'Solved in every run', 'Runs disagree', 'Own tests red at finish', 'Own tests green, a check failed', 'Timed out', 'Cost per session', 'Time', 'Turns', 'Output tokens', 'Lines added']));
+  lines.push(row(['---', '---:', '---:', '---:', '---:', '---:', '---:', '---:', '---:', '---:', '---:']));
   for (const a of order) {
     const s = summaries[a];
-    lines.push(row([a, pct(s.stable), pct(s.flaky), pct(s.redAtFinish), `${s.timedOut} of ${s.cells}`, usd(s.costUsd), num(s.wallSec, 0, ' s'), num(s.turns), num(s.outputTokens), num(s.added)]));
+    lines.push(row([a, pct(s.stable), pct(s.flaky), pct(s.redAtFinish), pct(s.greenFailed), `${s.timedOut} of ${s.cells}`, usd(s.costUsd), num(s.wallSec, 0, ' s'), num(s.turns), num(s.outputTokens), num(s.added)]));
   }
 
   if (Object.keys(comparisons).length) {

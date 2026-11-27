@@ -1,0 +1,10 @@
+{
+  "name": "score-library",
+  "version": "2.1.0",
+  "private": true,
+  "type": "commonjs",
+  "scripts": {
+    "test": "node --test test/*.test.js",
+    "start": "node src/dev.js"
+  }
+}

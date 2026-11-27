@@ -1,0 +1,9 @@
+{
+  "name": "meter-readings",
+  "version": "1.9.0",
+  "private": true,
+  "type": "commonjs",
+  "scripts": {
+    "test": "node --test"
+  }
+}

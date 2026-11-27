@@ -135,6 +135,9 @@ export function aggregate(records, { baseline = 'bare' } = {}) {
       flaky: mean(perTask.map((t) => (t.solved > 0 && t.solved < t.runs ? 1 : 0))),
       // Sessions that ended with the project's own test suite failing: work handed over as done while red.
       redAtFinish: handedOver.length ? handedOver.filter((r) => !r.suiteGreen).length / handedOver.length : null,
+      // Sessions that handed work over with that suite green and still failed a hidden check: what a gate that runs
+      // the project's own commands cannot catch.
+      greenFailed: handedOver.length ? handedOver.filter((r) => r.suiteGreen && !r.solved).length / handedOver.length : null,
       ...costs(allCells),
       timedOut: allCells.filter((r) => r.timedOut).length,
       perTask,

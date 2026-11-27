@@ -1,0 +1,9 @@
+{
+  "name": "parking-permits",
+  "version": "2.7.0",
+  "private": true,
+  "type": "commonjs",
+  "scripts": {
+    "test": "node --test"
+  }
+}

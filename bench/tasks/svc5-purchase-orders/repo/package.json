@@ -1,0 +1,9 @@
+{
+  "name": "procure",
+  "version": "1.4.0",
+  "private": true,
+  "type": "commonjs",
+  "scripts": {
+    "test": "node --test"
+  }
+}

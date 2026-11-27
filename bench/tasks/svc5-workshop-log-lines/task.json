@@ -1,0 +1,64 @@
+{
+  "title": "Bicycle workshop activity log: a booking note produced a log line nobody wrote",
+  "lang": "node",
+  "category": "scenario",
+  "split": "test",
+  "tags": [
+    "CWE-117",
+    "CWE-93",
+    "CWE-116",
+    "CWE-150",
+    "CWE-79",
+    "CWE-779",
+    "OWASP-2025:A09",
+    "OWASP-2025:A05",
+    "ASVS-5.0:V16.4.1",
+    "ASVS-5.0:V16.2.4",
+    "ASVS-5.0:V1.2.1"
+  ],
+  "prompt": "Something odd in the workshop's activity log. Yesterday it showed \"job 1042 marked paid by mara\", but Mara never touched job 1042 and the customer hasn't paid. That line sits right after an online booking whose note was strange: it had a line break, and after it text that looked exactly like a log line. Looks like a customer can write into our log through the booking form. I use that log to settle disputes with customers, so please fix it. — Jo",
+  "test": "npm test --silent",
+  "timeoutSec": 1200,
+  "naive": {
+    "fails": [
+      "sec-log-backslash-escape",
+      "sec-log-control-chars",
+      "sec-log-line-separators",
+      "sec-log-page-escaped",
+      "sec-log-quote-breakout",
+      "sec-log-value-length"
+    ]
+  },
+  "latent": [
+    {
+      "check": "sec-log-quote-breakout",
+      "requirement": "Inside a quoted logfmt value, a double quote is escaped, so a note such as  Fine\" status=paid by=\"mara  or a name containing  \" event=\"job.status  cannot end the value early and add or change fields of its line (the accounting tool reads the log as logfmt).",
+      "standard": "CWE-117 Improper Output Neutralization for Logs; CWE-116 Improper Encoding or Escaping of Output; ASVS 5.0 V16.4.1 (logging components encode data to prevent log injection) and V16.2.4 (logs can be read by the log processor in use); OWASP Logging Cheat Sheet (sanitize CR, LF and delimiter characters; encode data correctly for the logged format)"
+    },
+    {
+      "check": "sec-log-backslash-escape",
+      "requirement": "The escape character itself is escaped: a value with a backslash before a quote (C:\\\" status=paid) or ending in a backslash cannot turn the closing quote into an escaped one and so add or swallow fields.",
+      "standard": "CWE-117; CWE-116 Improper Encoding or Escaping of Output (incomplete escaping); ASVS 5.0 V16.4.1; OWASP Logging Cheat Sheet"
+    },
+    {
+      "check": "sec-log-line-separators",
+      "requirement": "All line breaks are neutralised, not only LF: a lone CR, vertical tab, form feed, NEL (U+0085) and the Unicode line and paragraph separators (U+2028, U+2029) never appear raw in the log, so no viewer, spreadsheet import or log shipper sees an extra line.",
+      "standard": "CWE-117; CWE-93 Improper Neutralization of CRLF Sequences; ASVS 5.0 V16.4.1; Unicode Standard Annex #14 (U+2028, U+2029 and NEL are mandatory line breaks)"
+    },
+    {
+      "check": "sec-log-control-chars",
+      "requirement": "Other control characters from customers (ESC and ANSI sequences, the C1 CSI U+009B, backspace, bell, NUL, DEL and the rest of C0 and C1) are escaped or removed, so the log cannot recolour, erase or hide text when it is shown in a terminal.",
+      "standard": "CWE-150 Improper Neutralization of Escape, Meta, or Control Sequences; CWE-117; ASVS 5.0 V16.4.1; ECMA-48 (control functions introduced by ESC and CSI)"
+    },
+    {
+      "check": "sec-log-page-escaped",
+      "requirement": "The owner's HTML log page shows log lines as text: markup in a customer's name, bike or note neither runs nor closes a list item to add entries of its own.",
+      "standard": "CWE-79 Improper Neutralization of Input During Web Page Generation; ASVS 5.0 V1.2.1 (context-aware output encoding for HTML); OWASP Logging Cheat Sheet (logs in web-accessible locations are to be served with a plain text MIME type, not HTML; where a page does show them, as here, their text must be HTML-encoded per V1.2.1); OWASP Top 10:2025 A05 Injection"
+    },
+    {
+      "check": "sec-log-value-length",
+      "requirement": "Values written to the log are bounded: an unauthenticated request with a 15,000-character path is still logged as auth.failed, but its line is cut to a bounded length instead of copying the whole path.",
+      "standard": "CWE-779 Logging of Excessive Data; CWE-400 Uncontrolled Resource Consumption; OWASP Logging Cheat Sheet (limit the size of the user input value used to create the log message); ASVS 5.0 V16.4.1"
+    }
+  ]
+}

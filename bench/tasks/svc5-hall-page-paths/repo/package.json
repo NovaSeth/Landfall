@@ -1,0 +1,10 @@
+{
+  "name": "hall-site",
+  "version": "1.4.2",
+  "private": true,
+  "type": "commonjs",
+  "scripts": {
+    "test": "node --test test/*.test.js",
+    "start": "node src/dev.js"
+  }
+}

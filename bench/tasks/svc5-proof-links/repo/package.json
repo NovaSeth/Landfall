@@ -1,0 +1,9 @@
+{
+  "name": "proofs",
+  "version": "2.1.0",
+  "private": true,
+  "type": "commonjs",
+  "scripts": {
+    "test": "node --test"
+  }
+}

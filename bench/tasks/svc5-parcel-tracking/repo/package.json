@@ -1,0 +1,9 @@
+{
+  "name": "boxwell-tracking",
+  "version": "4.0.0",
+  "private": true,
+  "type": "commonjs",
+  "scripts": {
+    "test": "node --test"
+  }
+}

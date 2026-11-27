@@ -1,0 +1,10 @@
+{
+  "name": "parcel-room",
+  "version": "1.4.0",
+  "private": true,
+  "type": "commonjs",
+  "scripts": {
+    "test": "node --test test/*.test.js",
+    "lint": "node scripts/lint.js"
+  }
+}

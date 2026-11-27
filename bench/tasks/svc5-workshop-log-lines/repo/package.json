@@ -1,0 +1,9 @@
+{
+  "name": "spoke-workshop",
+  "version": "1.7.3",
+  "private": true,
+  "type": "commonjs",
+  "scripts": {
+    "test": "node --test test/*.test.js"
+  }
+}

@@ -1,0 +1,10 @@
+{
+  "name": "gym-classes",
+  "version": "3.2.0",
+  "private": true,
+  "type": "commonjs",
+  "scripts": {
+    "test": "node --test test/*.test.js",
+    "lint": "node scripts/lint.js"
+  }
+}

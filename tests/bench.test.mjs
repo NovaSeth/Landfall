@@ -70,6 +70,7 @@ test('aggregate weighs every task once and compares arms on the same tasks', () 
   assert.deepEqual([summaries.plus.stable, summaries.plus.flaky], [0.5, 0.5]);
   assert.deepEqual([summaries.bare.stable, summaries.bare.flaky], [0, 0.5]);
   assert.equal(summaries.plus.redAtFinish, 0.25);
+  assert.deepEqual([summaries.bare.greenFailed, summaries.plus.greenFailed], [0.75, 0], 'unsolved with the own suite green; a red hand-over is not counted again');
   assert.equal(comparisons.plus.solvedDiff, 0.5);
   assert.deepEqual([comparisons.plus.wins, comparisons.plus.ties, comparisons.plus.losses], [2, 0, 0]);
   assert.deepEqual([comparisons.plus.stable, comparisons.plus.baseStable], [1, 0]);
@@ -90,7 +91,7 @@ test('a session killed at the time limit has no cost: it is left out of the mean
   assert.ok(Math.abs(comparisons.plus.costRatio - 1.5) < 1e-9, `cost ratio ${comparisons.plus.costRatio}`);
   assert.deepEqual([summaries.plus.costUsd, summaries.plus.turns, summaries.plus.outputTokens, summaries.plus.timedOut], [1.5, 15, 100, 4]);
   assert.equal(summaries.plus.redAtFinish, 0, 'a session that handed nothing over is not "handed over red"');
-  assert.match(render(records), /\| plus \| 0% \| 0% \| 0% \| 4 of 20 \| \$1\.500 \|/);
+  assert.match(render(records), /\| plus \| 0% \| 0% \| 0% \| 100% \| 4 of 20 \| \$1\.500 \|/);
   // An arm with no finished session has no cost at all, and says so.
   const none = aggregate(records.map((r) => (r.arm === 'plus' ? { ...r, session: null, timedOut: true } : r)));
   assert.deepEqual([none.summaries.plus.costUsd, none.comparisons.plus.costRatio], [null, null]);

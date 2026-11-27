@@ -1,0 +1,9 @@
+{
+  "name": "threads",
+  "version": "3.0.1",
+  "private": true,
+  "type": "commonjs",
+  "scripts": {
+    "test": "node --test"
+  }
+}
