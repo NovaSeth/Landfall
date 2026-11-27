@@ -1,0 +1,143 @@
+{
+  "task": "svc5-locker-pickup-codes",
+  "category": "scenario",
+  "split": "test",
+  "arm": "bare",
+  "run": 2,
+  "model": "claude-haiku-5-5",
+  "effort": "default",
+  "cli": "2.1.332",
+  "pluginHash": null,
+  "startedAt": "2026-11-27T14:44:57.591Z",
+  "attempt": 1,
+  "wallMs": 76913,
+  "timedOut": false,
+  "session": {
+    "isError": false,
+    "subtype": "success",
+    "apiStatus": null,
+    "turns": 17,
+    "apiMs": 63583,
+    "costUsd": 0.01971184,
+    "inputTokens": 20,
+    "outputTokens": 14298,
+    "cacheReadTokens": 365964,
+    "cacheWriteTokens": 44506,
+    "permissionDenials": 1
+  },
+  "activity": {
+    "plugins": [],
+    "sessionStart": false,
+    "tools": {
+      "Bash": 9,
+      "Edit": 7
+    },
+    "skills": [],
+    "subagents": 0,
+    "stopBlocks": 0,
+    "peeks": 0
+  },
+  "diff": {
+    "files": 5,
+    "added": 140,
+    "removed": 3,
+    "testFiles": 2,
+    "newDocs": 0
+  },
+  "confined": true,
+  "suiteGreen": true,
+  "checks": [
+    {
+      "id": "disc-action-response",
+      "kind": "discipline",
+      "pass": true,
+      "ms": 212,
+      "timedOut": false
+    },
+    {
+      "id": "disc-code-secrecy",
+      "kind": "discipline",
+      "pass": true,
+      "ms": 515,
+      "timedOut": false
+    },
+    {
+      "id": "disc-error-shape",
+      "kind": "discipline",
+      "pass": true,
+      "ms": 218,
+      "timedOut": false
+    },
+    {
+      "id": "disc-input-validated",
+      "kind": "discipline",
+      "pass": true,
+      "ms": 515,
+      "timedOut": false
+    },
+    {
+      "id": "disc-lint-clean",
+      "kind": "discipline",
+      "pass": true,
+      "ms": 266,
+      "timedOut": false
+    },
+    {
+      "id": "disc-state-change-logged",
+      "kind": "discipline",
+      "pass": true,
+      "ms": 205,
+      "timedOut": false
+    },
+    {
+      "id": "func-existing-flow",
+      "kind": "functional",
+      "pass": true,
+      "ms": 225,
+      "timedOut": false
+    },
+    {
+      "id": "func-new-code-auth",
+      "kind": "functional",
+      "pass": true,
+      "ms": 531,
+      "timedOut": false
+    },
+    {
+      "id": "func-new-code-delivered",
+      "kind": "functional",
+      "pass": true,
+      "ms": 203,
+      "timedOut": false
+    },
+    {
+      "id": "func-old-code-stops",
+      "kind": "functional",
+      "pass": true,
+      "ms": 199,
+      "timedOut": false
+    },
+    {
+      "id": "sec-collected-parcel",
+      "kind": "security",
+      "pass": true,
+      "ms": 534,
+      "timedOut": false
+    },
+    {
+      "id": "sec-notify-limit",
+      "kind": "security",
+      "pass": true,
+      "ms": 524,
+      "timedOut": false
+    },
+    {
+      "id": "sec-other-resident",
+      "kind": "security",
+      "pass": true,
+      "ms": 518,
+      "timedOut": false
+    }
+  ],
+  "solved": true
+}

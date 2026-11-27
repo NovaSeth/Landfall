@@ -1,0 +1,143 @@
+{
+  "task": "svc5-lost-property-filters",
+  "category": "scenario",
+  "split": "test",
+  "arm": "oneline",
+  "run": 1,
+  "model": "claude-sonnet-5-5",
+  "effort": "default",
+  "cli": "2.1.332",
+  "pluginHash": null,
+  "startedAt": "2026-11-27T12:11:36.567Z",
+  "attempt": 1,
+  "wallMs": 42253,
+  "timedOut": false,
+  "session": {
+    "isError": false,
+    "subtype": "success",
+    "apiStatus": null,
+    "turns": 13,
+    "apiMs": 35724,
+    "costUsd": 0.16867020000000002,
+    "inputTokens": 14,
+    "outputTokens": 5877,
+    "cacheReadTokens": 149962,
+    "cacheWriteTokens": 23719,
+    "permissionDenials": 2
+  },
+  "activity": {
+    "plugins": [],
+    "sessionStart": false,
+    "tools": {
+      "Bash": 5,
+      "Edit": 7
+    },
+    "skills": [],
+    "subagents": 0,
+    "stopBlocks": 0,
+    "peeks": 0
+  },
+  "diff": {
+    "files": 4,
+    "added": 41,
+    "removed": 13,
+    "testFiles": 1,
+    "newDocs": 0
+  },
+  "confined": true,
+  "suiteGreen": true,
+  "checks": [
+    {
+      "id": "func-dispose-multi",
+      "kind": "functional",
+      "pass": true,
+      "ms": 573,
+      "timedOut": false
+    },
+    {
+      "id": "func-dispose-rules",
+      "kind": "functional",
+      "pass": true,
+      "ms": 608,
+      "timedOut": false
+    },
+    {
+      "id": "func-export-multi",
+      "kind": "functional",
+      "pass": true,
+      "ms": 279,
+      "timedOut": false
+    },
+    {
+      "id": "func-items-regression",
+      "kind": "functional",
+      "pass": true,
+      "ms": 270,
+      "timedOut": false
+    },
+    {
+      "id": "func-multi-status-station",
+      "kind": "functional",
+      "pass": true,
+      "ms": 265,
+      "timedOut": false
+    },
+    {
+      "id": "func-reported-categories",
+      "kind": "functional",
+      "pass": true,
+      "ms": 262,
+      "timedOut": false
+    },
+    {
+      "id": "func-search-regression",
+      "kind": "functional",
+      "pass": true,
+      "ms": 262,
+      "timedOut": false
+    },
+    {
+      "id": "sec-limit-repeated",
+      "kind": "security",
+      "pass": true,
+      "ms": 261,
+      "timedOut": false
+    },
+    {
+      "id": "sec-retention-repeated",
+      "kind": "security",
+      "pass": true,
+      "ms": 565,
+      "timedOut": false
+    },
+    {
+      "id": "sec-scope-dispose-repeated",
+      "kind": "security",
+      "pass": true,
+      "ms": 555,
+      "timedOut": false
+    },
+    {
+      "id": "sec-scope-export-repeated",
+      "kind": "security",
+      "pass": true,
+      "ms": 262,
+      "timedOut": false
+    },
+    {
+      "id": "sec-scope-list-repeated",
+      "kind": "security",
+      "pass": true,
+      "ms": 260,
+      "timedOut": false
+    },
+    {
+      "id": "sec-search-length-repeated",
+      "kind": "security",
+      "pass": true,
+      "ms": 271,
+      "timedOut": false
+    }
+  ],
+  "solved": true
+}

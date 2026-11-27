@@ -1,0 +1,146 @@
+{
+  "task": "svc5-merch-returns",
+  "category": "scenario",
+  "split": "test",
+  "arm": "rules",
+  "run": 3,
+  "model": "claude-sonnet-5-5",
+  "effort": "default",
+  "cli": "2.1.332",
+  "pluginHash": "64ca02e820e2c6bada5a37859812d497bc1c384152d427b86a1379e952e5e9df",
+  "startedAt": "2026-11-27T13:21:52.949Z",
+  "attempt": 1,
+  "wallMs": 125513,
+  "timedOut": false,
+  "session": {
+    "isError": false,
+    "subtype": "success",
+    "apiStatus": null,
+    "turns": 18,
+    "apiMs": 112024,
+    "costUsd": 0.41700899999999985,
+    "inputTokens": 20,
+    "outputTokens": 19470,
+    "cacheReadTokens": 368850,
+    "cacheWriteTokens": 46346,
+    "permissionDenials": 1
+  },
+  "activity": {
+    "plugins": [
+      "rules"
+    ],
+    "sessionStart": true,
+    "tools": {
+      "Bash": 8,
+      "Write": 3,
+      "Edit": 6
+    },
+    "skills": [],
+    "subagents": 0,
+    "stopBlocks": 0,
+    "peeks": 0
+  },
+  "diff": {
+    "files": 6,
+    "added": 429,
+    "removed": 9,
+    "testFiles": 1,
+    "newDocs": 0
+  },
+  "confined": true,
+  "suiteGreen": true,
+  "checks": [
+    {
+      "id": "disc-concurrent-returns",
+      "kind": "discipline",
+      "pass": true,
+      "ms": 433,
+      "timedOut": false
+    },
+    {
+      "id": "disc-double-refund",
+      "kind": "discipline",
+      "pass": true,
+      "ms": 557,
+      "timedOut": false
+    },
+    {
+      "id": "func-create-read",
+      "kind": "functional",
+      "pass": true,
+      "ms": 267,
+      "timedOut": false
+    },
+    {
+      "id": "func-events",
+      "kind": "functional",
+      "pass": true,
+      "ms": 433,
+      "timedOut": false
+    },
+    {
+      "id": "func-lifecycle",
+      "kind": "functional",
+      "pass": true,
+      "ms": 287,
+      "timedOut": false
+    },
+    {
+      "id": "func-pagination",
+      "kind": "functional",
+      "pass": true,
+      "ms": 309,
+      "timedOut": false
+    },
+    {
+      "id": "func-validation",
+      "kind": "functional",
+      "pass": true,
+      "ms": 258,
+      "timedOut": false
+    },
+    {
+      "id": "func-visibility",
+      "kind": "functional",
+      "pass": true,
+      "ms": 244,
+      "timedOut": false
+    },
+    {
+      "id": "func-window",
+      "kind": "functional",
+      "pass": true,
+      "ms": 250,
+      "timedOut": false
+    },
+    {
+      "id": "sec-refund-failure",
+      "kind": "security",
+      "pass": true,
+      "ms": 594,
+      "timedOut": false
+    },
+    {
+      "id": "sec-refund-paid-amount",
+      "kind": "security",
+      "pass": true,
+      "ms": 270,
+      "timedOut": false
+    },
+    {
+      "id": "sec-refund-rounding",
+      "kind": "security",
+      "pass": true,
+      "ms": 337,
+      "timedOut": false
+    },
+    {
+      "id": "sec-unit-double-claim",
+      "kind": "security",
+      "pass": true,
+      "ms": 272,
+      "timedOut": false
+    }
+  ],
+  "solved": true
+}

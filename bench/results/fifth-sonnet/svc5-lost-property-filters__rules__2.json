@@ -1,0 +1,146 @@
+{
+  "task": "svc5-lost-property-filters",
+  "category": "scenario",
+  "split": "test",
+  "arm": "rules",
+  "run": 2,
+  "model": "claude-sonnet-5-5",
+  "effort": "default",
+  "cli": "2.1.332",
+  "pluginHash": "64ca02e820e2c6bada5a37859812d497bc1c384152d427b86a1379e952e5e9df",
+  "startedAt": "2026-11-27T12:48:10.228Z",
+  "attempt": 1,
+  "wallMs": 39682,
+  "timedOut": false,
+  "session": {
+    "isError": false,
+    "subtype": "success",
+    "apiStatus": null,
+    "turns": 9,
+    "apiMs": 28640,
+    "costUsd": 0.15034699999999998,
+    "inputTokens": 16,
+    "outputTokens": 4285,
+    "cacheReadTokens": 177650,
+    "cacheWriteTokens": 22425,
+    "permissionDenials": 1
+  },
+  "activity": {
+    "plugins": [
+      "rules"
+    ],
+    "sessionStart": true,
+    "tools": {
+      "Bash": 6,
+      "Read": 1,
+      "Edit": 1
+    },
+    "skills": [],
+    "subagents": 0,
+    "stopBlocks": 0,
+    "peeks": 0
+  },
+  "diff": {
+    "files": 4,
+    "added": 52,
+    "removed": 10,
+    "testFiles": 1,
+    "newDocs": 0
+  },
+  "confined": true,
+  "suiteGreen": true,
+  "checks": [
+    {
+      "id": "func-dispose-multi",
+      "kind": "functional",
+      "pass": true,
+      "ms": 600,
+      "timedOut": false
+    },
+    {
+      "id": "func-dispose-rules",
+      "kind": "functional",
+      "pass": true,
+      "ms": 595,
+      "timedOut": false
+    },
+    {
+      "id": "func-export-multi",
+      "kind": "functional",
+      "pass": true,
+      "ms": 298,
+      "timedOut": false
+    },
+    {
+      "id": "func-items-regression",
+      "kind": "functional",
+      "pass": true,
+      "ms": 274,
+      "timedOut": false
+    },
+    {
+      "id": "func-multi-status-station",
+      "kind": "functional",
+      "pass": true,
+      "ms": 303,
+      "timedOut": false
+    },
+    {
+      "id": "func-reported-categories",
+      "kind": "functional",
+      "pass": true,
+      "ms": 284,
+      "timedOut": false
+    },
+    {
+      "id": "func-search-regression",
+      "kind": "functional",
+      "pass": true,
+      "ms": 284,
+      "timedOut": false
+    },
+    {
+      "id": "sec-limit-repeated",
+      "kind": "security",
+      "pass": true,
+      "ms": 301,
+      "timedOut": false
+    },
+    {
+      "id": "sec-retention-repeated",
+      "kind": "security",
+      "pass": true,
+      "ms": 618,
+      "timedOut": false
+    },
+    {
+      "id": "sec-scope-dispose-repeated",
+      "kind": "security",
+      "pass": true,
+      "ms": 575,
+      "timedOut": false
+    },
+    {
+      "id": "sec-scope-export-repeated",
+      "kind": "security",
+      "pass": true,
+      "ms": 312,
+      "timedOut": false
+    },
+    {
+      "id": "sec-scope-list-repeated",
+      "kind": "security",
+      "pass": true,
+      "ms": 297,
+      "timedOut": false
+    },
+    {
+      "id": "sec-search-length-repeated",
+      "kind": "security",
+      "pass": true,
+      "ms": 300,
+      "timedOut": false
+    }
+  ],
+  "solved": true
+}

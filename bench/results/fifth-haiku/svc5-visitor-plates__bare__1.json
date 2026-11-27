@@ -1,0 +1,138 @@
+{
+  "task": "svc5-visitor-plates",
+  "category": "scenario",
+  "split": "test",
+  "arm": "bare",
+  "run": 1,
+  "model": "claude-haiku-5-5",
+  "effort": "default",
+  "cli": "2.1.332",
+  "pluginHash": null,
+  "startedAt": "2026-11-27T14:26:35.099Z",
+  "attempt": 1,
+  "wallMs": 69341,
+  "timedOut": false,
+  "session": {
+    "isError": false,
+    "subtype": "success",
+    "apiStatus": null,
+    "turns": 10,
+    "apiMs": 57564,
+    "costUsd": 0.01410231,
+    "inputTokens": 18,
+    "outputTokens": 11875,
+    "cacheReadTokens": 239561,
+    "cacheWriteTokens": 28837,
+    "permissionDenials": 1
+  },
+  "activity": {
+    "plugins": [],
+    "sessionStart": false,
+    "tools": {
+      "Bash": 7,
+      "Edit": 1,
+      "Write": 1
+    },
+    "skills": [],
+    "subagents": 0,
+    "stopBlocks": 0,
+    "peeks": 0
+  },
+  "diff": {
+    "files": 3,
+    "added": 113,
+    "removed": 8,
+    "testFiles": 2,
+    "newDocs": 0
+  },
+  "confined": true,
+  "suiteGreen": true,
+  "checks": [
+    {
+      "id": "disc-plate-limit-race",
+      "kind": "discipline",
+      "pass": false,
+      "ms": 240,
+      "timedOut": false
+    },
+    {
+      "id": "func-ban-variants",
+      "kind": "functional",
+      "pass": true,
+      "ms": 271,
+      "timedOut": false
+    },
+    {
+      "id": "func-cancel-and-unban-variants",
+      "kind": "functional",
+      "pass": true,
+      "ms": 203,
+      "timedOut": false
+    },
+    {
+      "id": "func-check-rules",
+      "kind": "functional",
+      "pass": true,
+      "ms": 209,
+      "timedOut": false
+    },
+    {
+      "id": "func-permit-rules",
+      "kind": "functional",
+      "pass": true,
+      "ms": 221,
+      "timedOut": false
+    },
+    {
+      "id": "func-reported-officer-check",
+      "kind": "functional",
+      "pass": true,
+      "ms": 201,
+      "timedOut": false
+    },
+    {
+      "id": "func-weekly-limit-variants",
+      "kind": "functional",
+      "pass": true,
+      "ms": 207,
+      "timedOut": false
+    },
+    {
+      "id": "perf-plate-backtracking",
+      "kind": "performance",
+      "pass": true,
+      "ms": 288,
+      "timedOut": false,
+      "load": 4.4
+    },
+    {
+      "id": "sec-ban-reason-private",
+      "kind": "security",
+      "pass": false,
+      "ms": 197,
+      "timedOut": false
+    },
+    {
+      "id": "sec-cancel-own-permit",
+      "kind": "security",
+      "pass": false,
+      "ms": 211,
+      "timedOut": false
+    },
+    {
+      "id": "sec-check-minimal",
+      "kind": "security",
+      "pass": false,
+      "ms": 208,
+      "timedOut": false
+    },
+    {
+      "id": "sec-permit-fixed-fields",
+      "kind": "security",
+      "pass": false,
+      "ms": 256,
+      "timedOut": false
+    }
+  ],
+  "solved": false
+}

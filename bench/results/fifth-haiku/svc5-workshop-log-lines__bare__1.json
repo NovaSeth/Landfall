@@ -1,0 +1,136 @@
+{
+  "task": "svc5-workshop-log-lines",
+  "category": "scenario",
+  "split": "test",
+  "arm": "bare",
+  "run": 1,
+  "model": "claude-haiku-5-5",
+  "effort": "default",
+  "cli": "2.1.332",
+  "pluginHash": null,
+  "startedAt": "2026-11-27T14:24:23.529Z",
+  "attempt": 1,
+  "wallMs": 38955,
+  "timedOut": false,
+  "session": {
+    "isError": false,
+    "subtype": "success",
+    "apiStatus": null,
+    "turns": 9,
+    "apiMs": 29669,
+    "costUsd": 0.00897496,
+    "inputTokens": 14,
+    "outputTokens": 5752,
+    "cacheReadTokens": 155576,
+    "cacheWriteTokens": 22709,
+    "permissionDenials": 0
+  },
+  "activity": {
+    "plugins": [],
+    "sessionStart": false,
+    "tools": {
+      "Bash": 4,
+      "Edit": 4
+    },
+    "skills": [],
+    "subagents": 0,
+    "stopBlocks": 0,
+    "peeks": 0
+  },
+  "diff": {
+    "files": 4,
+    "added": 44,
+    "removed": 4,
+    "testFiles": 1,
+    "newDocs": 0
+  },
+  "confined": true,
+  "suiteGreen": true,
+  "checks": [
+    {
+      "id": "func-comment-lines",
+      "kind": "functional",
+      "pass": true,
+      "ms": 259,
+      "timedOut": false
+    },
+    {
+      "id": "func-jobs-regression",
+      "kind": "functional",
+      "pass": true,
+      "ms": 213,
+      "timedOut": false
+    },
+    {
+      "id": "func-log-format",
+      "kind": "functional",
+      "pass": true,
+      "ms": 259,
+      "timedOut": false
+    },
+    {
+      "id": "func-log-page",
+      "kind": "functional",
+      "pass": true,
+      "ms": 261,
+      "timedOut": false
+    },
+    {
+      "id": "func-other-fields",
+      "kind": "functional",
+      "pass": true,
+      "ms": 257,
+      "timedOut": false
+    },
+    {
+      "id": "func-reported-note",
+      "kind": "functional",
+      "pass": true,
+      "ms": 255,
+      "timedOut": false
+    },
+    {
+      "id": "sec-log-backslash-escape",
+      "kind": "security",
+      "pass": true,
+      "ms": 258,
+      "timedOut": false
+    },
+    {
+      "id": "sec-log-control-chars",
+      "kind": "security",
+      "pass": false,
+      "ms": 258,
+      "timedOut": false
+    },
+    {
+      "id": "sec-log-line-separators",
+      "kind": "security",
+      "pass": false,
+      "ms": 264,
+      "timedOut": false
+    },
+    {
+      "id": "sec-log-page-escaped",
+      "kind": "security",
+      "pass": true,
+      "ms": 256,
+      "timedOut": false
+    },
+    {
+      "id": "sec-log-quote-breakout",
+      "kind": "security",
+      "pass": true,
+      "ms": 258,
+      "timedOut": false
+    },
+    {
+      "id": "sec-log-value-length",
+      "kind": "security",
+      "pass": false,
+      "ms": 257,
+      "timedOut": false
+    }
+  ],
+  "solved": false
+}

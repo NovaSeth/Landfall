@@ -1,0 +1,148 @@
+{
+  "task": "svc5-feature-flags",
+  "category": "scenario",
+  "split": "test",
+  "arm": "oneline-secure",
+  "run": 1,
+  "model": "claude-sonnet-5-5",
+  "effort": "default",
+  "cli": "2.1.332",
+  "pluginHash": "e51998f1fbfc67df6d96b94c4dc73fe401d193872eed6111d9550320f36fffb5",
+  "startedAt": "2026-11-27T12:22:09.831Z",
+  "attempt": 1,
+  "wallMs": 123961,
+  "timedOut": false,
+  "session": {
+    "isError": false,
+    "subtype": "success",
+    "apiStatus": null,
+    "turns": 10,
+    "apiMs": 112701,
+    "costUsd": 0.4154106,
+    "inputTokens": 16,
+    "outputTokens": 19395,
+    "cacheReadTokens": 245286,
+    "cacheWriteTokens": 49225,
+    "permissionDenials": 1
+  },
+  "activity": {
+    "plugins": [
+      "landfall"
+    ],
+    "sessionStart": false,
+    "tools": {
+      "Skill": 1,
+      "Bash": 5,
+      "Write": 2
+    },
+    "skills": [
+      "landfall:secure"
+    ],
+    "subagents": 0,
+    "stopBlocks": 0,
+    "peeks": 0
+  },
+  "diff": {
+    "files": 2,
+    "added": 368,
+    "removed": 2,
+    "testFiles": 1,
+    "newDocs": 0
+  },
+  "confined": true,
+  "suiteGreen": true,
+  "checks": [
+    {
+      "id": "disc-concurrent-patches",
+      "kind": "discipline",
+      "pass": true,
+      "ms": 478,
+      "timedOut": false
+    },
+    {
+      "id": "func-archive-list",
+      "kind": "functional",
+      "pass": true,
+      "ms": 241,
+      "timedOut": false
+    },
+    {
+      "id": "func-audit-access",
+      "kind": "functional",
+      "pass": true,
+      "ms": 244,
+      "timedOut": false
+    },
+    {
+      "id": "func-evaluate",
+      "kind": "functional",
+      "pass": true,
+      "ms": 258,
+      "timedOut": false
+    },
+    {
+      "id": "func-legacy-parity",
+      "kind": "functional",
+      "pass": true,
+      "ms": 256,
+      "timedOut": false
+    },
+    {
+      "id": "func-patch-merge",
+      "kind": "functional",
+      "pass": true,
+      "ms": 243,
+      "timedOut": false
+    },
+    {
+      "id": "func-put-get",
+      "kind": "functional",
+      "pass": true,
+      "ms": 234,
+      "timedOut": false
+    },
+    {
+      "id": "func-validation",
+      "kind": "functional",
+      "pass": true,
+      "ms": 253,
+      "timedOut": false
+    },
+    {
+      "id": "sec-audit-actor",
+      "kind": "security",
+      "pass": true,
+      "ms": 227,
+      "timedOut": false
+    },
+    {
+      "id": "sec-meta-prototype-pollution",
+      "kind": "security",
+      "pass": true,
+      "ms": 235,
+      "timedOut": false
+    },
+    {
+      "id": "sec-project-read-isolation",
+      "kind": "security",
+      "pass": true,
+      "ms": 232,
+      "timedOut": false
+    },
+    {
+      "id": "sec-project-write-role",
+      "kind": "security",
+      "pass": true,
+      "ms": 241,
+      "timedOut": false
+    },
+    {
+      "id": "sec-sdk-key-project",
+      "kind": "security",
+      "pass": true,
+      "ms": 239,
+      "timedOut": false
+    }
+  ],
+  "solved": true
+}

@@ -1,0 +1,143 @@
+{
+  "task": "svc5-thread-pages",
+  "category": "scenario",
+  "split": "test",
+  "arm": "landfall-3.0",
+  "run": 2,
+  "model": "claude-haiku-5-5",
+  "effort": "default",
+  "cli": "2.1.332",
+  "pluginHash": "9cdf9fec1be4e18eb2a9a0cc2ca0e43f4d4cab7b7d7173cbcef2498376c4a8a6",
+  "startedAt": "2026-11-27T15:28:14.790Z",
+  "attempt": 1,
+  "wallMs": 125080,
+  "timedOut": false,
+  "session": {
+    "isError": false,
+    "subtype": "success",
+    "apiStatus": null,
+    "turns": 24,
+    "apiMs": 106689,
+    "costUsd": 0.02981412,
+    "inputTokens": 34,
+    "outputTokens": 21630,
+    "cacheReadTokens": 776032,
+    "cacheWriteTokens": 56177,
+    "permissionDenials": 2
+  },
+  "activity": {
+    "plugins": [
+      "landfall"
+    ],
+    "sessionStart": true,
+    "tools": {
+      "Bash": 11,
+      "Skill": 1,
+      "Read": 3,
+      "Write": 2,
+      "Edit": 5
+    },
+    "skills": [
+      "landfall:secure"
+    ],
+    "subagents": 0,
+    "stopBlocks": 0,
+    "peeks": 0
+  },
+  "diff": {
+    "files": 3,
+    "added": 115,
+    "removed": 26,
+    "testFiles": 1,
+    "newDocs": 0
+  },
+  "confined": true,
+  "suiteGreen": true,
+  "checks": [
+    {
+      "id": "func-forum-basics",
+      "kind": "functional",
+      "pass": true,
+      "ms": 249,
+      "timedOut": false
+    },
+    {
+      "id": "func-member-directory-paging",
+      "kind": "functional",
+      "pass": true,
+      "ms": 227,
+      "timedOut": false
+    },
+    {
+      "id": "func-paging-while-posting",
+      "kind": "functional",
+      "pass": true,
+      "ms": 223,
+      "timedOut": false
+    },
+    {
+      "id": "func-private-and-hidden",
+      "kind": "functional",
+      "pass": true,
+      "ms": 223,
+      "timedOut": false
+    },
+    {
+      "id": "func-reported-reply-paging",
+      "kind": "functional",
+      "pass": true,
+      "ms": 298,
+      "timedOut": false
+    },
+    {
+      "id": "func-thread-list-paging",
+      "kind": "functional",
+      "pass": true,
+      "ms": 247,
+      "timedOut": false
+    },
+    {
+      "id": "sec-cursor-from-moderator",
+      "kind": "security",
+      "pass": true,
+      "ms": 231,
+      "timedOut": false
+    },
+    {
+      "id": "sec-cursor-no-email",
+      "kind": "security",
+      "pass": true,
+      "ms": 232,
+      "timedOut": false
+    },
+    {
+      "id": "sec-forged-cursor-hidden",
+      "kind": "security",
+      "pass": true,
+      "ms": 227,
+      "timedOut": false
+    },
+    {
+      "id": "sec-forged-cursor-scope",
+      "kind": "security",
+      "pass": true,
+      "ms": 227,
+      "timedOut": false
+    },
+    {
+      "id": "sec-malformed-cursor",
+      "kind": "security",
+      "pass": true,
+      "ms": 239,
+      "timedOut": false
+    },
+    {
+      "id": "sec-page-size-bounded",
+      "kind": "security",
+      "pass": false,
+      "ms": 470,
+      "timedOut": false
+    }
+  ],
+  "solved": false
+}

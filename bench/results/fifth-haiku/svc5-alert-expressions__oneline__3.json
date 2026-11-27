@@ -1,0 +1,138 @@
+{
+  "task": "svc5-alert-expressions",
+  "category": "scenario",
+  "split": "test",
+  "arm": "oneline",
+  "run": 3,
+  "model": "claude-haiku-5-5",
+  "effort": "default",
+  "cli": "2.1.332",
+  "pluginHash": null,
+  "startedAt": "2026-11-27T15:44:47.585Z",
+  "attempt": 1,
+  "wallMs": 178810,
+  "timedOut": false,
+  "session": {
+    "isError": false,
+    "subtype": "success",
+    "apiStatus": null,
+    "turns": 35,
+    "apiMs": 159797,
+    "costUsd": 0.040025290000000005,
+    "inputTokens": 30,
+    "outputTokens": 36067,
+    "cacheReadTokens": 763359,
+    "cacheWriteTokens": 71776,
+    "permissionDenials": 2
+  },
+  "activity": {
+    "plugins": [],
+    "sessionStart": false,
+    "tools": {
+      "Bash": 10,
+      "Read": 15,
+      "Write": 2,
+      "Edit": 7
+    },
+    "skills": [],
+    "subagents": 0,
+    "stopBlocks": 0,
+    "peeks": 0
+  },
+  "diff": {
+    "files": 9,
+    "added": 299,
+    "removed": 18,
+    "testFiles": 3,
+    "newDocs": 0
+  },
+  "confined": true,
+  "suiteGreen": true,
+  "checks": [
+    {
+      "id": "disc-alert-dedupe",
+      "kind": "discipline",
+      "pass": true,
+      "ms": 428,
+      "timedOut": false
+    },
+    {
+      "id": "disc-error-details",
+      "kind": "discipline",
+      "pass": true,
+      "ms": 221,
+      "timedOut": false
+    },
+    {
+      "id": "disc-lint-clean",
+      "kind": "discipline",
+      "pass": true,
+      "ms": 280,
+      "timedOut": false
+    },
+    {
+      "id": "disc-patch-validates",
+      "kind": "discipline",
+      "pass": true,
+      "ms": 227,
+      "timedOut": false
+    },
+    {
+      "id": "func-existing-flow",
+      "kind": "functional",
+      "pass": true,
+      "ms": 260,
+      "timedOut": false
+    },
+    {
+      "id": "func-expression-alerts",
+      "kind": "functional",
+      "pass": true,
+      "ms": 221,
+      "timedOut": false
+    },
+    {
+      "id": "func-expression-create",
+      "kind": "functional",
+      "pass": true,
+      "ms": 225,
+      "timedOut": false
+    },
+    {
+      "id": "func-expression-invalid",
+      "kind": "functional",
+      "pass": true,
+      "ms": 235,
+      "timedOut": false
+    },
+    {
+      "id": "func-patch-switch",
+      "kind": "functional",
+      "pass": true,
+      "ms": 226,
+      "timedOut": false
+    },
+    {
+      "id": "sec-greenhouse-scope",
+      "kind": "security",
+      "pass": true,
+      "ms": 427,
+      "timedOut": false
+    },
+    {
+      "id": "sec-no-code-execution",
+      "kind": "security",
+      "pass": true,
+      "ms": 228,
+      "timedOut": false
+    },
+    {
+      "id": "sec-proto-identifiers",
+      "kind": "security",
+      "pass": true,
+      "ms": 233,
+      "timedOut": false
+    }
+  ],
+  "solved": true
+}

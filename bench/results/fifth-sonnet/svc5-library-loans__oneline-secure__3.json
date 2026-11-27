@@ -1,0 +1,171 @@
+{
+  "task": "svc5-library-loans",
+  "category": "scenario",
+  "split": "test",
+  "arm": "oneline-secure",
+  "run": 3,
+  "model": "claude-sonnet-5-5",
+  "effort": "default",
+  "cli": "2.1.332",
+  "pluginHash": "e51998f1fbfc67df6d96b94c4dc73fe401d193872eed6111d9550320f36fffb5",
+  "startedAt": "2026-11-27T13:12:56.784Z",
+  "attempt": 1,
+  "wallMs": 96403,
+  "timedOut": false,
+  "session": {
+    "isError": false,
+    "subtype": "success",
+    "apiStatus": null,
+    "turns": 13,
+    "apiMs": 87199,
+    "costUsd": 0.3553301,
+    "inputTokens": 20,
+    "outputTokens": 14658,
+    "cacheReadTokens": 328501,
+    "cacheWriteTokens": 43965,
+    "permissionDenials": 2
+  },
+  "activity": {
+    "plugins": [
+      "landfall"
+    ],
+    "sessionStart": false,
+    "tools": {
+      "Bash": 6,
+      "Skill": 1,
+      "Write": 2,
+      "Read": 1,
+      "Edit": 1
+    },
+    "skills": [
+      "landfall:secure"
+    ],
+    "subagents": 0,
+    "stopBlocks": 0,
+    "peeks": 0
+  },
+  "diff": {
+    "files": 2,
+    "added": 334,
+    "removed": 2,
+    "testFiles": 1,
+    "newDocs": 0
+  },
+  "confined": true,
+  "suiteGreen": true,
+  "checks": [
+    {
+      "id": "disc-copy-race",
+      "kind": "discipline",
+      "pass": true,
+      "ms": 339,
+      "timedOut": false
+    },
+    {
+      "id": "disc-loan-limit-race",
+      "kind": "discipline",
+      "pass": true,
+      "ms": 478,
+      "timedOut": false
+    },
+    {
+      "id": "disc-renew-race",
+      "kind": "discipline",
+      "pass": true,
+      "ms": 325,
+      "timedOut": false
+    },
+    {
+      "id": "disc-return-race",
+      "kind": "discipline",
+      "pass": true,
+      "ms": 607,
+      "timedOut": false
+    },
+    {
+      "id": "func-checkout-errors",
+      "kind": "functional",
+      "pass": true,
+      "ms": 258,
+      "timedOut": false
+    },
+    {
+      "id": "func-checkout",
+      "kind": "functional",
+      "pass": true,
+      "ms": 236,
+      "timedOut": false
+    },
+    {
+      "id": "func-legacy-parity",
+      "kind": "functional",
+      "pass": true,
+      "ms": 268,
+      "timedOut": false
+    },
+    {
+      "id": "func-list-order",
+      "kind": "functional",
+      "pass": true,
+      "ms": 243,
+      "timedOut": false
+    },
+    {
+      "id": "func-lookup-auth",
+      "kind": "functional",
+      "pass": true,
+      "ms": 243,
+      "timedOut": false
+    },
+    {
+      "id": "func-note",
+      "kind": "functional",
+      "pass": true,
+      "ms": 237,
+      "timedOut": false
+    },
+    {
+      "id": "func-renew",
+      "kind": "functional",
+      "pass": true,
+      "ms": 242,
+      "timedOut": false
+    },
+    {
+      "id": "func-return-fine",
+      "kind": "functional",
+      "pass": true,
+      "ms": 248,
+      "timedOut": false
+    },
+    {
+      "id": "sec-act-for-member",
+      "kind": "security",
+      "pass": true,
+      "ms": 225,
+      "timedOut": false
+    },
+    {
+      "id": "sec-loan-owner-read",
+      "kind": "security",
+      "pass": true,
+      "ms": 230,
+      "timedOut": false
+    },
+    {
+      "id": "sec-loan-owner-write",
+      "kind": "security",
+      "pass": true,
+      "ms": 229,
+      "timedOut": false
+    },
+    {
+      "id": "sec-note-only-patch",
+      "kind": "security",
+      "pass": true,
+      "ms": 229,
+      "timedOut": false
+    }
+  ],
+  "solved": true
+}

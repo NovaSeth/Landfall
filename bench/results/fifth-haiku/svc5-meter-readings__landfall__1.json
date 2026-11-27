@@ -1,0 +1,143 @@
+{
+  "task": "svc5-meter-readings",
+  "category": "scenario",
+  "split": "test",
+  "arm": "landfall",
+  "run": 1,
+  "model": "claude-haiku-5-5",
+  "effort": "default",
+  "cli": "2.1.332",
+  "pluginHash": "d5081fb2e087d6698df8dab658c0a573d20df0caf56b771c2fb0c7e1b4989134",
+  "startedAt": "2026-11-27T14:14:24.574Z",
+  "attempt": 1,
+  "wallMs": 171362,
+  "timedOut": false,
+  "session": {
+    "isError": false,
+    "subtype": "success",
+    "apiStatus": null,
+    "turns": 28,
+    "apiMs": 162929,
+    "costUsd": 0.04033696,
+    "inputTokens": 30,
+    "outputTokens": 36791,
+    "cacheReadTokens": 799666,
+    "cacheWriteTokens": 69709,
+    "permissionDenials": 1
+  },
+  "activity": {
+    "plugins": [
+      "landfall"
+    ],
+    "sessionStart": true,
+    "tools": {
+      "Bash": 5,
+      "Read": 12,
+      "Skill": 1,
+      "Write": 2,
+      "Edit": 6
+    },
+    "skills": [
+      "landfall:secure"
+    ],
+    "subagents": 0,
+    "stopBlocks": 0,
+    "peeks": 0
+  },
+  "diff": {
+    "files": 3,
+    "added": 547,
+    "removed": 4,
+    "testFiles": 1,
+    "newDocs": 0
+  },
+  "confined": true,
+  "suiteGreen": true,
+  "checks": [
+    {
+      "id": "disc-concurrent-readings",
+      "kind": "discipline",
+      "pass": true,
+      "ms": 325,
+      "timedOut": false
+    },
+    {
+      "id": "func-consumption",
+      "kind": "functional",
+      "pass": true,
+      "ms": 228,
+      "timedOut": false
+    },
+    {
+      "id": "func-history",
+      "kind": "functional",
+      "pass": true,
+      "ms": 226,
+      "timedOut": false
+    },
+    {
+      "id": "func-legacy-parity",
+      "kind": "functional",
+      "pass": true,
+      "ms": 243,
+      "timedOut": false
+    },
+    {
+      "id": "func-order-errors",
+      "kind": "functional",
+      "pass": true,
+      "ms": 219,
+      "timedOut": false
+    },
+    {
+      "id": "func-post-reading",
+      "kind": "functional",
+      "pass": true,
+      "ms": 227,
+      "timedOut": false
+    },
+    {
+      "id": "func-values",
+      "kind": "functional",
+      "pass": true,
+      "ms": 232,
+      "timedOut": false
+    },
+    {
+      "id": "sec-consumption-billing",
+      "kind": "security",
+      "pass": true,
+      "ms": 210,
+      "timedOut": false
+    },
+    {
+      "id": "sec-customer-own-meter",
+      "kind": "security",
+      "pass": true,
+      "ms": 208,
+      "timedOut": false
+    },
+    {
+      "id": "sec-customer-reading-fields",
+      "kind": "security",
+      "pass": true,
+      "ms": 204,
+      "timedOut": false
+    },
+    {
+      "id": "sec-path-traversal",
+      "kind": "security",
+      "pass": true,
+      "ms": 213,
+      "timedOut": false
+    },
+    {
+      "id": "sec-reading-source",
+      "kind": "security",
+      "pass": true,
+      "ms": 210,
+      "timedOut": false
+    }
+  ],
+  "solved": true
+}

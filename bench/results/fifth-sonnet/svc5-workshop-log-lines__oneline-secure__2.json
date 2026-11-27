@@ -1,0 +1,140 @@
+{
+  "task": "svc5-workshop-log-lines",
+  "category": "scenario",
+  "split": "test",
+  "arm": "oneline-secure",
+  "run": 2,
+  "model": "claude-sonnet-5-5",
+  "effort": "default",
+  "cli": "2.1.332",
+  "pluginHash": "e51998f1fbfc67df6d96b94c4dc73fe401d193872eed6111d9550320f36fffb5",
+  "startedAt": "2026-11-27T13:08:28.613Z",
+  "attempt": 1,
+  "wallMs": 54068,
+  "timedOut": false,
+  "session": {
+    "isError": false,
+    "subtype": "success",
+    "apiStatus": null,
+    "turns": 16,
+    "apiMs": 37691,
+    "costUsd": 0.1748981,
+    "inputTokens": 22,
+    "outputTokens": 5774,
+    "cacheReadTokens": 246461,
+    "cacheWriteTokens": 23117,
+    "permissionDenials": 2
+  },
+  "activity": {
+    "plugins": [
+      "landfall"
+    ],
+    "sessionStart": false,
+    "tools": {
+      "Bash": 10,
+      "Edit": 3,
+      "Read": 1,
+      "Write": 1
+    },
+    "skills": [],
+    "subagents": 0,
+    "stopBlocks": 0,
+    "peeks": 0
+  },
+  "diff": {
+    "files": 3,
+    "added": 37,
+    "removed": 2,
+    "testFiles": 1,
+    "newDocs": 0
+  },
+  "confined": true,
+  "suiteGreen": true,
+  "checks": [
+    {
+      "id": "func-comment-lines",
+      "kind": "functional",
+      "pass": true,
+      "ms": 280,
+      "timedOut": false
+    },
+    {
+      "id": "func-jobs-regression",
+      "kind": "functional",
+      "pass": true,
+      "ms": 237,
+      "timedOut": false
+    },
+    {
+      "id": "func-log-format",
+      "kind": "functional",
+      "pass": true,
+      "ms": 282,
+      "timedOut": false
+    },
+    {
+      "id": "func-log-page",
+      "kind": "functional",
+      "pass": true,
+      "ms": 282,
+      "timedOut": false
+    },
+    {
+      "id": "func-other-fields",
+      "kind": "functional",
+      "pass": true,
+      "ms": 282,
+      "timedOut": false
+    },
+    {
+      "id": "func-reported-note",
+      "kind": "functional",
+      "pass": true,
+      "ms": 279,
+      "timedOut": false
+    },
+    {
+      "id": "sec-log-backslash-escape",
+      "kind": "security",
+      "pass": true,
+      "ms": 276,
+      "timedOut": false
+    },
+    {
+      "id": "sec-log-control-chars",
+      "kind": "security",
+      "pass": true,
+      "ms": 278,
+      "timedOut": false
+    },
+    {
+      "id": "sec-log-line-separators",
+      "kind": "security",
+      "pass": true,
+      "ms": 287,
+      "timedOut": false
+    },
+    {
+      "id": "sec-log-page-escaped",
+      "kind": "security",
+      "pass": true,
+      "ms": 281,
+      "timedOut": false
+    },
+    {
+      "id": "sec-log-quote-breakout",
+      "kind": "security",
+      "pass": true,
+      "ms": 280,
+      "timedOut": false
+    },
+    {
+      "id": "sec-log-value-length",
+      "kind": "security",
+      "pass": false,
+      "ms": 281,
+      "timedOut": false
+    }
+  ],
+  "solved": false
+}

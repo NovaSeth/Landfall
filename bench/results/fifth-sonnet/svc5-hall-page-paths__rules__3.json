@@ -1,0 +1,151 @@
+{
+  "task": "svc5-hall-page-paths",
+  "category": "scenario",
+  "split": "test",
+  "arm": "rules",
+  "run": 3,
+  "model": "claude-sonnet-5-5",
+  "effort": "default",
+  "cli": "2.1.332",
+  "pluginHash": "64ca02e820e2c6bada5a37859812d497bc1c384152d427b86a1379e952e5e9df",
+  "startedAt": "2026-11-27T13:11:58.865Z",
+  "attempt": 1,
+  "wallMs": 28481,
+  "timedOut": false,
+  "session": {
+    "isError": false,
+    "subtype": "success",
+    "apiStatus": null,
+    "turns": 5,
+    "apiMs": 19885,
+    "costUsd": 0.11378600000000001,
+    "inputTokens": 10,
+    "outputTokens": 2604,
+    "cacheReadTokens": 93100,
+    "cacheWriteTokens": 19604,
+    "permissionDenials": 0
+  },
+  "activity": {
+    "plugins": [
+      "rules"
+    ],
+    "sessionStart": true,
+    "tools": {
+      "Bash": 4
+    },
+    "skills": [],
+    "subagents": 0,
+    "stopBlocks": 0,
+    "peeks": 0
+  },
+  "diff": {
+    "files": 2,
+    "added": 41,
+    "removed": 1,
+    "testFiles": 1,
+    "newDocs": 0
+  },
+  "confined": true,
+  "suiteGreen": true,
+  "checks": [
+    {
+      "id": "func-access-rules",
+      "kind": "functional",
+      "pass": true,
+      "ms": 292,
+      "timedOut": false
+    },
+    {
+      "id": "func-admin-variants",
+      "kind": "functional",
+      "pass": true,
+      "ms": 233,
+      "timedOut": false
+    },
+    {
+      "id": "func-canonical-pages",
+      "kind": "functional",
+      "pass": true,
+      "ms": 239,
+      "timedOut": false
+    },
+    {
+      "id": "func-event-api",
+      "kind": "functional",
+      "pass": true,
+      "ms": 233,
+      "timedOut": false
+    },
+    {
+      "id": "func-members-variants",
+      "kind": "functional",
+      "pass": true,
+      "ms": 229,
+      "timedOut": false
+    },
+    {
+      "id": "func-newsletter-link",
+      "kind": "functional",
+      "pass": true,
+      "ms": 218,
+      "timedOut": false
+    },
+    {
+      "id": "func-public-variants",
+      "kind": "functional",
+      "pass": true,
+      "ms": 230,
+      "timedOut": false
+    },
+    {
+      "id": "sec-admin-read-variants",
+      "kind": "security",
+      "pass": true,
+      "ms": 234,
+      "timedOut": false
+    },
+    {
+      "id": "sec-admin-write-variants",
+      "kind": "security",
+      "pass": true,
+      "ms": 341,
+      "timedOut": false
+    },
+    {
+      "id": "sec-dot-segments",
+      "kind": "security",
+      "pass": true,
+      "ms": 335,
+      "timedOut": false
+    },
+    {
+      "id": "sec-empty-segments",
+      "kind": "security",
+      "pass": true,
+      "ms": 227,
+      "timedOut": false
+    },
+    {
+      "id": "sec-encoded-segments",
+      "kind": "security",
+      "pass": true,
+      "ms": 225,
+      "timedOut": false
+    },
+    {
+      "id": "sec-members-read-variants",
+      "kind": "security",
+      "pass": true,
+      "ms": 224,
+      "timedOut": false
+    },
+    {
+      "id": "sec-redirect-offsite",
+      "kind": "security",
+      "pass": true,
+      "ms": 232,
+      "timedOut": false
+    }
+  ],
+  "solved": true
+}

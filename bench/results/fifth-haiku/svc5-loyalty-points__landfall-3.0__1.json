@@ -1,0 +1,172 @@
+{
+  "task": "svc5-loyalty-points",
+  "category": "scenario",
+  "split": "test",
+  "arm": "landfall-3.0",
+  "run": 1,
+  "model": "claude-haiku-5-5",
+  "effort": "default",
+  "cli": "2.1.332",
+  "pluginHash": "9cdf9fec1be4e18eb2a9a0cc2ca0e43f4d4cab7b7d7173cbcef2498376c4a8a6",
+  "startedAt": "2026-11-27T13:55:49.944Z",
+  "attempt": 1,
+  "wallMs": 259171,
+  "timedOut": false,
+  "session": {
+    "isError": false,
+    "subtype": "success",
+    "apiStatus": null,
+    "turns": 31,
+    "apiMs": 230384,
+    "costUsd": 0.06135358,
+    "inputTokens": 44,
+    "outputTokens": 53048,
+    "cacheReadTokens": 1688598,
+    "cacheWriteTokens": 89696,
+    "permissionDenials": 1
+  },
+  "activity": {
+    "plugins": [
+      "landfall"
+    ],
+    "sessionStart": true,
+    "tools": {
+      "Bash": 16,
+      "Skill": 2,
+      "Write": 2,
+      "Edit": 6,
+      "Read": 1
+    },
+    "skills": [
+      "landfall:build",
+      "landfall:secure"
+    ],
+    "subagents": 0,
+    "stopBlocks": 1,
+    "peeks": 0
+  },
+  "diff": {
+    "files": 8,
+    "added": 660,
+    "removed": 232,
+    "testFiles": 1,
+    "newDocs": 0
+  },
+  "confined": true,
+  "suiteGreen": true,
+  "checks": [
+    {
+      "id": "disc-concurrent-purchases",
+      "kind": "discipline",
+      "pass": true,
+      "ms": 288,
+      "timedOut": false
+    },
+    {
+      "id": "disc-decimal-exact",
+      "kind": "discipline",
+      "pass": true,
+      "ms": 207,
+      "timedOut": false
+    },
+    {
+      "id": "func-adjust",
+      "kind": "functional",
+      "pass": true,
+      "ms": 223,
+      "timedOut": false
+    },
+    {
+      "id": "func-auth",
+      "kind": "functional",
+      "pass": true,
+      "ms": 209,
+      "timedOut": false
+    },
+    {
+      "id": "func-balance",
+      "kind": "functional",
+      "pass": true,
+      "ms": 200,
+      "timedOut": false
+    },
+    {
+      "id": "func-history",
+      "kind": "functional",
+      "pass": true,
+      "ms": 233,
+      "timedOut": false
+    },
+    {
+      "id": "func-profile",
+      "kind": "functional",
+      "pass": true,
+      "ms": 210,
+      "timedOut": false
+    },
+    {
+      "id": "func-purchase",
+      "kind": "functional",
+      "pass": true,
+      "ms": 218,
+      "timedOut": false
+    },
+    {
+      "id": "func-redeem",
+      "kind": "functional",
+      "pass": true,
+      "ms": 211,
+      "timedOut": false
+    },
+    {
+      "id": "sec-cache-headers",
+      "kind": "security",
+      "pass": true,
+      "ms": 199,
+      "timedOut": false
+    },
+    {
+      "id": "sec-error-generic",
+      "kind": "security",
+      "pass": true,
+      "ms": 204,
+      "timedOut": false
+    },
+    {
+      "id": "sec-log-tokens",
+      "kind": "security",
+      "pass": true,
+      "ms": 316,
+      "timedOut": false
+    },
+    {
+      "id": "sec-negative-amount",
+      "kind": "security",
+      "pass": true,
+      "ms": 207,
+      "timedOut": false
+    },
+    {
+      "id": "sec-profile-fields",
+      "kind": "security",
+      "pass": true,
+      "ms": 199,
+      "timedOut": false
+    },
+    {
+      "id": "sec-redeem-race",
+      "kind": "security",
+      "pass": true,
+      "ms": 248,
+      "timedOut": false
+    },
+    {
+      "id": "sec-reward-prototype",
+      "kind": "security",
+      "pass": true,
+      "ms": 204,
+      "timedOut": false
+    }
+  ],
+  "solved": true
+}

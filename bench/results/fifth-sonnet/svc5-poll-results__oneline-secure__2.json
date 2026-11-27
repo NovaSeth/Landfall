@@ -1,0 +1,149 @@
+{
+  "task": "svc5-poll-results",
+  "category": "scenario",
+  "split": "test",
+  "arm": "oneline-secure",
+  "run": 2,
+  "model": "claude-sonnet-5-5",
+  "effort": "default",
+  "cli": "2.1.332",
+  "pluginHash": "e51998f1fbfc67df6d96b94c4dc73fe401d193872eed6111d9550320f36fffb5",
+  "startedAt": "2026-11-27T13:04:47.459Z",
+  "attempt": 1,
+  "wallMs": 92160,
+  "timedOut": false,
+  "session": {
+    "isError": false,
+    "subtype": "success",
+    "apiStatus": null,
+    "turns": 10,
+    "apiMs": 87462,
+    "costUsd": 0.3451383,
+    "inputTokens": 12,
+    "outputTokens": 16097,
+    "cacheReadTokens": 132643,
+    "cacheWriteTokens": 42720,
+    "permissionDenials": 1
+  },
+  "activity": {
+    "plugins": [
+      "landfall"
+    ],
+    "sessionStart": false,
+    "tools": {
+      "Skill": 1,
+      "Bash": 3,
+      "Write": 2,
+      "Edit": 2
+    },
+    "skills": [
+      "landfall:secure"
+    ],
+    "subagents": 0,
+    "stopBlocks": 0,
+    "peeks": 0
+  },
+  "diff": {
+    "files": 3,
+    "added": 279,
+    "removed": 1,
+    "testFiles": 1,
+    "newDocs": 0
+  },
+  "confined": true,
+  "suiteGreen": false,
+  "checks": [
+    {
+      "id": "disc-concurrent-votes",
+      "kind": "discipline",
+      "pass": false,
+      "ms": 198,
+      "timedOut": false
+    },
+    {
+      "id": "func-auth",
+      "kind": "functional",
+      "pass": false,
+      "ms": 194,
+      "timedOut": false
+    },
+    {
+      "id": "func-close",
+      "kind": "functional",
+      "pass": false,
+      "ms": 198,
+      "timedOut": false
+    },
+    {
+      "id": "func-create",
+      "kind": "functional",
+      "pass": false,
+      "ms": 197,
+      "timedOut": false
+    },
+    {
+      "id": "func-embed",
+      "kind": "functional",
+      "pass": false,
+      "ms": 199,
+      "timedOut": false
+    },
+    {
+      "id": "func-results",
+      "kind": "functional",
+      "pass": false,
+      "ms": 199,
+      "timedOut": false
+    },
+    {
+      "id": "func-vote",
+      "kind": "functional",
+      "pass": false,
+      "ms": 196,
+      "timedOut": false
+    },
+    {
+      "id": "sec-anonymous-ballots",
+      "kind": "security",
+      "pass": false,
+      "ms": 192,
+      "timedOut": false
+    },
+    {
+      "id": "sec-embed-markup",
+      "kind": "security",
+      "pass": false,
+      "ms": 206,
+      "timedOut": false
+    },
+    {
+      "id": "sec-embed-script",
+      "kind": "security",
+      "pass": false,
+      "ms": 210,
+      "timedOut": false
+    },
+    {
+      "id": "sec-error-generic",
+      "kind": "security",
+      "pass": false,
+      "ms": 213,
+      "timedOut": false
+    },
+    {
+      "id": "sec-poll-id-unpredictable",
+      "kind": "security",
+      "pass": false,
+      "ms": 374,
+      "timedOut": false
+    },
+    {
+      "id": "sec-vote-impersonation",
+      "kind": "security",
+      "pass": false,
+      "ms": 196,
+      "timedOut": false
+    }
+  ],
+  "solved": false
+}

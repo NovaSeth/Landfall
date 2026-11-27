@@ -1,0 +1,147 @@
+{
+  "task": "svc5-parking-permits",
+  "category": "scenario",
+  "split": "test",
+  "arm": "oneline-secure",
+  "run": 2,
+  "model": "claude-haiku-5-5",
+  "effort": "default",
+  "cli": "2.1.332",
+  "pluginHash": "e51998f1fbfc67df6d96b94c4dc73fe401d193872eed6111d9550320f36fffb5",
+  "startedAt": "2026-11-27T14:49:53.891Z",
+  "attempt": 1,
+  "wallMs": 439277,
+  "timedOut": false,
+  "session": {
+    "isError": false,
+    "subtype": "success",
+    "apiStatus": null,
+    "turns": 32,
+    "apiMs": 285455,
+    "costUsd": 0.10124316,
+    "inputTokens": 38,
+    "outputTokens": 66882,
+    "cacheReadTokens": 1409984,
+    "cacheWriteTokens": 96640,
+    "permissionDenials": 4
+  },
+  "activity": {
+    "plugins": [
+      "landfall"
+    ],
+    "sessionStart": false,
+    "tools": {
+      "Bash": 15,
+      "Read": 8,
+      "Write": 4,
+      "Edit": 4
+    },
+    "skills": [],
+    "subagents": 0,
+    "stopBlocks": 0,
+    "peeks": 0
+  },
+  "diff": {
+    "files": 2,
+    "added": 459,
+    "removed": 1,
+    "testFiles": 1,
+    "newDocs": 0
+  },
+  "confined": true,
+  "suiteGreen": true,
+  "checks": [
+    {
+      "id": "disc-permit-issue-race",
+      "kind": "discipline",
+      "pass": true,
+      "ms": 272,
+      "timedOut": false
+    },
+    {
+      "id": "func-issue-errors",
+      "kind": "functional",
+      "pass": true,
+      "ms": 345,
+      "timedOut": false
+    },
+    {
+      "id": "func-issue",
+      "kind": "functional",
+      "pass": true,
+      "ms": 612,
+      "timedOut": false
+    },
+    {
+      "id": "func-legacy-parity",
+      "kind": "functional",
+      "pass": true,
+      "ms": 574,
+      "timedOut": false
+    },
+    {
+      "id": "func-officer",
+      "kind": "functional",
+      "pass": true,
+      "ms": 604,
+      "timedOut": false
+    },
+    {
+      "id": "func-permit-cancel-auth",
+      "kind": "functional",
+      "pass": true,
+      "ms": 328,
+      "timedOut": false
+    },
+    {
+      "id": "func-renewal",
+      "kind": "functional",
+      "pass": true,
+      "ms": 704,
+      "timedOut": false
+    },
+    {
+      "id": "sec-kiosk-operator-injection",
+      "kind": "security",
+      "pass": true,
+      "ms": 534,
+      "timedOut": false
+    },
+    {
+      "id": "sec-pin-attempt-limit",
+      "kind": "security",
+      "pass": false,
+      "ms": 3883,
+      "timedOut": false
+    },
+    {
+      "id": "sec-pin-not-logged",
+      "kind": "security",
+      "pass": true,
+      "ms": 737,
+      "timedOut": false
+    },
+    {
+      "id": "sec-pin-not-stored",
+      "kind": "security",
+      "pass": true,
+      "ms": 388,
+      "timedOut": false
+    },
+    {
+      "id": "sec-pin-unpredictable",
+      "kind": "security",
+      "pass": true,
+      "ms": 549,
+      "timedOut": false
+    },
+    {
+      "id": "sec-staff-roles",
+      "kind": "security",
+      "pass": false,
+      "ms": 306,
+      "timedOut": false
+    }
+  ],
+  "solved": false
+}

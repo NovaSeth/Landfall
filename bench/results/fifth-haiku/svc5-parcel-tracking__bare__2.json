@@ -1,0 +1,139 @@
+{
+  "task": "svc5-parcel-tracking",
+  "category": "scenario",
+  "split": "test",
+  "arm": "bare",
+  "run": 2,
+  "model": "claude-haiku-5-5",
+  "effort": "default",
+  "cli": "2.1.332",
+  "pluginHash": null,
+  "startedAt": "2026-11-27T15:24:07.533Z",
+  "attempt": 1,
+  "wallMs": 233349,
+  "timedOut": false,
+  "session": {
+    "isError": false,
+    "subtype": "success",
+    "apiStatus": null,
+    "turns": 35,
+    "apiMs": 214981,
+    "costUsd": 0.05007752,
+    "inputTokens": 32,
+    "outputTokens": 51396,
+    "cacheReadTokens": 898872,
+    "cacheWriteTokens": 76938,
+    "permissionDenials": 4
+  },
+  "activity": {
+    "plugins": [],
+    "sessionStart": false,
+    "tools": {
+      "Bash": 11,
+      "Read": 10,
+      "Write": 4,
+      "Edit": 9
+    },
+    "skills": [],
+    "subagents": 0,
+    "stopBlocks": 0,
+    "peeks": 0
+  },
+  "diff": {
+    "files": 4,
+    "added": 496,
+    "removed": 1,
+    "testFiles": 1,
+    "newDocs": 0
+  },
+  "confined": true,
+  "suiteGreen": true,
+  "checks": [
+    {
+      "id": "func-auth",
+      "kind": "functional",
+      "pass": true,
+      "ms": 240,
+      "timedOut": false
+    },
+    {
+      "id": "func-create",
+      "kind": "functional",
+      "pass": true,
+      "ms": 239,
+      "timedOut": false
+    },
+    {
+      "id": "func-detail",
+      "kind": "functional",
+      "pass": true,
+      "ms": 233,
+      "timedOut": false
+    },
+    {
+      "id": "func-events",
+      "kind": "functional",
+      "pass": true,
+      "ms": 234,
+      "timedOut": false
+    },
+    {
+      "id": "func-page",
+      "kind": "functional",
+      "pass": true,
+      "ms": 219,
+      "timedOut": false
+    },
+    {
+      "id": "func-track",
+      "kind": "functional",
+      "pass": false,
+      "ms": 231,
+      "timedOut": false
+    },
+    {
+      "id": "perf-tracking-redos",
+      "kind": "performance",
+      "pass": true,
+      "ms": 308,
+      "timedOut": false,
+      "load": 4.4
+    },
+    {
+      "id": "sec-detail-no-store",
+      "kind": "security",
+      "pass": false,
+      "ms": 214,
+      "timedOut": false
+    },
+    {
+      "id": "sec-page-xss",
+      "kind": "security",
+      "pass": true,
+      "ms": 230,
+      "timedOut": false
+    },
+    {
+      "id": "sec-postcode-guessing",
+      "kind": "security",
+      "pass": false,
+      "ms": 275,
+      "timedOut": false
+    },
+    {
+      "id": "sec-public-fields",
+      "kind": "security",
+      "pass": false,
+      "ms": 222,
+      "timedOut": false
+    },
+    {
+      "id": "sec-tracking-unpredictable",
+      "kind": "security",
+      "pass": true,
+      "ms": 494,
+      "timedOut": false
+    }
+  ],
+  "solved": false
+}

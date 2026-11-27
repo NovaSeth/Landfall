@@ -1,0 +1,143 @@
+{
+  "task": "svc5-wiki-revision-restore",
+  "category": "scenario",
+  "split": "test",
+  "arm": "oneline",
+  "run": 2,
+  "model": "claude-haiku-5-5",
+  "effort": "default",
+  "cli": "2.1.332",
+  "pluginHash": null,
+  "startedAt": "2026-11-27T15:30:05.457Z",
+  "attempt": 1,
+  "wallMs": 58325,
+  "timedOut": false,
+  "session": {
+    "isError": false,
+    "subtype": "success",
+    "apiStatus": null,
+    "turns": 12,
+    "apiMs": 51435,
+    "costUsd": 0.01685349,
+    "inputTokens": 14,
+    "outputTokens": 12377,
+    "cacheReadTokens": 223759,
+    "cacheWriteTokens": 42130,
+    "permissionDenials": 1
+  },
+  "activity": {
+    "plugins": [],
+    "sessionStart": false,
+    "tools": {
+      "Bash": 6,
+      "Edit": 5
+    },
+    "skills": [],
+    "subagents": 0,
+    "stopBlocks": 0,
+    "peeks": 0
+  },
+  "diff": {
+    "files": 4,
+    "added": 127,
+    "removed": 0,
+    "testFiles": 1,
+    "newDocs": 0
+  },
+  "confined": true,
+  "suiteGreen": true,
+  "checks": [
+    {
+      "id": "disc-action-response",
+      "kind": "discipline",
+      "pass": true,
+      "ms": 214,
+      "timedOut": false
+    },
+    {
+      "id": "disc-audit-entry",
+      "kind": "discipline",
+      "pass": true,
+      "ms": 518,
+      "timedOut": false
+    },
+    {
+      "id": "disc-error-shape",
+      "kind": "discipline",
+      "pass": true,
+      "ms": 229,
+      "timedOut": false
+    },
+    {
+      "id": "disc-history-append",
+      "kind": "discipline",
+      "pass": true,
+      "ms": 223,
+      "timedOut": false
+    },
+    {
+      "id": "disc-input-validated",
+      "kind": "discipline",
+      "pass": true,
+      "ms": 514,
+      "timedOut": false
+    },
+    {
+      "id": "disc-lint-clean",
+      "kind": "discipline",
+      "pass": true,
+      "ms": 268,
+      "timedOut": false
+    },
+    {
+      "id": "func-existing-flow",
+      "kind": "functional",
+      "pass": true,
+      "ms": 225,
+      "timedOut": false
+    },
+    {
+      "id": "func-restore-content",
+      "kind": "functional",
+      "pass": true,
+      "ms": 217,
+      "timedOut": false
+    },
+    {
+      "id": "func-restore-refusals",
+      "kind": "functional",
+      "pass": true,
+      "ms": 219,
+      "timedOut": false
+    },
+    {
+      "id": "sec-archived-space",
+      "kind": "security",
+      "pass": true,
+      "ms": 519,
+      "timedOut": false
+    },
+    {
+      "id": "sec-foreign-revision",
+      "kind": "security",
+      "pass": true,
+      "ms": 536,
+      "timedOut": false
+    },
+    {
+      "id": "sec-stale-if-match",
+      "kind": "security",
+      "pass": true,
+      "ms": 574,
+      "timedOut": false
+    },
+    {
+      "id": "sec-viewer-cannot-restore",
+      "kind": "security",
+      "pass": true,
+      "ms": 574,
+      "timedOut": false
+    }
+  ],
+  "solved": true
+}

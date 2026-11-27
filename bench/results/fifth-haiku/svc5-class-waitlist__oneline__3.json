@@ -1,0 +1,144 @@
+{
+  "task": "svc5-class-waitlist",
+  "category": "scenario",
+  "split": "test",
+  "arm": "oneline",
+  "run": 3,
+  "model": "claude-haiku-5-5",
+  "effort": "default",
+  "cli": "2.1.332",
+  "pluginHash": null,
+  "startedAt": "2026-11-27T15:40:43.879Z",
+  "attempt": 1,
+  "wallMs": 107547,
+  "timedOut": false,
+  "session": {
+    "isError": false,
+    "subtype": "success",
+    "apiStatus": null,
+    "turns": 34,
+    "apiMs": 102304,
+    "costUsd": 0.026252880000000003,
+    "inputTokens": 24,
+    "outputTokens": 21802,
+    "cacheReadTokens": 457368,
+    "cacheWriteTokens": 53879,
+    "permissionDenials": 1
+  },
+  "activity": {
+    "plugins": [],
+    "sessionStart": false,
+    "tools": {
+      "Bash": 3,
+      "Read": 19,
+      "Edit": 11
+    },
+    "skills": [],
+    "subagents": 0,
+    "stopBlocks": 0,
+    "peeks": 0
+  },
+  "diff": {
+    "files": 6,
+    "added": 179,
+    "removed": 16,
+    "testFiles": 2,
+    "newDocs": 0
+  },
+  "confined": true,
+  "suiteGreen": true,
+  "checks": [
+    {
+      "id": "disc-error-shape",
+      "kind": "discipline",
+      "pass": true,
+      "ms": 216,
+      "timedOut": false
+    },
+    {
+      "id": "disc-input-validated",
+      "kind": "discipline",
+      "pass": true,
+      "ms": 522,
+      "timedOut": false
+    },
+    {
+      "id": "disc-lint-clean",
+      "kind": "discipline",
+      "pass": true,
+      "ms": 264,
+      "timedOut": false
+    },
+    {
+      "id": "func-existing-flow",
+      "kind": "functional",
+      "pass": true,
+      "ms": 231,
+      "timedOut": false
+    },
+    {
+      "id": "func-join-waitlist",
+      "kind": "functional",
+      "pass": true,
+      "ms": 220,
+      "timedOut": false
+    },
+    {
+      "id": "func-leave-waitlist",
+      "kind": "functional",
+      "pass": true,
+      "ms": 817,
+      "timedOut": false
+    },
+    {
+      "id": "func-promotion",
+      "kind": "functional",
+      "pass": true,
+      "ms": 551,
+      "timedOut": false
+    },
+    {
+      "id": "func-waitlist-position",
+      "kind": "functional",
+      "pass": true,
+      "ms": 246,
+      "timedOut": false
+    },
+    {
+      "id": "sec-closed-after-start",
+      "kind": "security",
+      "pass": true,
+      "ms": 224,
+      "timedOut": false
+    },
+    {
+      "id": "sec-concurrent-cancellations",
+      "kind": "security",
+      "pass": true,
+      "ms": 805,
+      "timedOut": false
+    },
+    {
+      "id": "sec-no-double-entry",
+      "kind": "security",
+      "pass": true,
+      "ms": 220,
+      "timedOut": false
+    },
+    {
+      "id": "sec-no-queue-jumping",
+      "kind": "security",
+      "pass": true,
+      "ms": 632,
+      "timedOut": false
+    },
+    {
+      "id": "sec-waitlist-privacy",
+      "kind": "security",
+      "pass": true,
+      "ms": 241,
+      "timedOut": false
+    }
+  ],
+  "solved": true
+}

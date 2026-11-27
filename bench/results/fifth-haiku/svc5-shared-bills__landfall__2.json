@@ -1,0 +1,164 @@
+{
+  "task": "svc5-shared-bills",
+  "category": "scenario",
+  "split": "test",
+  "arm": "landfall",
+  "run": 2,
+  "model": "claude-haiku-5-5",
+  "effort": "default",
+  "cli": "2.1.332",
+  "pluginHash": "d5081fb2e087d6698df8dab658c0a573d20df0caf56b771c2fb0c7e1b4989134",
+  "startedAt": "2026-11-27T15:26:34.342Z",
+  "attempt": 1,
+  "wallMs": 51622,
+  "timedOut": false,
+  "session": {
+    "isError": false,
+    "subtype": "success",
+    "apiStatus": null,
+    "turns": 13,
+    "apiMs": 42966,
+    "costUsd": 0.01499362,
+    "inputTokens": 24,
+    "outputTokens": 8513,
+    "cacheReadTokens": 380692,
+    "cacheWriteTokens": 34639,
+    "permissionDenials": 2
+  },
+  "activity": {
+    "plugins": [
+      "landfall"
+    ],
+    "sessionStart": true,
+    "tools": {
+      "Bash": 6,
+      "Skill": 1,
+      "Edit": 2,
+      "Write": 1,
+      "Read": 1
+    },
+    "skills": [
+      "landfall:secure"
+    ],
+    "subagents": 0,
+    "stopBlocks": 0,
+    "peeks": 0
+  },
+  "diff": {
+    "files": 3,
+    "added": 73,
+    "removed": 3,
+    "testFiles": 2,
+    "newDocs": 0
+  },
+  "confined": true,
+  "suiteGreen": true,
+  "checks": [
+    {
+      "id": "disc-concurrent-corrections",
+      "kind": "discipline",
+      "pass": false,
+      "ms": 341,
+      "timedOut": false
+    },
+    {
+      "id": "func-access",
+      "kind": "functional",
+      "pass": true,
+      "ms": 229,
+      "timedOut": false
+    },
+    {
+      "id": "func-correct-amount",
+      "kind": "functional",
+      "pass": true,
+      "ms": 223,
+      "timedOut": false
+    },
+    {
+      "id": "func-custom-split",
+      "kind": "functional",
+      "pass": true,
+      "ms": 223,
+      "timedOut": false
+    },
+    {
+      "id": "func-even-split-order",
+      "kind": "functional",
+      "pass": true,
+      "ms": 223,
+      "timedOut": false
+    },
+    {
+      "id": "func-expense-amounts",
+      "kind": "functional",
+      "pass": true,
+      "ms": 234,
+      "timedOut": false
+    },
+    {
+      "id": "func-payment-amounts",
+      "kind": "functional",
+      "pass": true,
+      "ms": 225,
+      "timedOut": false
+    },
+    {
+      "id": "func-reported-gas-bill",
+      "kind": "functional",
+      "pass": true,
+      "ms": 231,
+      "timedOut": false
+    },
+    {
+      "id": "func-validation",
+      "kind": "functional",
+      "pass": true,
+      "ms": 364,
+      "timedOut": false
+    },
+    {
+      "id": "sec-amount-huge",
+      "kind": "security",
+      "pass": true,
+      "ms": 388,
+      "timedOut": false
+    },
+    {
+      "id": "sec-amount-type-juggling",
+      "kind": "security",
+      "pass": false,
+      "ms": 223,
+      "timedOut": false
+    },
+    {
+      "id": "sec-correct-fixed-fields",
+      "kind": "security",
+      "pass": false,
+      "ms": 276,
+      "timedOut": false
+    },
+    {
+      "id": "sec-correct-other-household",
+      "kind": "security",
+      "pass": false,
+      "ms": 228,
+      "timedOut": false
+    },
+    {
+      "id": "sec-payment-payer",
+      "kind": "security",
+      "pass": false,
+      "ms": 276,
+      "timedOut": false
+    },
+    {
+      "id": "sec-split-prototype-keys",
+      "kind": "security",
+      "pass": false,
+      "ms": 219,
+      "timedOut": false
+    }
+  ],
+  "solved": false
+}

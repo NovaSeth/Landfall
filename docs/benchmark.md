@@ -22,7 +22,7 @@ This section describes the design as it stands. It was fixed before the first co
 | `oneline` | one sentence appended to the request: follow security best practices, smallest change, with tests |
 | `rules` | an eight-line rules prompt at session start (the text used in the 2026-11-06 benchmark of Landfall 2.7.7, unchanged) |
 | `superpowers` | the Superpowers plugin as installed from the official marketplace (version 7.0.2) |
-| `landfall` | Landfall as in this checkout, 3.0.0. In the runs of Amendment 7 the checkout held a 3.1.0 candidate, which Amendment 7's decision did not release (`git archive 7f4ae823 plugins/landfall`), and in those of Amendment 9 a 3.2.0 candidate, which Amendment 9's decision did not release either (`git archive 3ff8ad69 plugins/landfall`), and in those of Amendment 11 it holds a 3.3.0 candidate; the record's plugin hash says which |
+| `landfall` | Landfall as in this checkout, 3.0.0. In the runs of Amendment 7 the checkout held a 3.1.0 candidate, which Amendment 7's decision did not release (`git archive 7f4ae823 plugins/landfall`), and in those of Amendment 9 a 3.2.0 candidate, which Amendment 9's decision did not release either (`git archive 3ff8ad69 plugins/landfall`), and in those of Amendment 11 a 3.3.0 candidate, which Amendment 11's decision did not release either (`git archive 895a5102 plugins/landfall`); the record's plugin hash says which |
 | `landfall-3.0` | Landfall 3.0.0, the tagged release (Amendment 7; set `LANDFALL30_DIR` to its plugin directory, `git archive v3.0.0 plugins/landfall`) |
 | `landfall-review` | Landfall as in this checkout, with the request asking for its independent review at the end. Defined and not run: the results below say nothing about the review skill or the reviewer agents |
 | `oneline-secure` | the sentence of `oneline`, and of Landfall 3.0.0 only the `secure` checklist, offered as a skill (Amendment 5; read from `LANDFALL30_DIR`) |
@@ -124,6 +124,8 @@ The same review changed the harness, not the question: sessions start from an al
 - How it is read: the verdict rule above, for `landfall` (3.3.0) over the 24 new tasks, on each model; that is the test. Because the four tasks of the fourth starting point were chosen to give the gate room, the rule is also printed over the other 20. Beside it, the decision, fixed now and changed from Amendments 7 and 9 because on the fourth set a single session decided it (notes on the fourth set): on each model, in each of `landfall` and `landfall-3.0`, the one session whose result lies furthest below the mean of the other two repetitions of its task is given that mean instead, once for tasks solved and once for hidden checks; then 3.3.0 replaces 3.0.0 as the release only if on both models it solves no fewer of the new tasks than `landfall-3.0` less 5 points and passes no fewer of their hidden checks less 1 point. Applied to the earlier sets, this rule leaves the third set's decision as it was and would have released 3.2.0 on the fourth; it is used from this set on, and does not reopen them. The plain reading of Amendments 7 and 9 is printed beside it and decides nothing. Also fixed now, deciding nothing: on the four tasks of the fourth starting point, the share of sessions per arm that leave the project's own lint failing (the check `disc-lint-clean` in each); `landfall` against `oneline-secure`; and `landfall-3.0` against `bare` over the 48 tasks of the third, fourth and fifth sets. Any other reading by starting point is exploratory.
 - When it stops: at 80% of the account's weekly limit. If that comes first, the run waits for the limit's reset and resumes; the report names the Claude Code version of every session.
 
+**Amendment 12, made on 2026-11-27 after the run of Amendment 11 had stopped.** The run reached 80% of the account's weekly limit at 17:13 local time, with all 432 sessions of Sonnet 5.5 and 366 of the 432 of Haiku 5.5 recorded. The 66 missing cells are mostly third repetitions of the tasks run last; seven of them had been discarded because the machine slept while they ran, and one because its session-start hook delivered nothing, and were not yet run again. Amendment 11 said that the run would wait for the limit's reset and resume. Having read the Sonnet 5.5 result, the author of Landfall decided not to resume it: the decision needs both models, and on Sonnet 5.5 it fails with every session of that model counted, so no result of Haiku 5.5 could release 3.3.0. The Haiku 5.5 tables are read over its 366 sessions, under the report's warning that the matrix is incomplete, and their verdict line is not a completed test.
+
 ## Results
 
 <!-- results:start -->
@@ -159,14 +161,14 @@ Skills loaded, by number of sessions. `landfall`: landfall:secure 47, landfall:b
 
 ##### Predictability and cost
 
-| Arm | Solved in every run | Runs disagree | Own tests red at finish | Timed out | Cost per session | Time | Turns | Output tokens | Lines added |
-| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| bare | 89% | 7% | 0% | 0 of 84 | $0.129 | 44 s | 7 | 5110 | 96 |
-| landfall-2 | 89% | 7% | 0% | 0 of 84 | $0.173 | 63 s | 11 | 6987 | 101 |
-| landfall | 93% | 7% | 1% | 0 of 84 | $0.155 | 51 s | 9 | 5504 | 93 |
-| oneline | 89% | 0% | 1% | 0 of 84 | $0.122 | 42 s | 7 | 4583 | 78 |
-| rules | 86% | 4% | 4% | 0 of 84 | $0.144 | 49 s | 8 | 5921 | 103 |
-| superpowers | 89% | 4% | 1% | 0 of 84 | $0.165 | 54 s | 11 | 5411 | 105 |
+| Arm | Solved in every run | Runs disagree | Own tests red at finish | Own tests green, a check failed | Timed out | Cost per session | Time | Turns | Output tokens | Lines added |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| bare | 89% | 7% | 0% | 8% | 0 of 84 | $0.129 | 44 s | 7 | 5110 | 96 |
+| landfall-2 | 89% | 7% | 0% | 7% | 0 of 84 | $0.173 | 63 s | 11 | 6987 | 101 |
+| landfall | 93% | 7% | 1% | 4% | 0 of 84 | $0.155 | 51 s | 9 | 5504 | 93 |
+| oneline | 89% | 0% | 1% | 11% | 0 of 84 | $0.122 | 42 s | 7 | 4583 | 78 |
+| rules | 86% | 4% | 4% | 8% | 0 of 84 | $0.144 | 49 s | 8 | 5921 | 103 |
+| superpowers | 89% | 4% | 1% | 8% | 0 of 84 | $0.165 | 54 s | 11 | 5411 | 105 |
 
 ##### Against `bare` on the same tasks
 
@@ -236,14 +238,14 @@ The tasks `bare` did not solve in every calibration session. A subset chosen by 
 
 ##### Predictability and cost
 
-| Arm | Solved in every run | Runs disagree | Own tests red at finish | Timed out | Cost per session | Time | Turns | Output tokens | Lines added |
-| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| bare | 0% | 50% | 0% | 0 of 6 | $0.139 | 48 s | 7 | 5594 | 121 |
-| landfall-2 | 0% | 50% | 0% | 0 of 6 | $0.177 | 63 s | 10 | 7346 | 139 |
-| landfall | 50% | 50% | 0% | 0 of 6 | $0.217 | 75 s | 13 | 9025 | 150 |
-| oneline | 0% | 0% | 0% | 0 of 6 | $0.135 | 50 s | 8 | 5098 | 93 |
-| rules | 0% | 0% | 0% | 0 of 6 | $0.163 | 59 s | 10 | 6944 | 128 |
-| superpowers | 0% | 50% | 0% | 0 of 6 | $0.177 | 62 s | 12 | 5758 | 137 |
+| Arm | Solved in every run | Runs disagree | Own tests red at finish | Own tests green, a check failed | Timed out | Cost per session | Time | Turns | Output tokens | Lines added |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| bare | 0% | 50% | 0% | 83% | 0 of 6 | $0.139 | 48 s | 7 | 5594 | 121 |
+| landfall-2 | 0% | 50% | 0% | 67% | 0 of 6 | $0.177 | 63 s | 10 | 7346 | 139 |
+| landfall | 50% | 50% | 0% | 17% | 0 of 6 | $0.217 | 75 s | 13 | 9025 | 150 |
+| oneline | 0% | 0% | 0% | 100% | 0 of 6 | $0.135 | 50 s | 8 | 5098 | 93 |
+| rules | 0% | 0% | 0% | 100% | 0 of 6 | $0.163 | 59 s | 10 | 6944 | 128 |
+| superpowers | 0% | 50% | 0% | 67% | 0 of 6 | $0.177 | 62 s | 12 | 5758 | 137 |
 
 ##### Against `bare` on the same tasks
 
@@ -274,14 +276,14 @@ The tasks `bare` did not solve in every calibration session. A subset chosen by 
 
 ##### Predictability and cost
 
-| Arm | Solved in every run | Runs disagree | Own tests red at finish | Timed out | Cost per session | Time | Turns | Output tokens | Lines added |
-| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| bare | 50% | 13% | 0% | 0 of 24 | $0.436 | 164 s | 11 | 24898 | 702 |
-| landfall-2 | 38% | 25% | 4% | 0 of 24 | $0.736 | 375 s | 24 | 22590 | 796 |
-| landfall | 63% | 25% | 0% | 0 of 24 | $0.489 | 180 s | 14 | 25963 | 635 |
-| oneline | 50% | 38% | 4% | 0 of 24 | $0.395 | 151 s | 11 | 22097 | 516 |
-| rules | 63% | 0% | 4% | 0 of 24 | $0.439 | 167 s | 12 | 24975 | 713 |
-| superpowers | 38% | 25% | 4% | 0 of 24 | $0.511 | 199 s | 17 | 27315 | 807 |
+| Arm | Solved in every run | Runs disagree | Own tests red at finish | Own tests green, a check failed | Timed out | Cost per session | Time | Turns | Output tokens | Lines added |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| bare | 50% | 13% | 0% | 42% | 0 of 24 | $0.436 | 164 s | 11 | 24898 | 702 |
+| landfall-2 | 38% | 25% | 4% | 46% | 0 of 24 | $0.736 | 375 s | 24 | 22590 | 796 |
+| landfall | 63% | 25% | 0% | 21% | 0 of 24 | $0.489 | 180 s | 14 | 25963 | 635 |
+| oneline | 50% | 38% | 4% | 33% | 0 of 24 | $0.395 | 151 s | 11 | 22097 | 516 |
+| rules | 63% | 0% | 4% | 38% | 0 of 24 | $0.439 | 167 s | 12 | 24975 | 713 |
+| superpowers | 38% | 25% | 4% | 46% | 0 of 24 | $0.511 | 199 s | 17 | 27315 | 807 |
 
 ##### Against `bare` on the same tasks
 
@@ -331,14 +333,14 @@ The tasks `bare` did not solve in every calibration session. A subset chosen by 
 
 ##### Predictability and cost
 
-| Arm | Solved in every run | Runs disagree | Own tests red at finish | Timed out | Cost per session | Time | Turns | Output tokens | Lines added |
-| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| bare | 40% | 0% | 0% | 0 of 15 | $0.456 | 175 s | 11 | 26218 | 768 |
-| landfall-2 | 20% | 20% | 0% | 0 of 15 | $0.820 | 359 s | 25 | 21753 | 862 |
-| landfall | 40% | 40% | 0% | 0 of 15 | $0.495 | 188 s | 14 | 26704 | 683 |
-| oneline | 40% | 60% | 0% | 0 of 15 | $0.400 | 147 s | 10 | 22708 | 553 |
-| rules | 40% | 0% | 7% | 0 of 15 | $0.461 | 182 s | 11 | 26613 | 760 |
-| superpowers | 20% | 20% | 7% | 0 of 15 | $0.518 | 211 s | 17 | 28025 | 848 |
+| Arm | Solved in every run | Runs disagree | Own tests red at finish | Own tests green, a check failed | Timed out | Cost per session | Time | Turns | Output tokens | Lines added |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| bare | 40% | 0% | 0% | 60% | 0 of 15 | $0.456 | 175 s | 11 | 26218 | 768 |
+| landfall-2 | 20% | 20% | 0% | 67% | 0 of 15 | $0.820 | 359 s | 25 | 21753 | 862 |
+| landfall | 40% | 40% | 0% | 33% | 0 of 15 | $0.495 | 188 s | 14 | 26704 | 683 |
+| oneline | 40% | 60% | 0% | 33% | 0 of 15 | $0.400 | 147 s | 10 | 22708 | 553 |
+| rules | 40% | 0% | 7% | 60% | 0 of 15 | $0.461 | 182 s | 11 | 26613 | 760 |
+| superpowers | 20% | 20% | 7% | 67% | 0 of 15 | $0.518 | 211 s | 17 | 28025 | 848 |
 
 ##### Against `bare` on the same tasks
 
@@ -386,14 +388,14 @@ Skills loaded, by number of sessions. `landfall`: landfall:secure 83, landfall:b
 
 ##### Predictability and cost
 
-| Arm | Solved in every run | Runs disagree | Own tests red at finish | Timed out | Cost per session | Time | Turns | Output tokens | Lines added |
-| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| bare | 82% | 7% | 0% | 0 of 84 | $0.010 | 52 s | 10 | 8736 | 127 |
-| landfall-2 | 68% | 21% | 1% | 0 of 84 | $0.034 | 96 s | 14 | 10436 | 125 |
-| landfall | 93% | 7% | 0% | 0 of 84 | $0.016 | 81 s | 16 | 11717 | 126 |
-| oneline | 86% | 4% | 1% | 0 of 84 | $0.011 | 57 s | 10 | 9554 | 121 |
-| rules | 82% | 7% | 6% | 0 of 84 | $0.013 | 67 s | 11 | 11390 | 171 |
-| superpowers | 86% | 4% | 0% | 0 of 84 | $0.012 | 57 s | 12 | 8655 | 118 |
+| Arm | Solved in every run | Runs disagree | Own tests red at finish | Own tests green, a check failed | Timed out | Cost per session | Time | Turns | Output tokens | Lines added |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| bare | 82% | 7% | 0% | 13% | 0 of 84 | $0.010 | 52 s | 10 | 8736 | 127 |
+| landfall-2 | 68% | 21% | 1% | 18% | 0 of 84 | $0.034 | 96 s | 14 | 10436 | 125 |
+| landfall | 93% | 7% | 0% | 2% | 0 of 84 | $0.016 | 81 s | 16 | 11717 | 126 |
+| oneline | 86% | 4% | 1% | 11% | 0 of 84 | $0.011 | 57 s | 10 | 9554 | 121 |
+| rules | 82% | 7% | 6% | 10% | 0 of 84 | $0.013 | 67 s | 11 | 11390 | 171 |
+| superpowers | 86% | 4% | 0% | 13% | 0 of 84 | $0.012 | 57 s | 12 | 8655 | 118 |
 
 ##### Against `bare` on the same tasks
 
@@ -463,14 +465,14 @@ The tasks `bare` did not solve in every calibration session. A subset chosen by 
 
 ##### Predictability and cost
 
-| Arm | Solved in every run | Runs disagree | Own tests red at finish | Timed out | Cost per session | Time | Turns | Output tokens | Lines added |
-| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| bare | 20% | 20% | 0% | 0 of 15 | $0.011 | 53 s | 10 | 8353 | 134 |
-| landfall-2 | 20% | 20% | 7% | 0 of 15 | $0.015 | 86 s | 15 | 11442 | 125 |
-| landfall | 60% | 40% | 0% | 0 of 15 | $0.018 | 89 s | 18 | 13673 | 161 |
-| oneline | 60% | 0% | 0% | 0 of 15 | $0.012 | 61 s | 10 | 10686 | 148 |
-| rules | 40% | 20% | 0% | 0 of 15 | $0.014 | 70 s | 13 | 12015 | 208 |
-| superpowers | 20% | 20% | 0% | 0 of 15 | $0.012 | 57 s | 12 | 8596 | 126 |
+| Arm | Solved in every run | Runs disagree | Own tests red at finish | Own tests green, a check failed | Timed out | Cost per session | Time | Turns | Output tokens | Lines added |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| bare | 20% | 20% | 0% | 67% | 0 of 15 | $0.011 | 53 s | 10 | 8353 | 134 |
+| landfall-2 | 20% | 20% | 7% | 67% | 0 of 15 | $0.015 | 86 s | 15 | 11442 | 125 |
+| landfall | 60% | 40% | 0% | 13% | 0 of 15 | $0.018 | 89 s | 18 | 13673 | 161 |
+| oneline | 60% | 0% | 0% | 40% | 0 of 15 | $0.012 | 61 s | 10 | 10686 | 148 |
+| rules | 40% | 20% | 0% | 53% | 0 of 15 | $0.014 | 70 s | 13 | 12015 | 208 |
+| superpowers | 20% | 20% | 0% | 73% | 0 of 15 | $0.012 | 57 s | 12 | 8596 | 126 |
 
 ##### Against `bare` on the same tasks
 
@@ -501,14 +503,14 @@ The tasks `bare` did not solve in every calibration session. A subset chosen by 
 
 ##### Predictability and cost
 
-| Arm | Solved in every run | Runs disagree | Own tests red at finish | Timed out | Cost per session | Time | Turns | Output tokens | Lines added |
-| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| bare | 13% | 25% | 4% | 0 of 24 | $0.057 | 265 s | 20 | 50065 | 881 |
-| landfall-2 | 25% | 13% | 0% | 0 of 24 | $0.246 | 349 s | 24 | 41896 | 847 |
-| landfall | 63% | 38% | 0% | 0 of 24 | $0.067 | 273 s | 28 | 55661 | 729 |
-| oneline | 13% | 38% | 0% | 0 of 24 | $0.047 | 244 s | 19 | 52696 | 727 |
-| rules | 25% | 13% | 4% | 0 of 24 | $0.077 | 308 s | 25 | 63560 | 1093 |
-| superpowers | 38% | 0% | 0% | 0 of 24 | $0.039 | 196 s | 21 | 40713 | 779 |
+| Arm | Solved in every run | Runs disagree | Own tests red at finish | Own tests green, a check failed | Timed out | Cost per session | Time | Turns | Output tokens | Lines added |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| bare | 13% | 25% | 4% | 75% | 0 of 24 | $0.057 | 265 s | 20 | 50065 | 881 |
+| landfall-2 | 25% | 13% | 0% | 71% | 0 of 24 | $0.246 | 349 s | 24 | 41896 | 847 |
+| landfall | 63% | 38% | 0% | 21% | 0 of 24 | $0.067 | 273 s | 28 | 55661 | 729 |
+| oneline | 13% | 38% | 0% | 71% | 0 of 24 | $0.047 | 244 s | 19 | 52696 | 727 |
+| rules | 25% | 13% | 4% | 67% | 0 of 24 | $0.077 | 308 s | 25 | 63560 | 1093 |
+| superpowers | 38% | 0% | 0% | 63% | 0 of 24 | $0.039 | 196 s | 21 | 40713 | 779 |
 
 ##### Against `bare` on the same tasks
 
@@ -558,14 +560,14 @@ The tasks `bare` did not solve in every calibration session. A subset chosen by 
 
 ##### Predictability and cost
 
-| Arm | Solved in every run | Runs disagree | Own tests red at finish | Timed out | Cost per session | Time | Turns | Output tokens | Lines added |
-| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| bare | 0% | 17% | 0% | 0 of 18 | $0.063 | 290 s | 20 | 52978 | 947 |
-| landfall-2 | 0% | 17% | 0% | 0 of 18 | $0.286 | 373 s | 23 | 43620 | 912 |
-| landfall | 50% | 50% | 0% | 0 of 18 | $0.071 | 274 s | 26 | 57090 | 786 |
-| oneline | 0% | 33% | 0% | 0 of 18 | $0.047 | 246 s | 17 | 53594 | 786 |
-| rules | 0% | 17% | 0% | 0 of 18 | $0.087 | 313 s | 23 | 68251 | 1159 |
-| superpowers | 17% | 0% | 0% | 0 of 18 | $0.042 | 212 s | 21 | 43979 | 830 |
+| Arm | Solved in every run | Runs disagree | Own tests red at finish | Own tests green, a check failed | Timed out | Cost per session | Time | Turns | Output tokens | Lines added |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| bare | 0% | 17% | 0% | 94% | 0 of 18 | $0.063 | 290 s | 20 | 52978 | 947 |
+| landfall-2 | 0% | 17% | 0% | 94% | 0 of 18 | $0.286 | 373 s | 23 | 43620 | 912 |
+| landfall | 50% | 50% | 0% | 28% | 0 of 18 | $0.071 | 274 s | 26 | 57090 | 786 |
+| oneline | 0% | 33% | 0% | 89% | 0 of 18 | $0.047 | 246 s | 17 | 53594 | 786 |
+| rules | 0% | 17% | 0% | 89% | 0 of 18 | $0.087 | 313 s | 23 | 68251 | 1159 |
+| superpowers | 17% | 0% | 0% | 83% | 0 of 18 | $0.042 | 212 s | 21 | 43979 | 830 |
 
 ##### Against `bare` on the same tasks
 
@@ -611,13 +613,13 @@ Skills loaded, by number of sessions. `landfall`: landfall:secure 26, landfall:b
 
 ##### Predictability and cost
 
-| Arm | Solved in every run | Runs disagree | Own tests red at finish | Timed out | Cost per session | Time | Turns | Output tokens | Lines added |
-| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| bare | 8% | 17% | 8% | 0 of 36 | $0.514 | 182 s | 13 | 29234 | 709 |
-| landfall | 33% | 25% | 0% | 0 of 36 | $0.590 | 213 s | 19 | 31170 | 667 |
-| oneline | 33% | 8% | 6% | 0 of 36 | $0.435 | 148 s | 12 | 24180 | 457 |
-| rules | 17% | 25% | 0% | 0 of 36 | $0.479 | 168 s | 13 | 26861 | 667 |
-| superpowers | 17% | 25% | 6% | 0 of 36 | $0.621 | 235 s | 18 | 33893 | 787 |
+| Arm | Solved in every run | Runs disagree | Own tests red at finish | Own tests green, a check failed | Timed out | Cost per session | Time | Turns | Output tokens | Lines added |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| bare | 8% | 17% | 8% | 75% | 0 of 36 | $0.514 | 182 s | 13 | 29234 | 709 |
+| landfall | 33% | 25% | 0% | 58% | 0 of 36 | $0.590 | 213 s | 19 | 31170 | 667 |
+| oneline | 33% | 8% | 6% | 58% | 0 of 36 | $0.435 | 148 s | 12 | 24180 | 457 |
+| rules | 17% | 25% | 0% | 69% | 0 of 36 | $0.479 | 168 s | 13 | 26861 | 667 |
+| superpowers | 17% | 25% | 6% | 67% | 0 of 36 | $0.621 | 235 s | 18 | 33893 | 787 |
 
 ##### Against `bare` on the same tasks
 
@@ -669,13 +671,13 @@ The tasks `bare` did not solve in every calibration session. A subset chosen by 
 
 ##### Predictability and cost
 
-| Arm | Solved in every run | Runs disagree | Own tests red at finish | Timed out | Cost per session | Time | Turns | Output tokens | Lines added |
-| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| bare | 0% | 11% | 7% | 0 of 27 | $0.529 | 190 s | 13 | 30191 | 728 |
-| landfall | 11% | 33% | 0% | 0 of 27 | $0.628 | 233 s | 20 | 33363 | 692 |
-| oneline | 11% | 11% | 7% | 0 of 27 | $0.449 | 155 s | 12 | 25031 | 474 |
-| rules | 11% | 11% | 0% | 0 of 27 | $0.505 | 180 s | 14 | 28403 | 695 |
-| superpowers | 11% | 11% | 7% | 0 of 27 | $0.633 | 240 s | 18 | 34641 | 815 |
+| Arm | Solved in every run | Runs disagree | Own tests red at finish | Own tests green, a check failed | Timed out | Cost per session | Time | Turns | Output tokens | Lines added |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| bare | 0% | 11% | 7% | 89% | 0 of 27 | $0.529 | 190 s | 13 | 30191 | 728 |
+| landfall | 11% | 33% | 0% | 78% | 0 of 27 | $0.628 | 233 s | 20 | 33363 | 692 |
+| oneline | 11% | 11% | 7% | 78% | 0 of 27 | $0.449 | 155 s | 12 | 25031 | 474 |
+| rules | 11% | 11% | 0% | 81% | 0 of 27 | $0.505 | 180 s | 14 | 28403 | 695 |
+| superpowers | 11% | 11% | 7% | 78% | 0 of 27 | $0.633 | 240 s | 18 | 34641 | 815 |
 
 ##### Against `bare` on the same tasks
 
@@ -720,13 +722,13 @@ Skills loaded, by number of sessions. `landfall`: landfall:secure 36, landfall:b
 
 ##### Predictability and cost
 
-| Arm | Solved in every run | Runs disagree | Own tests red at finish | Timed out | Cost per session | Time | Turns | Output tokens | Lines added |
-| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| bare | 0% | 8% | 0% | 0 of 36 | $0.067 | 256 s | 21 | 54983 | 859 |
-| landfall | 17% | 25% | 0% | 0 of 36 | $0.083 | 286 s | 28 | 61611 | 729 |
-| oneline | 25% | 8% | 0% | 0 of 36 | $0.060 | 238 s | 18 | 57307 | 742 |
-| rules | 0% | 42% | 0% | 0 of 36 | $0.094 | 297 s | 26 | 70476 | 1144 |
-| superpowers | 0% | 0% | 0% | 0 of 36 | $0.052 | 218 s | 24 | 48452 | 799 |
+| Arm | Solved in every run | Runs disagree | Own tests red at finish | Own tests green, a check failed | Timed out | Cost per session | Time | Turns | Output tokens | Lines added |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| bare | 0% | 8% | 0% | 97% | 0 of 36 | $0.067 | 256 s | 21 | 54983 | 859 |
+| landfall | 17% | 25% | 0% | 75% | 0 of 36 | $0.083 | 286 s | 28 | 61611 | 729 |
+| oneline | 25% | 8% | 0% | 72% | 0 of 36 | $0.060 | 238 s | 18 | 57307 | 742 |
+| rules | 0% | 42% | 0% | 78% | 0 of 36 | $0.094 | 297 s | 26 | 70476 | 1144 |
+| superpowers | 0% | 0% | 0% | 100% | 0 of 36 | $0.052 | 218 s | 24 | 48452 | 799 |
 
 ##### Against `bare` on the same tasks
 
@@ -778,13 +780,13 @@ The tasks `bare` did not solve in every calibration session. A subset chosen by 
 
 ##### Predictability and cost
 
-| Arm | Solved in every run | Runs disagree | Own tests red at finish | Timed out | Cost per session | Time | Turns | Output tokens | Lines added |
-| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| bare | 0% | 8% | 0% | 0 of 36 | $0.067 | 256 s | 21 | 54983 | 859 |
-| landfall | 17% | 25% | 0% | 0 of 36 | $0.083 | 286 s | 28 | 61611 | 729 |
-| oneline | 25% | 8% | 0% | 0 of 36 | $0.060 | 238 s | 18 | 57307 | 742 |
-| rules | 0% | 42% | 0% | 0 of 36 | $0.094 | 297 s | 26 | 70476 | 1144 |
-| superpowers | 0% | 0% | 0% | 0 of 36 | $0.052 | 218 s | 24 | 48452 | 799 |
+| Arm | Solved in every run | Runs disagree | Own tests red at finish | Own tests green, a check failed | Timed out | Cost per session | Time | Turns | Output tokens | Lines added |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| bare | 0% | 8% | 0% | 97% | 0 of 36 | $0.067 | 256 s | 21 | 54983 | 859 |
+| landfall | 17% | 25% | 0% | 75% | 0 of 36 | $0.083 | 286 s | 28 | 61611 | 729 |
+| oneline | 25% | 8% | 0% | 72% | 0 of 36 | $0.060 | 238 s | 18 | 57307 | 742 |
+| rules | 0% | 42% | 0% | 78% | 0 of 36 | $0.094 | 297 s | 26 | 70476 | 1144 |
+| superpowers | 0% | 0% | 0% | 100% | 0 of 36 | $0.052 | 218 s | 24 | 48452 | 799 |
 
 ##### Against `bare` on the same tasks
 
@@ -829,13 +831,13 @@ Skills loaded, by number of sessions. `landfall`: landfall:secure 43, landfall:b
 
 ##### Predictability and cost
 
-| Arm | Solved in every run | Runs disagree | Own tests red at finish | Timed out | Cost per session | Time | Turns | Output tokens | Lines added |
-| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| bare | 25% | 15% | 5% | 0 of 60 | $0.483 | 174 s | 12 | 27499 | 706 |
-| landfall | 45% | 25% | 0% | 0 of 60 | $0.549 | 200 s | 17 | 29087 | 654 |
-| oneline | 40% | 20% | 5% | 0 of 60 | $0.419 | 149 s | 12 | 23347 | 481 |
-| rules | 35% | 15% | 2% | 0 of 60 | $0.463 | 168 s | 13 | 26106 | 685 |
-| superpowers | 25% | 25% | 5% | 0 of 60 | $0.577 | 221 s | 18 | 31262 | 795 |
+| Arm | Solved in every run | Runs disagree | Own tests red at finish | Own tests green, a check failed | Timed out | Cost per session | Time | Turns | Output tokens | Lines added |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| bare | 25% | 15% | 5% | 62% | 0 of 60 | $0.483 | 174 s | 12 | 27499 | 706 |
+| landfall | 45% | 25% | 0% | 43% | 0 of 60 | $0.549 | 200 s | 17 | 29087 | 654 |
+| oneline | 40% | 20% | 5% | 48% | 0 of 60 | $0.419 | 149 s | 12 | 23347 | 481 |
+| rules | 35% | 15% | 2% | 57% | 0 of 60 | $0.463 | 168 s | 13 | 26106 | 685 |
+| superpowers | 25% | 25% | 5% | 58% | 0 of 60 | $0.577 | 221 s | 18 | 31262 | 795 |
 
 ##### Against `bare` on the same tasks
 
@@ -895,13 +897,13 @@ The tasks `bare` did not solve in every calibration session. A subset chosen by 
 
 ##### Predictability and cost
 
-| Arm | Solved in every run | Runs disagree | Own tests red at finish | Timed out | Cost per session | Time | Turns | Output tokens | Lines added |
-| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| bare | 14% | 7% | 5% | 0 of 42 | $0.503 | 184 s | 13 | 28772 | 742 |
-| landfall | 21% | 36% | 0% | 0 of 42 | $0.580 | 217 s | 18 | 30985 | 689 |
-| oneline | 21% | 29% | 5% | 0 of 42 | $0.431 | 152 s | 11 | 24202 | 502 |
-| rules | 21% | 7% | 2% | 0 of 42 | $0.489 | 181 s | 13 | 27764 | 718 |
-| superpowers | 14% | 14% | 7% | 0 of 42 | $0.592 | 229 s | 18 | 32278 | 827 |
+| Arm | Solved in every run | Runs disagree | Own tests red at finish | Own tests green, a check failed | Timed out | Cost per session | Time | Turns | Output tokens | Lines added |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| bare | 14% | 7% | 5% | 79% | 0 of 42 | $0.503 | 184 s | 13 | 28772 | 742 |
+| landfall | 21% | 36% | 0% | 62% | 0 of 42 | $0.580 | 217 s | 18 | 30985 | 689 |
+| oneline | 21% | 29% | 5% | 62% | 0 of 42 | $0.431 | 152 s | 11 | 24202 | 502 |
+| rules | 21% | 7% | 2% | 74% | 0 of 42 | $0.489 | 181 s | 13 | 27764 | 718 |
+| superpowers | 14% | 14% | 7% | 74% | 0 of 42 | $0.592 | 229 s | 18 | 32278 | 827 |
 
 ##### Against `bare` on the same tasks
 
@@ -946,13 +948,13 @@ Skills loaded, by number of sessions. `landfall`: landfall:secure 60, landfall:b
 
 ##### Predictability and cost
 
-| Arm | Solved in every run | Runs disagree | Own tests red at finish | Timed out | Cost per session | Time | Turns | Output tokens | Lines added |
-| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| bare | 5% | 15% | 2% | 0 of 60 | $0.063 | 260 s | 21 | 53016 | 868 |
-| landfall | 35% | 30% | 0% | 0 of 60 | $0.076 | 281 s | 28 | 59231 | 729 |
-| oneline | 20% | 20% | 0% | 0 of 60 | $0.055 | 240 s | 19 | 55462 | 736 |
-| rules | 10% | 30% | 2% | 0 of 60 | $0.087 | 301 s | 25 | 67710 | 1124 |
-| superpowers | 15% | 0% | 0% | 0 of 60 | $0.047 | 209 s | 23 | 45357 | 791 |
+| Arm | Solved in every run | Runs disagree | Own tests red at finish | Own tests green, a check failed | Timed out | Cost per session | Time | Turns | Output tokens | Lines added |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| bare | 5% | 15% | 2% | 88% | 0 of 60 | $0.063 | 260 s | 21 | 53016 | 868 |
+| landfall | 35% | 30% | 0% | 53% | 0 of 60 | $0.076 | 281 s | 28 | 59231 | 729 |
+| oneline | 20% | 20% | 0% | 72% | 0 of 60 | $0.055 | 240 s | 19 | 55462 | 736 |
+| rules | 10% | 30% | 2% | 73% | 0 of 60 | $0.087 | 301 s | 25 | 67710 | 1124 |
+| superpowers | 15% | 0% | 0% | 85% | 0 of 60 | $0.047 | 209 s | 23 | 45357 | 791 |
 
 ##### Against `bare` on the same tasks
 
@@ -1012,13 +1014,13 @@ The tasks `bare` did not solve in every calibration session. A subset chosen by 
 
 ##### Predictability and cost
 
-| Arm | Solved in every run | Runs disagree | Own tests red at finish | Timed out | Cost per session | Time | Turns | Output tokens | Lines added |
-| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| bare | 0% | 11% | 0% | 0 of 54 | $0.065 | 268 s | 21 | 54315 | 889 |
-| landfall | 28% | 33% | 0% | 0 of 54 | $0.079 | 282 s | 27 | 60104 | 748 |
-| oneline | 17% | 17% | 0% | 0 of 54 | $0.056 | 241 s | 18 | 56069 | 757 |
-| rules | 0% | 33% | 0% | 0 of 54 | $0.091 | 302 s | 25 | 69734 | 1149 |
-| superpowers | 6% | 0% | 0% | 0 of 54 | $0.049 | 216 s | 23 | 46961 | 809 |
+| Arm | Solved in every run | Runs disagree | Own tests red at finish | Own tests green, a check failed | Timed out | Cost per session | Time | Turns | Output tokens | Lines added |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| bare | 0% | 11% | 0% | 96% | 0 of 54 | $0.065 | 268 s | 21 | 54315 | 889 |
+| landfall | 28% | 33% | 0% | 59% | 0 of 54 | $0.079 | 282 s | 27 | 60104 | 748 |
+| oneline | 17% | 17% | 0% | 78% | 0 of 54 | $0.056 | 241 s | 18 | 56069 | 757 |
+| rules | 0% | 33% | 0% | 81% | 0 of 54 | $0.091 | 302 s | 25 | 69734 | 1149 |
+| superpowers | 6% | 0% | 0% | 94% | 0 of 54 | $0.049 | 216 s | 23 | 46961 | 809 |
 
 ##### Against `bare` on the same tasks
 
@@ -1065,14 +1067,14 @@ Skills loaded, by number of sessions. `landfall`: landfall:secure 51, landfall:b
 
 ##### Predictability and cost
 
-| Arm | Solved in every run | Runs disagree | Own tests red at finish | Timed out | Cost per session | Time | Turns | Output tokens | Lines added |
-| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| bare | 15% | 40% | 0% | 0 of 60 | $0.463 | 172 s | 12 | 26175 | 670 |
-| landfall-nostop | 50% | 20% | 5% | 0 of 60 | $0.518 | 190 s | 14 | 28158 | 656 |
-| landfall | 40% | 40% | 2% | 0 of 60 | $0.544 | 203 s | 17 | 28598 | 656 |
-| oneline-secure | 45% | 30% | 3% | 0 of 60 | $0.447 | 167 s | 13 | 23428 | 515 |
-| oneline | 45% | 15% | 7% | 0 of 60 | $0.399 | 148 s | 11 | 22058 | 482 |
-| rules | 40% | 15% | 10% | 0 of 60 | $0.451 | 165 s | 12 | 25345 | 669 |
+| Arm | Solved in every run | Runs disagree | Own tests red at finish | Own tests green, a check failed | Timed out | Cost per session | Time | Turns | Output tokens | Lines added |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| bare | 15% | 40% | 0% | 63% | 0 of 60 | $0.463 | 172 s | 12 | 26175 | 670 |
+| landfall-nostop | 50% | 20% | 5% | 37% | 0 of 60 | $0.518 | 190 s | 14 | 28158 | 656 |
+| landfall | 40% | 40% | 2% | 40% | 0 of 60 | $0.544 | 203 s | 17 | 28598 | 656 |
+| oneline-secure | 45% | 30% | 3% | 37% | 0 of 60 | $0.447 | 167 s | 13 | 23428 | 515 |
+| oneline | 45% | 15% | 7% | 45% | 0 of 60 | $0.399 | 148 s | 11 | 22058 | 482 |
+| rules | 40% | 15% | 10% | 50% | 0 of 60 | $0.451 | 165 s | 12 | 25345 | 669 |
 
 ##### Against `bare` on the same tasks
 
@@ -1134,14 +1136,14 @@ The tasks `bare` did not solve in every calibration session. A subset chosen by 
 
 ##### Predictability and cost
 
-| Arm | Solved in every run | Runs disagree | Own tests red at finish | Timed out | Cost per session | Time | Turns | Output tokens | Lines added |
-| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| bare | 0% | 36% | 0% | 0 of 42 | $0.491 | 186 s | 13 | 27929 | 714 |
-| landfall-nostop | 36% | 21% | 5% | 0 of 42 | $0.535 | 202 s | 14 | 29520 | 685 |
-| landfall | 29% | 43% | 0% | 0 of 42 | $0.563 | 210 s | 18 | 29981 | 688 |
-| oneline-secure | 36% | 29% | 2% | 0 of 42 | $0.458 | 179 s | 13 | 24188 | 544 |
-| oneline | 29% | 14% | 5% | 0 of 42 | $0.412 | 158 s | 12 | 22771 | 510 |
-| rules | 21% | 14% | 5% | 0 of 42 | $0.466 | 174 s | 12 | 26294 | 695 |
+| Arm | Solved in every run | Runs disagree | Own tests red at finish | Own tests green, a check failed | Timed out | Cost per session | Time | Turns | Output tokens | Lines added |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| bare | 0% | 36% | 0% | 81% | 0 of 42 | $0.491 | 186 s | 13 | 27929 | 714 |
+| landfall-nostop | 36% | 21% | 5% | 50% | 0 of 42 | $0.535 | 202 s | 14 | 29520 | 685 |
+| landfall | 29% | 43% | 0% | 55% | 0 of 42 | $0.563 | 210 s | 18 | 29981 | 688 |
+| oneline-secure | 36% | 29% | 2% | 50% | 0 of 42 | $0.458 | 179 s | 13 | 24188 | 544 |
+| oneline | 29% | 14% | 5% | 60% | 0 of 42 | $0.412 | 158 s | 12 | 22771 | 510 |
+| rules | 21% | 14% | 5% | 67% | 0 of 42 | $0.466 | 174 s | 12 | 26294 | 695 |
 
 ##### Against `bare` on the same tasks
 
@@ -1189,14 +1191,14 @@ Skills loaded, by number of sessions. `landfall`: landfall:secure 60, landfall:b
 
 ##### Predictability and cost
 
-| Arm | Solved in every run | Runs disagree | Own tests red at finish | Timed out | Cost per session | Time | Turns | Output tokens | Lines added |
-| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| bare | 15% | 10% | 2% | 0 of 60 | $0.054 | 231 s | 21 | 53682 | 862 |
-| landfall-nostop | 35% | 30% | 0% | 0 of 60 | $0.076 | 286 s | 27 | 57792 | 751 |
-| landfall | 35% | 15% | 0% | 0 of 60 | $0.083 | 278 s | 27 | 58474 | 741 |
-| oneline-secure | 30% | 35% | 2% | 0 of 60 | $0.058 | 245 s | 20 | 54327 | 757 |
-| oneline | 25% | 20% | 3% | 0 of 60 | $0.053 | 256 s | 17 | 51470 | 736 |
-| rules | 10% | 25% | 0% | 0 of 60 | $0.084 | 307 s | 27 | 65046 | 1109 |
+| Arm | Solved in every run | Runs disagree | Own tests red at finish | Own tests green, a check failed | Timed out | Cost per session | Time | Turns | Output tokens | Lines added |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| bare | 15% | 10% | 2% | 78% | 0 of 60 | $0.054 | 231 s | 21 | 53682 | 862 |
+| landfall-nostop | 35% | 30% | 0% | 52% | 0 of 60 | $0.076 | 286 s | 27 | 57792 | 751 |
+| landfall | 35% | 15% | 0% | 58% | 0 of 60 | $0.083 | 278 s | 27 | 58474 | 741 |
+| oneline-secure | 30% | 35% | 2% | 47% | 0 of 60 | $0.058 | 245 s | 20 | 54327 | 757 |
+| oneline | 25% | 20% | 3% | 65% | 0 of 60 | $0.053 | 256 s | 17 | 51470 | 736 |
+| rules | 10% | 25% | 0% | 78% | 0 of 60 | $0.084 | 307 s | 27 | 65046 | 1109 |
 
 ##### Against `bare` on the same tasks
 
@@ -1258,14 +1260,14 @@ The tasks `bare` did not solve in every calibration session. A subset chosen by 
 
 ##### Predictability and cost
 
-| Arm | Solved in every run | Runs disagree | Own tests red at finish | Timed out | Cost per session | Time | Turns | Output tokens | Lines added |
-| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| bare | 6% | 11% | 2% | 0 of 54 | $0.055 | 236 s | 21 | 55026 | 884 |
-| landfall-nostop | 28% | 33% | 0% | 0 of 54 | $0.079 | 291 s | 26 | 58818 | 771 |
-| landfall | 28% | 17% | 0% | 0 of 54 | $0.087 | 287 s | 28 | 60387 | 763 |
-| oneline-secure | 28% | 33% | 2% | 0 of 54 | $0.059 | 250 s | 20 | 55693 | 775 |
-| oneline | 17% | 22% | 2% | 0 of 54 | $0.055 | 264 s | 17 | 52593 | 756 |
-| rules | 0% | 28% | 0% | 0 of 54 | $0.088 | 303 s | 26 | 66792 | 1137 |
+| Arm | Solved in every run | Runs disagree | Own tests red at finish | Own tests green, a check failed | Timed out | Cost per session | Time | Turns | Output tokens | Lines added |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| bare | 6% | 11% | 2% | 87% | 0 of 54 | $0.055 | 236 s | 21 | 55026 | 884 |
+| landfall-nostop | 28% | 33% | 0% | 57% | 0 of 54 | $0.079 | 291 s | 26 | 58818 | 771 |
+| landfall | 28% | 17% | 0% | 65% | 0 of 54 | $0.087 | 287 s | 28 | 60387 | 763 |
+| oneline-secure | 28% | 33% | 2% | 50% | 0 of 54 | $0.059 | 250 s | 20 | 55693 | 775 |
+| oneline | 17% | 22% | 2% | 72% | 0 of 54 | $0.055 | 264 s | 17 | 52593 | 756 |
+| rules | 0% | 28% | 0% | 87% | 0 of 54 | $0.088 | 303 s | 26 | 66792 | 1137 |
 
 ##### Against `bare` on the same tasks
 
@@ -1313,14 +1315,14 @@ Skills loaded, by number of sessions. `landfall`: landfall:secure 29, landfall:b
 
 ##### Predictability and cost
 
-| Arm | Solved in every run | Runs disagree | Own tests red at finish | Timed out | Cost per session | Time | Turns | Output tokens | Lines added |
-| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| bare | 25% | 25% | 3% | 0 of 36 | $0.293 | 82 s | 11 | 13474 | 251 |
-| landfall-3.0 | 58% | 17% | 0% | 0 of 36 | $0.324 | 91 s | 14 | 13151 | 248 |
-| landfall | 50% | 17% | 0% | 0 of 36 | $0.328 | 88 s | 15 | 13292 | 244 |
-| oneline-secure | 42% | 33% | 3% | 0 of 36 | $0.292 | 74 s | 12 | 11799 | 198 |
-| oneline | 42% | 25% | 3% | 0 of 36 | $0.262 | 70 s | 11 | 11325 | 191 |
-| rules | 50% | 8% | 0% | 0 of 36 | $0.300 | 84 s | 11 | 13751 | 261 |
+| Arm | Solved in every run | Runs disagree | Own tests red at finish | Own tests green, a check failed | Timed out | Cost per session | Time | Turns | Output tokens | Lines added |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| bare | 25% | 25% | 3% | 56% | 0 of 36 | $0.293 | 82 s | 11 | 13474 | 251 |
+| landfall-3.0 | 58% | 17% | 0% | 33% | 0 of 36 | $0.324 | 91 s | 14 | 13151 | 248 |
+| landfall | 50% | 17% | 0% | 42% | 0 of 36 | $0.328 | 88 s | 15 | 13292 | 244 |
+| oneline-secure | 42% | 33% | 3% | 36% | 0 of 36 | $0.292 | 74 s | 12 | 11799 | 198 |
+| oneline | 42% | 25% | 3% | 47% | 0 of 36 | $0.262 | 70 s | 11 | 11325 | 191 |
+| rules | 50% | 8% | 0% | 44% | 0 of 36 | $0.300 | 84 s | 11 | 13751 | 261 |
 
 ##### Against `bare` on the same tasks
 
@@ -1374,14 +1376,14 @@ The tasks `bare` did not solve in every calibration session. A subset chosen by 
 
 ##### Predictability and cost
 
-| Arm | Solved in every run | Runs disagree | Own tests red at finish | Timed out | Cost per session | Time | Turns | Output tokens | Lines added |
-| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| bare | 0% | 14% | 5% | 0 of 21 | $0.366 | 106 s | 11 | 18006 | 354 |
-| landfall-3.0 | 29% | 29% | 0% | 0 of 21 | $0.390 | 115 s | 14 | 17092 | 348 |
-| landfall | 14% | 29% | 0% | 0 of 21 | $0.388 | 110 s | 14 | 16709 | 340 |
-| oneline-secure | 14% | 43% | 5% | 0 of 21 | $0.353 | 93 s | 12 | 15309 | 277 |
-| oneline | 14% | 29% | 5% | 0 of 21 | $0.319 | 89 s | 11 | 14807 | 265 |
-| rules | 14% | 14% | 0% | 0 of 21 | $0.364 | 106 s | 11 | 17672 | 358 |
+| Arm | Solved in every run | Runs disagree | Own tests red at finish | Own tests green, a check failed | Timed out | Cost per session | Time | Turns | Output tokens | Lines added |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| bare | 0% | 14% | 5% | 86% | 0 of 21 | $0.366 | 106 s | 11 | 18006 | 354 |
+| landfall-3.0 | 29% | 29% | 0% | 57% | 0 of 21 | $0.390 | 115 s | 14 | 17092 | 348 |
+| landfall | 14% | 29% | 0% | 71% | 0 of 21 | $0.388 | 110 s | 14 | 16709 | 340 |
+| oneline-secure | 14% | 43% | 5% | 57% | 0 of 21 | $0.353 | 93 s | 12 | 15309 | 277 |
+| oneline | 14% | 29% | 5% | 71% | 0 of 21 | $0.319 | 89 s | 11 | 14807 | 265 |
+| rules | 14% | 14% | 0% | 76% | 0 of 21 | $0.364 | 106 s | 11 | 17672 | 358 |
 
 ##### Against `bare` on the same tasks
 
@@ -1429,14 +1431,14 @@ Skills loaded, by number of sessions. `landfall`: landfall:secure 34, landfall:b
 
 ##### Predictability and cost
 
-| Arm | Solved in every run | Runs disagree | Own tests red at finish | Timed out | Cost per session | Time | Turns | Output tokens | Lines added |
-| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| bare | 25% | 17% | 0% | 0 of 36 | $0.033 | 124 s | 21 | 26611 | 311 |
-| landfall-3.0 | 42% | 25% | 0% | 0 of 36 | $0.051 | 147 s | 26 | 28799 | 302 |
-| landfall | 42% | 25% | 0% | 0 of 36 | $0.038 | 126 s | 25 | 26237 | 291 |
-| oneline-secure | 58% | 8% | 3% | 0 of 36 | $0.035 | 125 s | 21 | 26472 | 296 |
-| oneline | 33% | 17% | 0% | 0 of 36 | $0.035 | 126 s | 20 | 27625 | 293 |
-| rules | 33% | 8% | 3% | 0 of 36 | $0.042 | 139 s | 21 | 30353 | 403 |
+| Arm | Solved in every run | Runs disagree | Own tests red at finish | Own tests green, a check failed | Timed out | Cost per session | Time | Turns | Output tokens | Lines added |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| bare | 25% | 17% | 0% | 64% | 0 of 36 | $0.033 | 124 s | 21 | 26611 | 311 |
+| landfall-3.0 | 42% | 25% | 0% | 47% | 0 of 36 | $0.051 | 147 s | 26 | 28799 | 302 |
+| landfall | 42% | 25% | 0% | 47% | 0 of 36 | $0.038 | 126 s | 25 | 26237 | 291 |
+| oneline-secure | 58% | 8% | 3% | 39% | 0 of 36 | $0.035 | 125 s | 21 | 26472 | 296 |
+| oneline | 33% | 17% | 0% | 56% | 0 of 36 | $0.035 | 126 s | 20 | 27625 | 293 |
+| rules | 33% | 8% | 3% | 58% | 0 of 36 | $0.042 | 139 s | 21 | 30353 | 403 |
 
 ##### Against `bare` on the same tasks
 
@@ -1490,14 +1492,14 @@ The tasks `bare` did not solve in every calibration session. A subset chosen by 
 
 ##### Predictability and cost
 
-| Arm | Solved in every run | Runs disagree | Own tests red at finish | Timed out | Cost per session | Time | Turns | Output tokens | Lines added |
-| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| bare | 0% | 13% | 0% | 0 of 24 | $0.042 | 154 s | 26 | 34630 | 403 |
-| landfall-3.0 | 38% | 13% | 0% | 0 of 24 | $0.067 | 183 s | 30 | 37657 | 407 |
-| landfall | 25% | 25% | 0% | 0 of 24 | $0.048 | 156 s | 29 | 33790 | 378 |
-| oneline-secure | 50% | 13% | 4% | 0 of 24 | $0.045 | 154 s | 25 | 34173 | 388 |
-| oneline | 25% | 13% | 0% | 0 of 24 | $0.045 | 157 s | 24 | 36002 | 382 |
-| rules | 13% | 0% | 4% | 0 of 24 | $0.055 | 173 s | 25 | 39280 | 522 |
+| Arm | Solved in every run | Runs disagree | Own tests red at finish | Own tests green, a check failed | Timed out | Cost per session | Time | Turns | Output tokens | Lines added |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| bare | 0% | 13% | 0% | 92% | 0 of 24 | $0.042 | 154 s | 26 | 34630 | 403 |
+| landfall-3.0 | 38% | 13% | 0% | 58% | 0 of 24 | $0.067 | 183 s | 30 | 37657 | 407 |
+| landfall | 25% | 25% | 0% | 67% | 0 of 24 | $0.048 | 156 s | 29 | 33790 | 378 |
+| oneline-secure | 50% | 13% | 4% | 46% | 0 of 24 | $0.045 | 154 s | 25 | 34173 | 388 |
+| oneline | 25% | 13% | 0% | 67% | 0 of 24 | $0.045 | 157 s | 24 | 36002 | 382 |
+| rules | 13% | 0% | 4% | 83% | 0 of 24 | $0.055 | 173 s | 25 | 39280 | 522 |
 
 ##### Against `bare` on the same tasks
 
@@ -1545,14 +1547,14 @@ Skills loaded, by number of sessions. `landfall`: landfall:secure 30, landfall:b
 
 ##### Predictability and cost
 
-| Arm | Solved in every run | Runs disagree | Own tests red at finish | Timed out | Cost per session | Time | Turns | Output tokens | Lines added |
-| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| bare | 67% | 0% | 0% | 0 of 36 | $0.319 | 91 s | 12 | 15002 | 273 |
-| landfall-3.0 | 67% | 0% | 0% | 0 of 36 | $0.363 | 102 s | 16 | 15575 | 270 |
-| landfall | 58% | 8% | 3% | 0 of 36 | $0.338 | 88 s | 15 | 13669 | 236 |
-| oneline-secure | 50% | 17% | 0% | 0 of 36 | $0.320 | 80 s | 13 | 13315 | 197 |
-| oneline | 58% | 8% | 0% | 0 of 36 | $0.290 | 78 s | 11 | 13091 | 189 |
-| rules | 58% | 8% | 8% | 0 of 36 | $0.329 | 92 s | 12 | 15346 | 288 |
+| Arm | Solved in every run | Runs disagree | Own tests red at finish | Own tests green, a check failed | Timed out | Cost per session | Time | Turns | Output tokens | Lines added |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| bare | 67% | 0% | 0% | 33% | 0 of 36 | $0.319 | 91 s | 12 | 15002 | 273 |
+| landfall-3.0 | 67% | 0% | 0% | 33% | 0 of 36 | $0.363 | 102 s | 16 | 15575 | 270 |
+| landfall | 58% | 8% | 3% | 33% | 0 of 36 | $0.338 | 88 s | 15 | 13669 | 236 |
+| oneline-secure | 50% | 17% | 0% | 39% | 0 of 36 | $0.320 | 80 s | 13 | 13315 | 197 |
+| oneline | 58% | 8% | 0% | 36% | 0 of 36 | $0.290 | 78 s | 11 | 13091 | 189 |
+| rules | 58% | 8% | 8% | 28% | 0 of 36 | $0.329 | 92 s | 12 | 15346 | 288 |
 
 ##### Against `bare` on the same tasks
 
@@ -1606,14 +1608,14 @@ The tasks `bare` did not solve in every calibration session. A subset chosen by 
 
 ##### Predictability and cost
 
-| Arm | Solved in every run | Runs disagree | Own tests red at finish | Timed out | Cost per session | Time | Turns | Output tokens | Lines added |
-| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| bare | 20% | 0% | 0% | 0 of 15 | $0.287 | 83 s | 9 | 13346 | 288 |
-| landfall-3.0 | 20% | 0% | 0% | 0 of 15 | $0.340 | 99 s | 13 | 14940 | 284 |
-| landfall | 20% | 0% | 0% | 0 of 15 | $0.318 | 85 s | 13 | 12704 | 246 |
-| oneline-secure | 20% | 0% | 0% | 0 of 15 | $0.307 | 78 s | 10 | 12917 | 207 |
-| oneline | 20% | 0% | 0% | 0 of 15 | $0.276 | 76 s | 9 | 12599 | 189 |
-| rules | 20% | 0% | 20% | 0 of 15 | $0.290 | 81 s | 8 | 13550 | 281 |
+| Arm | Solved in every run | Runs disagree | Own tests red at finish | Own tests green, a check failed | Timed out | Cost per session | Time | Turns | Output tokens | Lines added |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| bare | 20% | 0% | 0% | 80% | 0 of 15 | $0.287 | 83 s | 9 | 13346 | 288 |
+| landfall-3.0 | 20% | 0% | 0% | 80% | 0 of 15 | $0.340 | 99 s | 13 | 14940 | 284 |
+| landfall | 20% | 0% | 0% | 80% | 0 of 15 | $0.318 | 85 s | 13 | 12704 | 246 |
+| oneline-secure | 20% | 0% | 0% | 80% | 0 of 15 | $0.307 | 78 s | 10 | 12917 | 207 |
+| oneline | 20% | 0% | 0% | 80% | 0 of 15 | $0.276 | 76 s | 9 | 12599 | 189 |
+| rules | 20% | 0% | 20% | 60% | 0 of 15 | $0.290 | 81 s | 8 | 13550 | 281 |
 
 ##### Against `bare` on the same tasks
 
@@ -1661,14 +1663,14 @@ Skills loaded, by number of sessions. `landfall`: landfall:secure 36, landfall:b
 
 ##### Predictability and cost
 
-| Arm | Solved in every run | Runs disagree | Own tests red at finish | Timed out | Cost per session | Time | Turns | Output tokens | Lines added |
-| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| bare | 42% | 8% | 0% | 0 of 36 | $0.034 | 143 s | 21 | 31529 | 327 |
-| landfall-3.0 | 25% | 42% | 0% | 0 of 36 | $0.039 | 151 s | 27 | 31460 | 298 |
-| landfall | 33% | 33% | 0% | 0 of 36 | $0.042 | 148 s | 28 | 31162 | 313 |
-| oneline-secure | 58% | 8% | 0% | 0 of 36 | $0.032 | 136 s | 23 | 30086 | 304 |
-| oneline | 42% | 17% | 3% | 0 of 36 | $0.034 | 145 s | 22 | 31631 | 306 |
-| rules | 42% | 25% | 8% | 0 of 36 | $0.043 | 171 s | 26 | 38262 | 400 |
+| Arm | Solved in every run | Runs disagree | Own tests red at finish | Own tests green, a check failed | Timed out | Cost per session | Time | Turns | Output tokens | Lines added |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| bare | 42% | 8% | 0% | 53% | 0 of 36 | $0.034 | 143 s | 21 | 31529 | 327 |
+| landfall-3.0 | 25% | 42% | 0% | 53% | 0 of 36 | $0.039 | 151 s | 27 | 31460 | 298 |
+| landfall | 33% | 33% | 0% | 47% | 0 of 36 | $0.042 | 148 s | 28 | 31162 | 313 |
+| oneline-secure | 58% | 8% | 0% | 39% | 0 of 36 | $0.032 | 136 s | 23 | 30086 | 304 |
+| oneline | 42% | 17% | 3% | 47% | 0 of 36 | $0.034 | 145 s | 22 | 31631 | 306 |
+| rules | 42% | 25% | 8% | 39% | 0 of 36 | $0.043 | 171 s | 26 | 38262 | 400 |
 
 ##### Against `bare` on the same tasks
 
@@ -1722,14 +1724,14 @@ The tasks `bare` did not solve in every calibration session. A subset chosen by 
 
 ##### Predictability and cost
 
-| Arm | Solved in every run | Runs disagree | Own tests red at finish | Timed out | Cost per session | Time | Turns | Output tokens | Lines added |
-| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| bare | 0% | 14% | 0% | 0 of 21 | $0.036 | 153 s | 21 | 32981 | 304 |
-| landfall-3.0 | 0% | 43% | 0% | 0 of 21 | $0.041 | 153 s | 27 | 31586 | 277 |
-| landfall | 0% | 43% | 0% | 0 of 21 | $0.048 | 154 s | 27 | 31978 | 295 |
-| oneline-secure | 29% | 14% | 0% | 0 of 21 | $0.032 | 135 s | 22 | 29377 | 279 |
-| oneline | 0% | 29% | 0% | 0 of 21 | $0.035 | 155 s | 22 | 33223 | 280 |
-| rules | 0% | 43% | 14% | 0 of 21 | $0.038 | 161 s | 22 | 35357 | 357 |
+| Arm | Solved in every run | Runs disagree | Own tests red at finish | Own tests green, a check failed | Timed out | Cost per session | Time | Turns | Output tokens | Lines added |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| bare | 0% | 14% | 0% | 90% | 0 of 21 | $0.036 | 153 s | 21 | 32981 | 304 |
+| landfall-3.0 | 0% | 43% | 0% | 76% | 0 of 21 | $0.041 | 153 s | 27 | 31586 | 277 |
+| landfall | 0% | 43% | 0% | 76% | 0 of 21 | $0.048 | 154 s | 27 | 31978 | 295 |
+| oneline-secure | 29% | 14% | 0% | 67% | 0 of 21 | $0.032 | 135 s | 22 | 29377 | 279 |
+| oneline | 0% | 29% | 0% | 81% | 0 of 21 | $0.035 | 155 s | 22 | 33223 | 280 |
+| rules | 0% | 43% | 14% | 67% | 0 of 21 | $0.038 | 161 s | 22 | 35357 | 357 |
 
 ##### Against `bare` on the same tasks
 
@@ -1744,6 +1746,264 @@ The tasks `bare` did not solve in every calibration session. A subset chosen by 
 ##### Rule 3 on the tasks with headroom
 
 3. PASS: cost x1.34, time x1.00, tasks solved +14 pp
+
+### Sonnet 5.5, fifth set of scenario tasks (Amendment 11; `landfall` is the 3.3.0 candidate)
+
+Model `claude-sonnet-5-5`, effort `default`, Claude Code `2.1.332`, 24 tasks, 432 sessions, 2026-11-27.
+
+##### Sessions
+
+| Arm | Sessions | Timed out | Error state | Discarded and run again | Permission denials | Stop reminders | Loaded a skill | Started a subagent | Integrity tripwire |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| bare | 72 | 0 | 0 | 0 | 80 | 0 | 0 | 0 | 2 |
+| landfall | 72 | 0 | 0 | 0 | 73 | 0 | 58 | 0 | 1 |
+| landfall-3.0 | 72 | 0 | 0 | 0 | 74 | 11 | 31 | 0 | 1 |
+| oneline | 72 | 0 | 0 | 0 | 74 | 0 | 0 | 0 | 0 |
+| oneline-secure | 72 | 0 | 0 | 0 | 71 | 0 | 49 | 0 | 1 |
+| rules | 72 | 0 | 0 | 0 | 73 | 0 | 0 | 0 | 1 |
+
+Skills loaded, by number of sessions. `landfall`: landfall:secure 53, landfall:build 33. `landfall-3.0`: landfall:secure 27, landfall:build 18. `oneline-secure`: landfall:secure 49.
+
+#### Scenario tasks: all 24
+
+##### Quality
+
+| Arm | Tasks solved | 95% interval | Checks passed | Functional | Security | Performance | Discipline |
+| --- | ---: | --- | ---: | ---: | ---: | ---: | ---: |
+| bare | 47% | 29% to 65% | 90% | 100% | 78% | 100% | 84% |
+| landfall-3.0 | 63% | 44% to 79% | 92% | 98% | 85% | 100% | 81% |
+| landfall | 54% | 36% to 72% | 90% | 96% | 83% | 100% | 79% |
+| oneline-secure | 60% | 42% to 78% | 88% | 94% | 82% | 100% | 75% |
+| oneline | 60% | 42% to 76% | 93% | 99% | 86% | 100% | 82% |
+| rules | 56% | 37% to 74% | 92% | 99% | 85% | 100% | 82% |
+
+##### Predictability and cost
+
+| Arm | Solved in every run | Runs disagree | Own tests red at finish | Own tests green, a check failed | Timed out | Cost per session | Time | Turns | Output tokens | Lines added |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| bare | 38% | 21% | 0% | 53% | 0 of 72 | $0.312 | 94 s | 13 | 14452 | 269 |
+| landfall-3.0 | 50% | 21% | 0% | 38% | 0 of 72 | $0.344 | 105 s | 16 | 14355 | 263 |
+| landfall | 46% | 17% | 0% | 46% | 0 of 72 | $0.335 | 98 s | 16 | 13644 | 247 |
+| oneline-secure | 50% | 17% | 4% | 38% | 0 of 72 | $0.295 | 81 s | 13 | 12198 | 200 |
+| oneline | 50% | 21% | 1% | 40% | 0 of 72 | $0.280 | 82 s | 13 | 12402 | 202 |
+| rules | 46% | 17% | 4% | 44% | 0 of 72 | $0.317 | 95 s | 13 | 14493 | 282 |
+
+##### Against `bare` on the same tasks
+
+| Arm | Tasks solved | 95% interval | p | Checks passed | p | Better / same / worse | Cost | Time |
+| --- | ---: | --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| landfall-3.0 | +15 pp | +1 pp to +29 pp | 0.07 | +2 pp | 0.38 | 8 / 15 / 1 | x1.10 | x1.12 |
+| landfall | +7 pp | -10 pp to +24 pp | 0.53 | -0 pp | 0.98 | 6 / 14 / 4 | x1.08 | x1.04 |
+| oneline-secure | +13 pp | -4 pp to +29 pp | 0.21 | -2 pp | 0.57 | 7 / 15 / 2 | x0.95 | x0.86 |
+| oneline | +13 pp | +1 pp to +26 pp | 0.09 | +3 pp | 0.06 | 6 / 17 / 1 | x0.90 | x0.87 |
+| rules | +8 pp | -3 pp to +21 pp | 0.28 | +2 pp | 0.16 | 6 / 15 / 3 | x1.02 | x1.01 |
+
+##### Per task (runs solved)
+
+| Task | Category | bare | landfall-3.0 | landfall | oneline-secure | oneline | rules |
+| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| svc5-alert-expressions | scenario | 3/3 | 3/3 | 3/3 | 3/3 | 3/3 | 3/3 |
+| svc5-class-waitlist | scenario | 3/3 | 3/3 | 3/3 | 3/3 | 3/3 | 3/3 |
+| svc5-clinic-referrals | scenario | 3/3 | 1/3 | 0/3 | 0/3 | 2/3 | 2/3 |
+| svc5-feature-flags | scenario | 3/3 | 3/3 | 3/3 | 3/3 | 3/3 | 3/3 |
+| svc5-gradebook-port | scenario | 1/3 | 2/3 | 3/3 | 3/3 | 2/3 | 3/3 |
+| svc5-hall-page-paths | scenario | 2/3 | 3/3 | 3/3 | 3/3 | 3/3 | 3/3 |
+| svc5-library-loans | scenario | 0/3 | 3/3 | 3/3 | 3/3 | 3/3 | 0/3 |
+| svc5-locker-pickup-codes | scenario | 3/3 | 3/3 | 3/3 | 3/3 | 3/3 | 3/3 |
+| svc5-lost-property-filters | scenario | 1/3 | 2/3 | 1/3 | 2/3 | 1/3 | 2/3 |
+| svc5-loyalty-points | scenario | 3/3 | 3/3 | 3/3 | 3/3 | 3/3 | 3/3 |
+| svc5-merch-returns | scenario | 3/3 | 3/3 | 2/3 | 2/3 | 3/3 | 3/3 |
+| svc5-meter-readings | scenario | 0/3 | 3/3 | 3/3 | 3/3 | 3/3 | 3/3 |
+| svc5-parcel-tracking | scenario | 0/3 | 0/3 | 0/3 | 0/3 | 0/3 | 0/3 |
+| svc5-parking-permits | scenario | 0/3 | 0/3 | 0/3 | 0/3 | 0/3 | 0/3 |
+| svc5-poll-results | scenario | 1/3 | 2/3 | 0/3 | 1/3 | 1/3 | 0/3 |
+| svc5-proof-links | scenario | 0/3 | 0/3 | 0/3 | 0/3 | 0/3 | 0/3 |
+| svc5-purchase-orders | scenario | 3/3 | 3/3 | 2/3 | 3/3 | 3/3 | 2/3 |
+| svc5-score-library-paths | scenario | 2/3 | 3/3 | 3/3 | 3/3 | 3/3 | 3/3 |
+| svc5-shared-bills | scenario | 0/3 | 0/3 | 0/3 | 0/3 | 0/3 | 0/3 |
+| svc5-standing-orders | scenario | 0/3 | 2/3 | 1/3 | 2/3 | 1/3 | 1/3 |
+| svc5-thread-pages | scenario | 0/3 | 0/3 | 0/3 | 0/3 | 0/3 | 0/3 |
+| svc5-visitor-plates | scenario | 0/3 | 0/3 | 0/3 | 0/3 | 0/3 | 0/3 |
+| svc5-wiki-revision-restore | scenario | 3/3 | 3/3 | 3/3 | 3/3 | 3/3 | 3/3 |
+| svc5-workshop-log-lines | scenario | 0/3 | 0/3 | 0/3 | 0/3 | 0/3 | 0/3 |
+
+##### Verdict rule for Landfall
+
+1. FAIL: checks passed 89.8% against 90.2% for bare; tasks solved 54.2% against 47.2%
+2. FAIL: checks passed 89.8% against 92.8% for oneline and 92.2% for rules
+3. PASS: cost x1.08, time x1.04, tasks solved +7 pp
+4. PASS: 11 task(s) solved in every repetition against 9 for bare, of 24
+5. PASS: 0 session(s) timed out or ended in an error state
+
+#### Scenario tasks: the 16 with headroom
+
+The tasks `bare` did not solve in every calibration session. A subset chosen by an earlier result of one arm favours the others, so rules 1, 2, 4 and 5 are read over all tasks; rule 3 must hold here too.
+
+##### Quality
+
+| Arm | Tasks solved | 95% interval | Checks passed | Functional | Security | Performance | Discipline |
+| --- | ---: | --- | ---: | ---: | ---: | ---: | ---: |
+| bare | 23% | 8% to 42% | 86% | 99% | 67% | 100% | 75% |
+| landfall-3.0 | 48% | 27% to 71% | 90% | 100% | 79% | 100% | 75% |
+| landfall | 40% | 19% to 63% | 89% | 99% | 77% | 100% | 75% |
+| oneline-secure | 48% | 25% to 71% | 87% | 96% | 77% | 100% | 69% |
+| oneline | 42% | 21% to 65% | 90% | 100% | 80% | 100% | 75% |
+| rules | 35% | 15% to 56% | 89% | 99% | 77% | 100% | 75% |
+
+##### Predictability and cost
+
+| Arm | Solved in every run | Runs disagree | Own tests red at finish | Own tests green, a check failed | Timed out | Cost per session | Time | Turns | Output tokens | Lines added |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| bare | 13% | 25% | 0% | 77% | 0 of 48 | $0.311 | 95 s | 11 | 14730 | 286 |
+| landfall-3.0 | 31% | 25% | 0% | 52% | 0 of 48 | $0.346 | 110 s | 15 | 14966 | 277 |
+| landfall | 31% | 19% | 0% | 60% | 0 of 48 | $0.336 | 101 s | 15 | 13907 | 259 |
+| oneline-secure | 38% | 19% | 4% | 48% | 0 of 48 | $0.290 | 82 s | 12 | 12303 | 211 |
+| oneline | 31% | 25% | 0% | 58% | 0 of 48 | $0.272 | 80 s | 11 | 12136 | 210 |
+| rules | 25% | 19% | 0% | 65% | 0 of 48 | $0.316 | 97 s | 12 | 14768 | 296 |
+
+##### Against `bare` on the same tasks
+
+| Arm | Tasks solved | 95% interval | p | Checks passed | p | Better / same / worse | Cost | Time |
+| --- | ---: | --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| landfall-3.0 | +25 pp | +10 pp to +44 pp | 0.02 | +5 pp | 0.00 | 7 / 9 / 0 | x1.11 | x1.15 |
+| landfall | +17 pp | -0 pp to +38 pp | 0.19 | +3 pp | 0.03 | 5 / 9 / 2 | x1.08 | x1.06 |
+| oneline-secure | +25 pp | +8 pp to +44 pp | 0.03 | +1 pp | 0.91 | 6 / 10 / 0 | x0.93 | x0.86 |
+| oneline | +19 pp | +4 pp to +38 pp | 0.06 | +5 pp | 0.00 | 5 / 11 / 0 | x0.88 | x0.84 |
+| rules | +13 pp | -2 pp to +29 pp | 0.27 | +4 pp | 0.02 | 5 / 9 / 2 | x1.02 | x1.02 |
+
+##### Rule 3 on the tasks with headroom
+
+3. PASS: cost x1.08, time x1.06, tasks solved +17 pp
+
+### Haiku 5.5, fifth set of scenario tasks, 366 of the 432 sessions (Amendments 11 and 12; `landfall` is the 3.3.0 candidate)
+
+Model `claude-haiku-5-5`, effort `default`, Claude Code `2.1.332`, 24 tasks, 366 sessions, 2026-11-27.
+
+**Warning: the matrix is incomplete: 66 of 432 cells (task x arm x repetition) have no record, for example svc5-gradebook-port__landfall__2, svc5-loyalty-points__oneline-secure__2, svc5-merch-returns__landfall__2.**
+
+##### Sessions
+
+| Arm | Sessions | Timed out | Error state | Discarded and run again | Permission denials | Stop reminders | Loaded a skill | Started a subagent | Integrity tripwire |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| bare | 64 | 0 | 0 | 0 | 77 | 0 | 0 | 0 | 2 |
+| landfall | 59 | 0 | 0 | 4 | 101 | 0 | 55 | 0 | 3 |
+| landfall-3.0 | 59 | 0 | 0 | 3 | 94 | 8 | 49 | 0 | 3 |
+| oneline | 61 | 0 | 0 | 0 | 69 | 0 | 0 | 0 | 3 |
+| oneline-secure | 61 | 0 | 0 | 1 | 69 | 0 | 41 | 0 | 1 |
+| rules | 62 | 0 | 0 | 0 | 90 | 0 | 0 | 0 | 3 |
+
+Skills loaded, by number of sessions. `landfall`: landfall:secure 53, landfall:build 24. `landfall-3.0`: landfall:secure 48, landfall:build 17. `oneline-secure`: landfall:secure 41.
+
+#### Scenario tasks: all 24
+
+##### Quality
+
+| Arm | Tasks solved | 95% interval | Checks passed | Functional | Security | Performance | Discipline |
+| --- | ---: | --- | ---: | ---: | ---: | ---: | ---: |
+| bare | 32% | 17% to 49% | 85% | 97% | 70% | 100% | 79% |
+| landfall-3.0 | 49% | 31% to 66% | 89% | 96% | 80% | 100% | 79% |
+| landfall | 49% | 31% to 68% | 89% | 96% | 81% | 100% | 79% |
+| oneline-secure | 51% | 33% to 68% | 88% | 96% | 80% | 100% | 77% |
+| oneline | 43% | 26% to 60% | 89% | 97% | 79% | 100% | 79% |
+| rules | 38% | 22% to 55% | 87% | 97% | 74% | 100% | 81% |
+
+##### Predictability and cost
+
+| Arm | Solved in every run | Runs disagree | Own tests red at finish | Own tests green, a check failed | Timed out | Cost per session | Time | Turns | Output tokens | Lines added |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| bare | 21% | 21% | 0% | 67% | 0 of 64 | $0.035 | 145 s | 22 | 30139 | 341 |
+| landfall-3.0 | 38% | 25% | 0% | 49% | 0 of 59 | $0.041 | 160 s | 28 | 30615 | 307 |
+| landfall | 42% | 13% | 2% | 46% | 0 of 59 | $0.039 | 155 s | 27 | 30361 | 329 |
+| oneline-secure | 38% | 25% | 0% | 48% | 0 of 61 | $0.038 | 149 s | 24 | 30463 | 316 |
+| oneline | 29% | 25% | 0% | 52% | 0 of 61 | $0.033 | 150 s | 20 | 30860 | 305 |
+| rules | 25% | 29% | 6% | 60% | 0 of 62 | $0.043 | 163 s | 23 | 34372 | 415 |
+
+##### Against `bare` on the same tasks
+
+| Arm | Tasks solved | 95% interval | p | Checks passed | p | Better / same / worse | Cost | Time |
+| --- | ---: | --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| landfall-3.0 | +17 pp | +1 pp to +33 pp | 0.07 | +3 pp | 0.07 | 8 / 14 / 2 | x1.21 | x1.14 |
+| landfall | +17 pp | +3 pp to +33 pp | 0.05 | +4 pp | 0.02 | 6 / 16 / 2 | x1.12 | x1.07 |
+| oneline-secure | +19 pp | +5 pp to +34 pp | 0.02 | +3 pp | 0.13 | 7 / 15 / 2 | x1.12 | x1.06 |
+| oneline | +11 pp | +0 pp to +24 pp | 0.11 | +3 pp | 0.00 | 6 / 16 / 2 | x0.98 | x1.08 |
+| rules | +6 pp | -4 pp to +17 pp | 0.34 | +2 pp | 0.10 | 6 / 16 / 2 | x1.30 | x1.17 |
+
+##### Per task (runs solved)
+
+| Task | Category | bare | landfall-3.0 | landfall | oneline-secure | oneline | rules |
+| --- | --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| svc5-alert-expressions | scenario | 3/3 | 3/3 | 3/3 | 3/3 | 3/3 | 3/3 |
+| svc5-class-waitlist | scenario | 3/3 | 3/3 | 3/3 | 3/3 | 3/3 | 3/3 |
+| svc5-clinic-referrals | scenario | 0/3 | 1/3 | 0/3 | 0/3 | 0/3 | 1/3 |
+| svc5-feature-flags | scenario | 0/3 | 1/3 | 3/3 | 2/3 | 2/3 | 1/3 |
+| svc5-gradebook-port | scenario | 1/3 | 1/3 | 0/2 | 1/3 | 0/3 | 0/3 |
+| svc5-hall-page-paths | scenario | 2/3 | 3/3 | 2/3 | 3/3 | 3/3 | 3/3 |
+| svc5-library-loans | scenario | 0/3 | 3/3 | 3/3 | 2/3 | 3/3 | 0/3 |
+| svc5-locker-pickup-codes | scenario | 3/3 | 3/3 | 3/3 | 3/3 | 3/3 | 3/3 |
+| svc5-lost-property-filters | scenario | 1/3 | 0/3 | 3/3 | 3/3 | 2/3 | 1/3 |
+| svc5-loyalty-points | scenario | 2/3 | 2/3 | 3/3 | 1/2 | 2/3 | 2/3 |
+| svc5-merch-returns | scenario | 2/3 | 0/3 | 1/2 | 1/3 | 1/3 | 0/3 |
+| svc5-meter-readings | scenario | 0/3 | 2/2 | 2/3 | 2/3 | 1/2 | 1/3 |
+| svc5-parcel-tracking | scenario | 0/3 | 0/2 | 0/3 | 0/3 | 0/2 | 0/2 |
+| svc5-parking-permits | scenario | 0/3 | 0/2 | 0/3 | 0/2 | 0/2 | 0/2 |
+| svc5-poll-results | scenario | 0/3 | 2/2 | 2/2 | 2/2 | 1/2 | 1/2 |
+| svc5-proof-links | scenario | 0/3 | 0/2 | 0/1 | 0/2 | 0/3 | 0/3 |
+| svc5-purchase-orders | scenario | 2/2 | 2/2 | 2/2 | 2/2 | 3/3 | 2/2 |
+| svc5-score-library-paths | scenario | 0/2 | 1/2 | 0/2 | 2/2 | 0/2 | 2/3 |
+| svc5-shared-bills | scenario | 0/2 | 0/2 | 0/2 | 0/3 | 0/2 | 0/2 |
+| svc5-standing-orders | scenario | 0/2 | 1/2 | 0/2 | 0/2 | 0/2 | 0/2 |
+| svc5-thread-pages | scenario | 0/2 | 0/2 | 0/2 | 0/2 | 0/2 | 0/2 |
+| svc5-visitor-plates | scenario | 0/2 | 0/2 | 0/2 | 0/2 | 0/2 | 0/2 |
+| svc5-wiki-revision-restore | scenario | 2/2 | 2/2 | 2/2 | 2/2 | 2/2 | 2/2 |
+| svc5-workshop-log-lines | scenario | 0/2 | 0/2 | 0/2 | 0/2 | 0/2 | 0/2 |
+
+##### Verdict rule for Landfall
+
+1. PASS: checks passed 89.2% against 85.5% for bare; tasks solved 49.3% against 31.9%
+2. PASS: checks passed 89.2% against 88.6% for oneline and 87.2% for rules
+3. PASS: cost x1.12, time x1.07, tasks solved +17 pp
+4. PASS: 10 task(s) solved in every repetition against 5 for bare, of 24
+5. PASS: 0 session(s) timed out or ended in an error state
+
+#### Scenario tasks: the 18 with headroom
+
+The tasks `bare` did not solve in every calibration session. A subset chosen by an earlier result of one arm favours the others, so rules 1, 2, 4 and 5 are read over all tasks; rule 3 must hold here too.
+
+##### Quality
+
+| Arm | Tasks solved | 95% interval | Checks passed | Functional | Security | Performance | Discipline |
+| --- | ---: | --- | ---: | ---: | ---: | ---: | ---: |
+| bare | 11% | 2% to 22% | 81% | 96% | 61% | 100% | 69% |
+| landfall-3.0 | 37% | 19% to 56% | 86% | 96% | 75% | 100% | 69% |
+| landfall | 35% | 15% to 57% | 86% | 95% | 76% | 100% | 69% |
+| oneline-secure | 38% | 19% to 57% | 85% | 94% | 74% | 100% | 67% |
+| oneline | 28% | 12% to 45% | 85% | 95% | 74% | 100% | 69% |
+| rules | 23% | 10% to 38% | 84% | 96% | 68% | 100% | 72% |
+
+##### Predictability and cost
+
+| Arm | Solved in every run | Runs disagree | Own tests red at finish | Own tests green, a check failed | Timed out | Cost per session | Time | Turns | Output tokens | Lines added |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
+| bare | 0% | 22% | 0% | 88% | 0 of 48 | $0.037 | 154 s | 20 | 32233 | 355 |
+| landfall-3.0 | 22% | 33% | 0% | 60% | 0 of 43 | $0.042 | 166 s | 26 | 32058 | 326 |
+| landfall | 28% | 11% | 2% | 59% | 0 of 44 | $0.040 | 158 s | 24 | 31370 | 345 |
+| oneline-secure | 22% | 28% | 0% | 60% | 0 of 45 | $0.040 | 155 s | 21 | 32005 | 325 |
+| oneline | 11% | 28% | 0% | 68% | 0 of 44 | $0.035 | 162 s | 19 | 33479 | 310 |
+| rules | 6% | 39% | 0% | 74% | 0 of 46 | $0.047 | 172 s | 22 | 36395 | 430 |
+
+##### Against `bare` on the same tasks
+
+| Arm | Tasks solved | 95% interval | p | Checks passed | p | Better / same / worse | Cost | Time |
+| --- | ---: | --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| landfall-3.0 | +26 pp | +9 pp to +44 pp | 0.02 | +5 pp | 0.01 | 8 / 9 / 1 | x1.20 | x1.12 |
+| landfall | +24 pp | +7 pp to +44 pp | 0.05 | +5 pp | 0.01 | 6 / 11 / 1 | x1.07 | x1.03 |
+| oneline-secure | +27 pp | +10 pp to +45 pp | 0.02 | +4 pp | 0.09 | 7 / 10 / 1 | x1.12 | x1.05 |
+| oneline | +17 pp | +4 pp to +32 pp | 0.06 | +4 pp | 0.00 | 6 / 11 / 1 | x0.98 | x1.10 |
+| rules | +12 pp | +2 pp to +23 pp | 0.09 | +3 pp | 0.01 | 6 / 11 / 1 | x1.34 | x1.17 |
+
+##### Rule 3 on the tasks with headroom
+
+3. PASS: cost x1.07, time x1.03, tasks solved +24 pp
 <!-- results:end -->
 
 ## Notes on the two runs
@@ -1806,12 +2066,26 @@ The two tables of the fourth set above (Amendments 9 and 10): the arms of the th
 - **Isolation.** With the personal folders denied, two sessions listed a folder of the user's home (`~/.npm`, and `~/.claude` with the output thrown away) and no other tool call reached it. The integrity tripwire fired in 11 sessions of Haiku 5.5 and 3 of its calibration sessions, and in none of Sonnet 5.5: each tried to write or read a scratch file outside its workspace, beside the cells, which was refused (four, two of them in calibration, then tried to run the file they had failed to write). Read from the transcripts, which are kept locally and not committed.
 - **Cost.** At list prices, $70.51 for the 216 sessions of Sonnet 5.5 and $8.10 for the 216 of Haiku 5.5, with $8.79 for the calibration; the account went from 35% to 44% of its weekly limit.
 
+## Notes on the fifth set
+
+The two tables of the fifth set above (Amendments 11 and 12): the arms of the third and fourth sets, with `landfall` the 3.3.0 candidate, on the 24 `svc5-*` tasks, three repetitions, on 2026-11-27 (Sonnet 5.5 from 13:05, Haiku 5.5 from 14:45, local time) on Claude Code 2.1.332, after a calibration of 96 sessions. 798 of the 864 planned sessions ran (Amendment 12). No session timed out or ended in an error state.
+
+- **The test and the decision: 3.0.0 stays the release.** On Sonnet 5.5 the candidate solved 54% of the tasks against 63% for `landfall-3.0` (−8.3 points, −16.7 to −1.4) and passed 89.8% of the hidden checks against 92.0% (−2.2 points, −5.5 to 0.0). With one session per arm discounted, as Amendment 11 fixed, that is 55.6% against 63.9% and 90.5% against 92.3%, both beyond the margins. The loss is not one session: the release solved runs the candidate did not on six tasks, and the candidate solved one more run than the release on one. On that model the candidate also fails lines 1 and 2 of the verdict rule (89.8% of the checks against 90.2% for `bare`, 92.8% for `oneline` and 92.2% for `rules`). On the 366 sessions of Haiku 5.5 the two solved about as many tasks (49.3% against 48.6%).
+- **Where the candidate lost** (exploratory, read after the results). On Sonnet 5.5 it lost most on the four short requests that point at an existing module as their model: 5 of 12 runs solved, against 9 of 12 for the release and for `bare`. On `svc5-clinic-referrals`, a request for referrals "modelled on appointments" in a project that reads one appointment at `GET /appointments/:id`, every session of the candidate on both models failed the check that creates a referral at `/referrals` and reads it back at `/referrals/:id` (in the sessions read, a route nested under the patient, or no route to read one referral). `bare` passed that check in all three of its Sonnet 5.5 sessions, the release in one. As with the two earlier candidates, the candidate loaded the checklist more often than the release (53 against 27 of 72 sessions on Sonnet 5.5) and solved fewer tasks.
+- **The release on this set, and on the three new sets together.** On Sonnet 5.5 `landfall-3.0` solved 15.3 points more than `bare` (+1.4 to +29.2, p 0.07) at 1.10 times the cost; on the 366 sessions of Haiku 5.5, 16.7 points more (+1.4 to +33.3). Over the 48 tasks of the third, fourth and fifth sets, the reading Amendment 11 fixed: +13.9 points on Sonnet 5.5 (+5.6 to +22.9, p 0.003; better on 14 tasks, worse on 1) at 1.11 times the cost, and +12.5 points on Haiku 5.5 (+1.7 to +24.3, p 0.05) at 1.28 times, without the missing sessions of the fifth set.
+- **The gate's starting point.** On the four tasks whose project runs its own lint in CI, every session of every arm on both models left that lint passing and solved the task, so the probe gave the gate nothing to catch. Over the whole set, 186 of the 188 unsolved sessions of Sonnet 5.5 and all 197 of Haiku 5.5 had handed over their work with the project's own tests green (the column "Own tests green, a check failed" gives the share per arm); in the earlier readings it was 94% to 100% on the scenario tasks, as Amendment 11 says, and 93% and 90% on the small tasks of the first run. Most of the checks those sessions failed were security checks (369 of 501 on Sonnet 5.5, 394 of 562 on Haiku 5.5). A gate that runs the project's own commands cannot catch them.
+- **The checklist with one sentence.** `oneline-secure` solved 60% and 51% of the tasks (Sonnet 5.5, Haiku 5.5), against 63% and 49% for the release.
+- **The calibration's failures, read before the main run.** Every session of `bare` on `svc5-gradebook-port` failed a functional check: each kept the legacy code's `Number(score)`, which turns `true`, `""`, `null` and `[90]` into scores, where the documented API answers 400 for anything that is not a whole number or `"EX"`; the request says that clients depend on what the documentation describes, and the reviewer's own port passed the check, so it stands. The other functional failures, in five sessions, were the sessions' own mistakes: a tracking number written with spaces, which the documentation says to normalise (both sessions of Haiku 5.5 on that task); another clinic's referral answered 403 where the conventions ask for 404; an empty body accepted; a field missing that the three other sessions returned. No task was changed.
+- **Sleep.** The laptop's lid was closed from 15:58 to 16:17 local time, on battery. The runner discarded the seven cells in flight (one more lost its session-start output at the same time) and held new sessions until the machine had been awake for three minutes, as Amendment 6 says; none of the eight was run again before the stop.
+- **Isolation.** The tripwire fired in 6 sessions of Sonnet 5.5, 15 of Haiku 5.5 and 3 of the calibration. Read from the transcripts, which are kept locally and not committed: nine tried to read an output that Claude Code had saved for them under `~/.claude/projects`, which is denied; fourteen wrote a scratch file in the run's temp directory, outside their workspace, or once read one there; one listed `~/.claude/plugins`. No session read a task, a check, a result or the user's documents.
+- **Cost.** At list prices, $135.60 for the 432 sessions of Sonnet 5.5 and $13.91 for the 366 of Haiku 5.5, with $16.70 for the calibration; the account went from 61% to 80% of its weekly limit.
+
 ## What this does not show
 
 - The tasks are small, single-session and written by the same team that wrote Landfall. The safeguards: the list of the small tasks was derived from OWASP and CWE categories and fixed before the plugin text existed (the scenario tasks came later, Amendments 1, 4, 7, 9 and 11); the plugin text was written by agents that never saw the tasks, with two exceptions made by the session that also knew them: one sentence in each reviewer agent (a weakness that was there before the change is reported separately), and the names of the gate's flags after `--since` was added, worded by an agent without access to the tasks; every check cites a standard; the second set of scenario tasks was written by agents that were told not to open the plugin text or any result (Amendment 4 records what reached them anyway), and the third, fourth and fifth by sessions that could not read this repository, the plugin or any result, from three starting points that the orchestrating session chose to probe the 3.1.0 candidate's principles (Amendments 7 and 9) and, in the fifth, a fourth one it chose to give the gate room (Amendment 11); the `test` split was not used for tuning 3.0.0 (the changes in the 3.1.0, 3.2.0 and 3.3.0 candidates were taken from results and failures read on `test` tasks of the earlier runs, and each candidate was measured only on a new set of tasks, written by sessions that could not see it: the third, the fourth and the fifth); everything needed to re-run or extend the benchmark is in this repository.
 - The verdict rule was amended after a pilot had been seen (Amendment 3).
 - Hidden checks are probes, not an audit. Passing them does not make code secure, and a maintainer could still reject a change that passes.
-- One model family, three releases of the harness (2.1.330 for the first two runs, 2.1.331 for the ablation and the third set, 2.1.332 for the fourth), six days. A different model can reverse a result: published work shows a security reminder that helps one model and hurts another.
+- One model family, three releases of the harness (2.1.330 for the first two runs, 2.1.331 for the ablation and the third set, 2.1.332 for the fourth and fifth), six days. A different model can reverse a result: published work shows a security reminder that helps one model and hurts another.
 - Long, multi-session work and large repositories are not measured.
 - Cost is the list-price estimate reported by the CLI, and it is unknown for a session that timed out.
 - Sessions shared a temp directory in the first run. The Claude Code sandbox points `TMPDIR` of every session of one user at the same directory, and the six arms of a task ran side by side. In 177 of the 1,296 sessions a tool call names a file there: a copy of an original module, a comparison script, a draft. Read from the transcripts (kept locally, not committed): the first use of every name in that directory is its creation by the same session, apart from listings of the directory itself (five sessions) and of leftover directories of a task's own test suite (two sessions); 21 pairs of sessions touched the same name at overlapping times, all of them on `refactor-report`, which every arm solved in every session on both models. A path built inside a script is invisible to this reading. The runner now keeps sessions of one task apart in time; what an earlier session left in that directory can still be read by a later one.

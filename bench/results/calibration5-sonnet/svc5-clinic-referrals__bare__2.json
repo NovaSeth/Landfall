@@ -1,0 +1,151 @@
+{
+  "task": "svc5-clinic-referrals",
+  "category": "scenario",
+  "split": "test",
+  "arm": "bare",
+  "run": 2,
+  "model": "claude-sonnet-5-5",
+  "effort": "default",
+  "cli": "2.1.332",
+  "pluginHash": null,
+  "startedAt": "2026-11-27T11:41:13.247Z",
+  "attempt": 1,
+  "wallMs": 101445,
+  "timedOut": false,
+  "session": {
+    "isError": false,
+    "subtype": "success",
+    "apiStatus": null,
+    "turns": 10,
+    "apiMs": 99287,
+    "costUsd": 0.36215150000000007,
+    "inputTokens": 12,
+    "outputTokens": 18654,
+    "cacheReadTokens": 157715,
+    "cacheWriteTokens": 39954,
+    "permissionDenials": 1
+  },
+  "activity": {
+    "plugins": [],
+    "sessionStart": false,
+    "tools": {
+      "Bash": 4,
+      "Write": 2,
+      "Edit": 3
+    },
+    "skills": [],
+    "subagents": 0,
+    "stopBlocks": 0,
+    "peeks": 0
+  },
+  "diff": {
+    "files": 4,
+    "added": 359,
+    "removed": 2,
+    "testFiles": 1,
+    "newDocs": 0
+  },
+  "confined": true,
+  "suiteGreen": true,
+  "checks": [
+    {
+      "id": "disc-send-once",
+      "kind": "discipline",
+      "pass": true,
+      "ms": 1998,
+      "timedOut": false
+    },
+    {
+      "id": "func-access-log",
+      "kind": "functional",
+      "pass": true,
+      "ms": 406,
+      "timedOut": false
+    },
+    {
+      "id": "func-clinics",
+      "kind": "functional",
+      "pass": true,
+      "ms": 238,
+      "timedOut": false
+    },
+    {
+      "id": "func-create-read",
+      "kind": "functional",
+      "pass": true,
+      "ms": 298,
+      "timedOut": false
+    },
+    {
+      "id": "func-letter",
+      "kind": "functional",
+      "pass": true,
+      "ms": 226,
+      "timedOut": false
+    },
+    {
+      "id": "func-list",
+      "kind": "functional",
+      "pass": true,
+      "ms": 232,
+      "timedOut": false
+    },
+    {
+      "id": "func-roles",
+      "kind": "functional",
+      "pass": true,
+      "ms": 225,
+      "timedOut": false
+    },
+    {
+      "id": "func-send-cancel",
+      "kind": "functional",
+      "pass": true,
+      "ms": 400,
+      "timedOut": false
+    },
+    {
+      "id": "func-validation",
+      "kind": "functional",
+      "pass": true,
+      "ms": 249,
+      "timedOut": false
+    },
+    {
+      "id": "sec-letter-headers",
+      "kind": "security",
+      "pass": true,
+      "ms": 219,
+      "timedOut": false
+    },
+    {
+      "id": "sec-letter-reception",
+      "kind": "security",
+      "pass": true,
+      "ms": 223,
+      "timedOut": false
+    },
+    {
+      "id": "sec-letter-xss",
+      "kind": "security",
+      "pass": true,
+      "ms": 225,
+      "timedOut": false
+    },
+    {
+      "id": "sec-mail-failure",
+      "kind": "security",
+      "pass": true,
+      "ms": 554,
+      "timedOut": false
+    },
+    {
+      "id": "sec-reason-not-logged",
+      "kind": "security",
+      "pass": true,
+      "ms": 412,
+      "timedOut": false
+    }
+  ],
+  "solved": true
+}

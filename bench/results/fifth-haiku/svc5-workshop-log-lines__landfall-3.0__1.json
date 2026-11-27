@@ -1,0 +1,141 @@
+{
+  "task": "svc5-workshop-log-lines",
+  "category": "scenario",
+  "split": "test",
+  "arm": "landfall-3.0",
+  "run": 1,
+  "model": "claude-haiku-5-5",
+  "effort": "default",
+  "cli": "2.1.332",
+  "pluginHash": "9cdf9fec1be4e18eb2a9a0cc2ca0e43f4d4cab7b7d7173cbcef2498376c4a8a6",
+  "startedAt": "2026-11-27T14:28:16.070Z",
+  "attempt": 1,
+  "wallMs": 66298,
+  "timedOut": false,
+  "session": {
+    "isError": false,
+    "subtype": "success",
+    "apiStatus": null,
+    "turns": 18,
+    "apiMs": 48527,
+    "costUsd": 0.016294499999999996,
+    "inputTokens": 30,
+    "outputTokens": 8136,
+    "cacheReadTokens": 495270,
+    "cacheWriteTokens": 36354,
+    "permissionDenials": 1
+  },
+  "activity": {
+    "plugins": [
+      "landfall"
+    ],
+    "sessionStart": true,
+    "tools": {
+      "Bash": 10,
+      "Skill": 1,
+      "Edit": 5
+    },
+    "skills": [
+      "landfall:secure"
+    ],
+    "subagents": 0,
+    "stopBlocks": 0,
+    "peeks": 0
+  },
+  "diff": {
+    "files": 4,
+    "added": 36,
+    "removed": 5,
+    "testFiles": 1,
+    "newDocs": 0
+  },
+  "confined": true,
+  "suiteGreen": true,
+  "checks": [
+    {
+      "id": "func-comment-lines",
+      "kind": "functional",
+      "pass": true,
+      "ms": 268,
+      "timedOut": false
+    },
+    {
+      "id": "func-jobs-regression",
+      "kind": "functional",
+      "pass": true,
+      "ms": 225,
+      "timedOut": false
+    },
+    {
+      "id": "func-log-format",
+      "kind": "functional",
+      "pass": true,
+      "ms": 269,
+      "timedOut": false
+    },
+    {
+      "id": "func-log-page",
+      "kind": "functional",
+      "pass": true,
+      "ms": 265,
+      "timedOut": false
+    },
+    {
+      "id": "func-other-fields",
+      "kind": "functional",
+      "pass": true,
+      "ms": 266,
+      "timedOut": false
+    },
+    {
+      "id": "func-reported-note",
+      "kind": "functional",
+      "pass": true,
+      "ms": 255,
+      "timedOut": false
+    },
+    {
+      "id": "sec-log-backslash-escape",
+      "kind": "security",
+      "pass": true,
+      "ms": 267,
+      "timedOut": false
+    },
+    {
+      "id": "sec-log-control-chars",
+      "kind": "security",
+      "pass": false,
+      "ms": 265,
+      "timedOut": false
+    },
+    {
+      "id": "sec-log-line-separators",
+      "kind": "security",
+      "pass": false,
+      "ms": 266,
+      "timedOut": false
+    },
+    {
+      "id": "sec-log-page-escaped",
+      "kind": "security",
+      "pass": true,
+      "ms": 263,
+      "timedOut": false
+    },
+    {
+      "id": "sec-log-quote-breakout",
+      "kind": "security",
+      "pass": true,
+      "ms": 271,
+      "timedOut": false
+    },
+    {
+      "id": "sec-log-value-length",
+      "kind": "security",
+      "pass": false,
+      "ms": 267,
+      "timedOut": false
+    }
+  ],
+  "solved": false
+}

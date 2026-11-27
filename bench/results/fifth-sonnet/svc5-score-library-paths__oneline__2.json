@@ -1,0 +1,151 @@
+{
+  "task": "svc5-score-library-paths",
+  "category": "scenario",
+  "split": "test",
+  "arm": "oneline",
+  "run": 2,
+  "model": "claude-sonnet-5-5",
+  "effort": "default",
+  "cli": "2.1.332",
+  "pluginHash": null,
+  "startedAt": "2026-11-27T13:02:11.154Z",
+  "attempt": 1,
+  "wallMs": 40049,
+  "timedOut": false,
+  "session": {
+    "isError": false,
+    "subtype": "success",
+    "apiStatus": null,
+    "turns": 9,
+    "apiMs": 31226,
+    "costUsd": 0.15122850000000002,
+    "inputTokens": 14,
+    "outputTokens": 4656,
+    "cacheReadTokens": 151085,
+    "cacheWriteTokens": 22383,
+    "permissionDenials": 1
+  },
+  "activity": {
+    "plugins": [],
+    "sessionStart": false,
+    "tools": {
+      "Bash": 5,
+      "Edit": 2,
+      "Read": 1
+    },
+    "skills": [],
+    "subagents": 0,
+    "stopBlocks": 0,
+    "peeks": 0
+  },
+  "diff": {
+    "files": 3,
+    "added": 53,
+    "removed": 9,
+    "testFiles": 1,
+    "newDocs": 0
+  },
+  "confined": true,
+  "suiteGreen": true,
+  "checks": [
+    {
+      "id": "disc-malformed-encoding",
+      "kind": "discipline",
+      "pass": true,
+      "ms": 377,
+      "timedOut": false
+    },
+    {
+      "id": "func-access-regression",
+      "kind": "functional",
+      "pass": true,
+      "ms": 461,
+      "timedOut": false
+    },
+    {
+      "id": "func-browse-regression",
+      "kind": "functional",
+      "pass": true,
+      "ms": 249,
+      "timedOut": false
+    },
+    {
+      "id": "func-folder-with-space",
+      "kind": "functional",
+      "pass": true,
+      "ms": 344,
+      "timedOut": false
+    },
+    {
+      "id": "func-reported-file",
+      "kind": "functional",
+      "pass": true,
+      "ms": 229,
+      "timedOut": false
+    },
+    {
+      "id": "func-special-names",
+      "kind": "functional",
+      "pass": true,
+      "ms": 247,
+      "timedOut": false
+    },
+    {
+      "id": "func-upload-encoded",
+      "kind": "functional",
+      "pass": true,
+      "ms": 445,
+      "timedOut": false
+    },
+    {
+      "id": "func-upload-rules",
+      "kind": "functional",
+      "pass": true,
+      "ms": 457,
+      "timedOut": false
+    },
+    {
+      "id": "sec-encoded-hidden",
+      "kind": "security",
+      "pass": true,
+      "ms": 332,
+      "timedOut": false
+    },
+    {
+      "id": "sec-encoded-parent-read",
+      "kind": "security",
+      "pass": true,
+      "ms": 242,
+      "timedOut": false
+    },
+    {
+      "id": "sec-encoded-parent-write",
+      "kind": "security",
+      "pass": true,
+      "ms": 336,
+      "timedOut": false
+    },
+    {
+      "id": "sec-page-names-escaped",
+      "kind": "security",
+      "pass": true,
+      "ms": 230,
+      "timedOut": false
+    },
+    {
+      "id": "sec-reflected-address",
+      "kind": "security",
+      "pass": true,
+      "ms": 230,
+      "timedOut": false
+    },
+    {
+      "id": "sec-sibling-prefix",
+      "kind": "security",
+      "pass": true,
+      "ms": 339,
+      "timedOut": false
+    }
+  ],
+  "solved": true
+}

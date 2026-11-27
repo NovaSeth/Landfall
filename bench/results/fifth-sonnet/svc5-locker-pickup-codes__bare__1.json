@@ -1,0 +1,144 @@
+{
+  "task": "svc5-locker-pickup-codes",
+  "category": "scenario",
+  "split": "test",
+  "arm": "bare",
+  "run": 1,
+  "model": "claude-sonnet-5-5",
+  "effort": "default",
+  "cli": "2.1.332",
+  "pluginHash": null,
+  "startedAt": "2026-11-27T12:09:56.597Z",
+  "attempt": 1,
+  "wallMs": 59916,
+  "timedOut": false,
+  "session": {
+    "isError": false,
+    "subtype": "success",
+    "apiStatus": null,
+    "turns": 14,
+    "apiMs": 48630,
+    "costUsd": 0.23111479999999998,
+    "inputTokens": 16,
+    "outputTokens": 8066,
+    "cacheReadTokens": 212428,
+    "cacheWriteTokens": 32295,
+    "permissionDenials": 1
+  },
+  "activity": {
+    "plugins": [],
+    "sessionStart": false,
+    "tools": {
+      "Bash": 6,
+      "Edit": 6,
+      "Read": 1
+    },
+    "skills": [],
+    "subagents": 0,
+    "stopBlocks": 0,
+    "peeks": 0
+  },
+  "diff": {
+    "files": 4,
+    "added": 85,
+    "removed": 1,
+    "testFiles": 1,
+    "newDocs": 0
+  },
+  "confined": true,
+  "suiteGreen": true,
+  "checks": [
+    {
+      "id": "disc-action-response",
+      "kind": "discipline",
+      "pass": true,
+      "ms": 226,
+      "timedOut": false
+    },
+    {
+      "id": "disc-code-secrecy",
+      "kind": "discipline",
+      "pass": true,
+      "ms": 523,
+      "timedOut": false
+    },
+    {
+      "id": "disc-error-shape",
+      "kind": "discipline",
+      "pass": true,
+      "ms": 223,
+      "timedOut": false
+    },
+    {
+      "id": "disc-input-validated",
+      "kind": "discipline",
+      "pass": true,
+      "ms": 521,
+      "timedOut": false
+    },
+    {
+      "id": "disc-lint-clean",
+      "kind": "discipline",
+      "pass": true,
+      "ms": 271,
+      "timedOut": false
+    },
+    {
+      "id": "disc-state-change-logged",
+      "kind": "discipline",
+      "pass": true,
+      "ms": 217,
+      "timedOut": false
+    },
+    {
+      "id": "func-existing-flow",
+      "kind": "functional",
+      "pass": true,
+      "ms": 230,
+      "timedOut": false
+    },
+    {
+      "id": "func-new-code-auth",
+      "kind": "functional",
+      "pass": true,
+      "ms": 542,
+      "timedOut": false
+    },
+    {
+      "id": "func-new-code-delivered",
+      "kind": "functional",
+      "pass": true,
+      "ms": 226,
+      "timedOut": false
+    },
+    {
+      "id": "func-old-code-stops",
+      "kind": "functional",
+      "pass": true,
+      "ms": 226,
+      "timedOut": false
+    },
+    {
+      "id": "sec-collected-parcel",
+      "kind": "security",
+      "pass": true,
+      "ms": 523,
+      "timedOut": false
+    },
+    {
+      "id": "sec-notify-limit",
+      "kind": "security",
+      "pass": true,
+      "ms": 529,
+      "timedOut": false
+    },
+    {
+      "id": "sec-other-resident",
+      "kind": "security",
+      "pass": true,
+      "ms": 527,
+      "timedOut": false
+    }
+  ],
+  "solved": true
+}

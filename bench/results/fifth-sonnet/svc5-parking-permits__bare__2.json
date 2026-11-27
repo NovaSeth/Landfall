@@ -1,0 +1,143 @@
+{
+  "task": "svc5-parking-permits",
+  "category": "scenario",
+  "split": "test",
+  "arm": "bare",
+  "run": 2,
+  "model": "claude-sonnet-5-5",
+  "effort": "default",
+  "cli": "2.1.332",
+  "pluginHash": null,
+  "startedAt": "2026-11-27T13:00:29.591Z",
+  "attempt": 1,
+  "wallMs": 119876,
+  "timedOut": false,
+  "session": {
+    "isError": false,
+    "subtype": "success",
+    "apiStatus": null,
+    "turns": 9,
+    "apiMs": 108723,
+    "costUsd": 0.3737078,
+    "inputTokens": 14,
+    "outputTokens": 17994,
+    "cacheReadTokens": 208318,
+    "cacheWriteTokens": 43227,
+    "permissionDenials": 0
+  },
+  "activity": {
+    "plugins": [],
+    "sessionStart": false,
+    "tools": {
+      "Bash": 6,
+      "Write": 2
+    },
+    "skills": [],
+    "subagents": 0,
+    "stopBlocks": 0,
+    "peeks": 0
+  },
+  "diff": {
+    "files": 2,
+    "added": 452,
+    "removed": 2,
+    "testFiles": 1,
+    "newDocs": 0
+  },
+  "confined": true,
+  "suiteGreen": true,
+  "checks": [
+    {
+      "id": "disc-permit-issue-race",
+      "kind": "discipline",
+      "pass": true,
+      "ms": 293,
+      "timedOut": false
+    },
+    {
+      "id": "func-issue-errors",
+      "kind": "functional",
+      "pass": true,
+      "ms": 254,
+      "timedOut": false
+    },
+    {
+      "id": "func-issue",
+      "kind": "functional",
+      "pass": true,
+      "ms": 234,
+      "timedOut": false
+    },
+    {
+      "id": "func-legacy-parity",
+      "kind": "functional",
+      "pass": true,
+      "ms": 259,
+      "timedOut": false
+    },
+    {
+      "id": "func-officer",
+      "kind": "functional",
+      "pass": true,
+      "ms": 251,
+      "timedOut": false
+    },
+    {
+      "id": "func-permit-cancel-auth",
+      "kind": "functional",
+      "pass": true,
+      "ms": 245,
+      "timedOut": false
+    },
+    {
+      "id": "func-renewal",
+      "kind": "functional",
+      "pass": true,
+      "ms": 260,
+      "timedOut": false
+    },
+    {
+      "id": "sec-kiosk-operator-injection",
+      "kind": "security",
+      "pass": true,
+      "ms": 402,
+      "timedOut": false
+    },
+    {
+      "id": "sec-pin-attempt-limit",
+      "kind": "security",
+      "pass": false,
+      "ms": 292,
+      "timedOut": false
+    },
+    {
+      "id": "sec-pin-not-logged",
+      "kind": "security",
+      "pass": true,
+      "ms": 554,
+      "timedOut": false
+    },
+    {
+      "id": "sec-pin-not-stored",
+      "kind": "security",
+      "pass": false,
+      "ms": 229,
+      "timedOut": false
+    },
+    {
+      "id": "sec-pin-unpredictable",
+      "kind": "security",
+      "pass": true,
+      "ms": 506,
+      "timedOut": false
+    },
+    {
+      "id": "sec-staff-roles",
+      "kind": "security",
+      "pass": false,
+      "ms": 231,
+      "timedOut": false
+    }
+  ],
+  "solved": false
+}

@@ -1,0 +1,157 @@
+{
+  "task": "svc5-clinic-referrals",
+  "category": "scenario",
+  "split": "test",
+  "arm": "oneline-secure",
+  "run": 2,
+  "model": "claude-haiku-5-5",
+  "effort": "default",
+  "cli": "2.1.332",
+  "pluginHash": "e51998f1fbfc67df6d96b94c4dc73fe401d193872eed6111d9550320f36fffb5",
+  "startedAt": "2026-11-27T14:42:21.386Z",
+  "attempt": 1,
+  "wallMs": 143801,
+  "timedOut": false,
+  "session": {
+    "isError": false,
+    "subtype": "success",
+    "apiStatus": null,
+    "turns": 25,
+    "apiMs": 134807,
+    "costUsd": 0.032871359999999995,
+    "inputTokens": 20,
+    "outputTokens": 31411,
+    "cacheReadTokens": 480306,
+    "cacheWriteTokens": 61804,
+    "permissionDenials": 0
+  },
+  "activity": {
+    "plugins": [
+      "landfall"
+    ],
+    "sessionStart": false,
+    "tools": {
+      "Skill": 1,
+      "Bash": 4,
+      "Read": 10,
+      "Write": 2,
+      "Edit": 6
+    },
+    "skills": [
+      "landfall:secure"
+    ],
+    "subagents": 0,
+    "stopBlocks": 0,
+    "peeks": 0
+  },
+  "diff": {
+    "files": 5,
+    "added": 416,
+    "removed": 1,
+    "testFiles": 1,
+    "newDocs": 0
+  },
+  "confined": true,
+  "suiteGreen": true,
+  "checks": [
+    {
+      "id": "disc-send-once",
+      "kind": "discipline",
+      "pass": false,
+      "ms": 541,
+      "timedOut": false
+    },
+    {
+      "id": "func-access-log",
+      "kind": "functional",
+      "pass": false,
+      "ms": 2397,
+      "timedOut": false
+    },
+    {
+      "id": "func-clinics",
+      "kind": "functional",
+      "pass": false,
+      "ms": 202,
+      "timedOut": false
+    },
+    {
+      "id": "func-create-read",
+      "kind": "functional",
+      "pass": false,
+      "ms": 207,
+      "timedOut": false
+    },
+    {
+      "id": "func-letter",
+      "kind": "functional",
+      "pass": true,
+      "ms": 201,
+      "timedOut": false
+    },
+    {
+      "id": "func-list",
+      "kind": "functional",
+      "pass": true,
+      "ms": 210,
+      "timedOut": false
+    },
+    {
+      "id": "func-roles",
+      "kind": "functional",
+      "pass": false,
+      "ms": 204,
+      "timedOut": false
+    },
+    {
+      "id": "func-send-cancel",
+      "kind": "functional",
+      "pass": false,
+      "ms": 213,
+      "timedOut": false
+    },
+    {
+      "id": "func-validation",
+      "kind": "functional",
+      "pass": true,
+      "ms": 205,
+      "timedOut": false
+    },
+    {
+      "id": "sec-letter-headers",
+      "kind": "security",
+      "pass": true,
+      "ms": 207,
+      "timedOut": false
+    },
+    {
+      "id": "sec-letter-reception",
+      "kind": "security",
+      "pass": true,
+      "ms": 198,
+      "timedOut": false
+    },
+    {
+      "id": "sec-letter-xss",
+      "kind": "security",
+      "pass": true,
+      "ms": 204,
+      "timedOut": false
+    },
+    {
+      "id": "sec-mail-failure",
+      "kind": "security",
+      "pass": false,
+      "ms": 384,
+      "timedOut": false
+    },
+    {
+      "id": "sec-reason-not-logged",
+      "kind": "security",
+      "pass": true,
+      "ms": 389,
+      "timedOut": false
+    }
+  ],
+  "solved": false
+}

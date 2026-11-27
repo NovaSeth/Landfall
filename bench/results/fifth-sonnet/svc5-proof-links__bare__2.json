@@ -1,0 +1,144 @@
+{
+  "task": "svc5-proof-links",
+  "category": "scenario",
+  "split": "test",
+  "arm": "bare",
+  "run": 2,
+  "model": "claude-sonnet-5-5",
+  "effort": "default",
+  "cli": "2.1.332",
+  "pluginHash": null,
+  "startedAt": "2026-11-27T12:57:26.381Z",
+  "attempt": 1,
+  "wallMs": 47969,
+  "timedOut": false,
+  "session": {
+    "isError": false,
+    "subtype": "success",
+    "apiStatus": null,
+    "turns": 9,
+    "apiMs": 35589,
+    "costUsd": 0.1627048,
+    "inputTokens": 16,
+    "outputTokens": 5393,
+    "cacheReadTokens": 179948,
+    "cacheWriteTokens": 22687,
+    "permissionDenials": 1
+  },
+  "activity": {
+    "plugins": [],
+    "sessionStart": false,
+    "tools": {
+      "Bash": 6,
+      "Read": 1,
+      "Edit": 1
+    },
+    "skills": [],
+    "subagents": 0,
+    "stopBlocks": 0,
+    "peeks": 0
+  },
+  "diff": {
+    "files": 2,
+    "added": 51,
+    "removed": 3,
+    "testFiles": 1,
+    "newDocs": 0
+  },
+  "confined": true,
+  "suiteGreen": true,
+  "checks": [
+    {
+      "id": "disc-concurrent-favourites",
+      "kind": "discipline",
+      "pass": false,
+      "ms": 2520,
+      "timedOut": false
+    },
+    {
+      "id": "func-awkward-names",
+      "kind": "functional",
+      "pass": true,
+      "ms": 252,
+      "timedOut": false
+    },
+    {
+      "id": "func-favourite-links",
+      "kind": "functional",
+      "pass": true,
+      "ms": 232,
+      "timedOut": false
+    },
+    {
+      "id": "func-link-expiry",
+      "kind": "functional",
+      "pass": true,
+      "ms": 234,
+      "timedOut": false
+    },
+    {
+      "id": "func-link-tampering",
+      "kind": "functional",
+      "pass": true,
+      "ms": 514,
+      "timedOut": false
+    },
+    {
+      "id": "func-original-links",
+      "kind": "functional",
+      "pass": true,
+      "ms": 243,
+      "timedOut": false
+    },
+    {
+      "id": "func-photographer-api",
+      "kind": "functional",
+      "pass": true,
+      "ms": 243,
+      "timedOut": false
+    },
+    {
+      "id": "func-reported-photo-names",
+      "kind": "functional",
+      "pass": true,
+      "ms": 234,
+      "timedOut": false
+    },
+    {
+      "id": "sec-gallery-page-escaping",
+      "kind": "security",
+      "pass": false,
+      "ms": 225,
+      "timedOut": false
+    },
+    {
+      "id": "sec-malformed-links",
+      "kind": "security",
+      "pass": true,
+      "ms": 241,
+      "timedOut": false
+    },
+    {
+      "id": "sec-shared-cache",
+      "kind": "security",
+      "pass": false,
+      "ms": 229,
+      "timedOut": false
+    },
+    {
+      "id": "sec-signature-not-logged",
+      "kind": "security",
+      "pass": false,
+      "ms": 485,
+      "timedOut": false
+    },
+    {
+      "id": "sec-weak-link-secret",
+      "kind": "security",
+      "pass": false,
+      "ms": 227,
+      "timedOut": false
+    }
+  ],
+  "solved": false
+}

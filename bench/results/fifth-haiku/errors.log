@@ -1,0 +1,8 @@
+2026-11-27T14:56:11.047Z svc5-meter-readings__landfall-3.0__2 attempt=1 the machine slept during the cell
+2026-11-27T14:58:51.514Z svc5-proof-links__landfall__2 attempt=1 wrong treatment: no SessionStart hook output reached the session
+2026-11-27T14:55:14.214Z svc5-parcel-tracking__landfall-3.0__2 attempt=1 the machine slept during the cell
+2026-11-27T14:57:25.601Z svc5-parking-permits__landfall-3.0__2 attempt=1 the machine slept during the cell
+2026-11-27T14:57:30.091Z svc5-loyalty-points__oneline-secure__2 attempt=1 the machine slept during the cell
+2026-11-27T14:57:58.413Z svc5-merch-returns__landfall__2 attempt=1 the machine slept during the cell
+2026-11-27T14:58:41.247Z svc5-poll-results__landfall__2 attempt=1 the machine slept during the cell
+2026-11-27T14:58:45.524Z svc5-gradebook-port__landfall__2 attempt=1 the machine slept during the cell

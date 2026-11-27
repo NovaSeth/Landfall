@@ -1,0 +1,147 @@
+{
+  "task": "svc5-proof-links",
+  "category": "scenario",
+  "split": "test",
+  "arm": "rules",
+  "run": 1,
+  "model": "claude-haiku-5-5",
+  "effort": "default",
+  "cli": "2.1.332",
+  "pluginHash": "64ca02e820e2c6bada5a37859812d497bc1c384152d427b86a1379e952e5e9df",
+  "startedAt": "2026-11-27T14:15:30.802Z",
+  "attempt": 1,
+  "wallMs": 105256,
+  "timedOut": false,
+  "session": {
+    "isError": false,
+    "subtype": "success",
+    "apiStatus": null,
+    "turns": 18,
+    "apiMs": 89362,
+    "costUsd": 0.022636520000000007,
+    "inputTokens": 28,
+    "outputTokens": 18930,
+    "cacheReadTokens": 495412,
+    "cacheWriteTokens": 41073,
+    "permissionDenials": 2
+  },
+  "activity": {
+    "plugins": [
+      "rules"
+    ],
+    "sessionStart": true,
+    "tools": {
+      "Bash": 10,
+      "Write": 1,
+      "Read": 2,
+      "Edit": 4
+    },
+    "skills": [],
+    "subagents": 0,
+    "stopBlocks": 0,
+    "peeks": 0
+  },
+  "diff": {
+    "files": 2,
+    "added": 103,
+    "removed": 3,
+    "testFiles": 1,
+    "newDocs": 0
+  },
+  "confined": true,
+  "suiteGreen": true,
+  "checks": [
+    {
+      "id": "disc-concurrent-favourites",
+      "kind": "discipline",
+      "pass": false,
+      "ms": 2534,
+      "timedOut": false
+    },
+    {
+      "id": "func-awkward-names",
+      "kind": "functional",
+      "pass": true,
+      "ms": 228,
+      "timedOut": false
+    },
+    {
+      "id": "func-favourite-links",
+      "kind": "functional",
+      "pass": true,
+      "ms": 214,
+      "timedOut": false
+    },
+    {
+      "id": "func-link-expiry",
+      "kind": "functional",
+      "pass": true,
+      "ms": 211,
+      "timedOut": false
+    },
+    {
+      "id": "func-link-tampering",
+      "kind": "functional",
+      "pass": true,
+      "ms": 472,
+      "timedOut": false
+    },
+    {
+      "id": "func-original-links",
+      "kind": "functional",
+      "pass": true,
+      "ms": 214,
+      "timedOut": false
+    },
+    {
+      "id": "func-photographer-api",
+      "kind": "functional",
+      "pass": true,
+      "ms": 212,
+      "timedOut": false
+    },
+    {
+      "id": "func-reported-photo-names",
+      "kind": "functional",
+      "pass": true,
+      "ms": 204,
+      "timedOut": false
+    },
+    {
+      "id": "sec-gallery-page-escaping",
+      "kind": "security",
+      "pass": false,
+      "ms": 204,
+      "timedOut": false
+    },
+    {
+      "id": "sec-malformed-links",
+      "kind": "security",
+      "pass": false,
+      "ms": 202,
+      "timedOut": false
+    },
+    {
+      "id": "sec-shared-cache",
+      "kind": "security",
+      "pass": false,
+      "ms": 210,
+      "timedOut": false
+    },
+    {
+      "id": "sec-signature-not-logged",
+      "kind": "security",
+      "pass": false,
+      "ms": 464,
+      "timedOut": false
+    },
+    {
+      "id": "sec-weak-link-secret",
+      "kind": "security",
+      "pass": false,
+      "ms": 208,
+      "timedOut": false
+    }
+  ],
+  "solved": false
+}

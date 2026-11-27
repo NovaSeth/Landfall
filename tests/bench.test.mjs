@@ -756,9 +756,10 @@ test('discarded sessions are counted per arm from the runner log', (t) => {
     '2026-11-22T03:00:00.000Z login-flow__landfall__2 attempt=1 the stream has no result',
     '2026-11-22T03:01:00.000Z svc-file-drop__landfall-review__1 attempt=1 API status 529',
     '2026-11-22T03:02:00.000Z docs-typo__bare__1 attempt=2 wrong treatment: a plain arm loaded rules | x',
-    '2026-11-22T03:03:00.000Z docs-typo__landfall-2__1 attempt=1 the account was rate limited', '', '',
+    '2026-11-22T03:03:00.000Z docs-typo__landfall-2__1 attempt=1 the account was rate limited',
+    '2026-11-27T14:56:11.047Z svc5-meter-readings__landfall-3.0__2 attempt=1 the machine slept during the cell', '', '',
   ].join('\n'));
-  assert.deepEqual(loadDiscards(dir), { landfall: 1, 'landfall-review': 1, bare: 1, 'landfall-2': 1 });
+  assert.deepEqual(loadDiscards(dir), { landfall: 1, 'landfall-review': 1, bare: 1, 'landfall-2': 1, 'landfall-3.0': 1 }, 'an arm named with a dot is counted too');
 });
 
 test('the benchmark page states the rule the code evaluates', () => {

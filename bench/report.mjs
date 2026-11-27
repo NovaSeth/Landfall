@@ -27,7 +27,7 @@ export function loadDiscards(dir) {
   try { text = readFileSync(join(dir, 'errors.log'), 'utf8'); } catch { return {}; }
   const counts = {};
   for (const line of text.split('\n')) {
-    const arm = /^\S+ \S+__([a-z0-9-]+)__\d+ /.exec(line)?.[1]; // "<time> <task>__<arm>__<run> ..."
+    const arm = /^\S+ \S+__([a-z0-9.-]+)__\d+ /.exec(line)?.[1]; // "<time> <task>__<arm>__<run> ..."
     if (arm) counts[arm] = (counts[arm] ?? 0) + 1;
   }
   return counts;
