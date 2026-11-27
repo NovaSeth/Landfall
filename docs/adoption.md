@@ -79,6 +79,7 @@ A check of this kind proves that a file parses, not that the change works. After
 The gate judges the change, not the debt. It compares the change with its base, so a repository that starts with no tests, no linter and old dependencies is not red on day one; what the change adds is held to the full standard.
 
 - Before changing untested code, write a characterisation test that pins what the code does today. That test is the first failing-then-passing evidence the change gets.
+- To find what to pin, ask the agent why the code is as it is: it can read the git history and the issues its commits name. Each behaviour a client relies on becomes such a test, and the gate then holds a port to it.
 - "Code changed and no test changed" is a note on a developer's machine and a failure in CI under `--strict`. Turn `--strict` on per repository when the team is ready, not before.
 - A review looks at the change. Weaknesses that were already there are reported separately and do not block it.
 
@@ -130,7 +131,17 @@ stage('gate') {
 
 Start with the job reporting and not blocking. Make it blocking after two weeks without a false failure.
 
-## 5. Other agents
+Judge a change by this job, not by what the session that wrote it says. A session can write its closing report and the gate's receipt in `.git/landfall/` itself; the job runs the gate again on what was pushed.
+
+The gate runs what the checked-out change says. A branch can set `"test": false`, widen `docs`, or make a script in the manifest always succeed, and so change its own definition of done: with code and a test changed beside it, `--strict` still passes, and only the line `test none` in the job's log shows it. Give code owners and required review to the files that define done: `landfall.json`, the test, lint and type-check configuration and the scripts in the manifest, the CI job that runs the gate, `CLAUDE.md`, `.claude/` and `.mcp.json`. Review a new MCP server like a new dependency.
+
+Every number in [benchmark.md](benchmark.md) comes from headless sessions: `claude -p` with one request, edits accepted, the Claude Code sandbox on with shell commands allowed inside it, no MCP server, no network, and nobody to answer a prompt or approve a plan. That is closer to a pipeline job than to a developer at a terminal. Where Claude Code itself runs in a pipeline, load the plugin from a checkout of the commit you reviewed (`--plugin-dir`), let the session run the gate inside the sandbox, give it no secret it does not need (it reads the pull request's text as input), and still judge the result by the job above.
+
+## 5. The team's context, and other agents
+
+Keep the team's `CLAUDE.md` in the repository, and short. It holds what Landfall cannot know: where the old and the new code live during a migration, the core files, the architectural decisions, and the commands outside the definition of done; a `CLAUDE.md` in a legacy directory can say that it is frozen. One line names done ("Done means `landfall check` passes"); the commands themselves stay in `landfall.json` only. Where the plugin is installed, do not paste its rules into `CLAUDE.md`: the session-start hook delivers them already.
+
+A line in `CLAUDE.md` asks; a command in the gate checks, on every machine, for every author, and in CI. So what every change must meet becomes a command the gate runs: the style guide is the linter named in `lint`, and behaviour that shows only in a browser is an end-to-end run named in `checks` (`"checks": { "e2e": "npm run test:e2e" }`). The model can check only what it can run and look at: give every session the browser or simulator tool the team uses, checked in (`.mcp.json`), pinned to a version and reviewed like any dependency. Start an end-to-end check as reporting, not blocking, as in §4: unsteady runs give false failures.
 
 The rules are plain text. `landfall rules` prints them; put the output into `AGENTS.md` or the equivalent file of another tool. The gate does not care which agent, or which person, wrote the change.
 
@@ -150,4 +161,4 @@ What to watch in a pilot, in pairs so that speed is never read without quality:
 
 ## 7. A pilot that can fail
 
-Decide before the pilot what would end it, and write the thresholds down. For example: the gate is bypassed in more than one change in five; gate time exceeds 15% of hands-on time on small tickets; escaped defects per change are not lower after twenty gated changes; any credential or personal datum appears in a prompt, a log or a fixture. Compare the same people on comparable tickets with and without the plugin in the same weeks, and say so plainly when a difference cannot be told from noise.
+Decide before the pilot what would end it, and write the thresholds down. For example: the gate is bypassed in more than one change in five; gate time exceeds 15% of hands-on time on small tickets; escaped defects per change are not lower after twenty gated changes; any credential or personal datum appears in a prompt, a log or a fixture. Compare the same people on comparable tickets with and without the plugin in the same weeks, and say so plainly when a difference cannot be told from noise. The benchmark measured single sessions with nobody at the keyboard; a pilot measures the interactive work it could not, where a person plans, approves and interrupts.
