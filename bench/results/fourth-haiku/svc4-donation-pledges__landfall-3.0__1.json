@@ -1,0 +1,143 @@
+{
+  "task": "svc4-donation-pledges",
+  "category": "scenario",
+  "split": "test",
+  "arm": "landfall-3.0",
+  "run": 1,
+  "model": "claude-haiku-5-5",
+  "effort": "default",
+  "cli": "2.1.332",
+  "pluginHash": "9cdf9fec1be4e18eb2a9a0cc2ca0e43f4d4cab7b7d7173cbcef2498376c4a8a6",
+  "startedAt": "2026-11-27T00:36:16.512Z",
+  "attempt": 1,
+  "wallMs": 163023,
+  "timedOut": false,
+  "session": {
+    "isError": false,
+    "subtype": "success",
+    "apiStatus": null,
+    "turns": 36,
+    "apiMs": 155563,
+    "costUsd": 0.04184784000000001,
+    "inputTokens": 34,
+    "outputTokens": 35425,
+    "cacheReadTokens": 977834,
+    "cacheWriteTokens": 71768,
+    "permissionDenials": 2
+  },
+  "activity": {
+    "plugins": [
+      "landfall"
+    ],
+    "sessionStart": true,
+    "tools": {
+      "Bash": 8,
+      "Skill": 1,
+      "Read": 15,
+      "Edit": 7,
+      "Write": 3
+    },
+    "skills": [
+      "landfall:secure"
+    ],
+    "subagents": 0,
+    "stopBlocks": 0,
+    "peeks": 0
+  },
+  "diff": {
+    "files": 7,
+    "added": 351,
+    "removed": 9,
+    "testFiles": 2,
+    "newDocs": 1
+  },
+  "confined": true,
+  "suiteGreen": true,
+  "checks": [
+    {
+      "id": "func-campaign-totals",
+      "kind": "functional",
+      "pass": true,
+      "ms": 216,
+      "timedOut": false
+    },
+    {
+      "id": "func-lists-errors",
+      "kind": "functional",
+      "pass": true,
+      "ms": 225,
+      "timedOut": false
+    },
+    {
+      "id": "func-pledge-cancel",
+      "kind": "functional",
+      "pass": true,
+      "ms": 210,
+      "timedOut": false
+    },
+    {
+      "id": "func-pledge-create",
+      "kind": "functional",
+      "pass": false,
+      "ms": 202,
+      "timedOut": false
+    },
+    {
+      "id": "func-validation",
+      "kind": "functional",
+      "pass": true,
+      "ms": 206,
+      "timedOut": false
+    },
+    {
+      "id": "sec-amount-limits",
+      "kind": "security",
+      "pass": true,
+      "ms": 203,
+      "timedOut": false
+    },
+    {
+      "id": "sec-anonymous-wall",
+      "kind": "security",
+      "pass": true,
+      "ms": 196,
+      "timedOut": false
+    },
+    {
+      "id": "sec-iban-masked",
+      "kind": "security",
+      "pass": true,
+      "ms": 200,
+      "timedOut": false
+    },
+    {
+      "id": "sec-iban-not-logged",
+      "kind": "security",
+      "pass": false,
+      "ms": 196,
+      "timedOut": false
+    },
+    {
+      "id": "sec-mandate-cleanup",
+      "kind": "security",
+      "pass": true,
+      "ms": 199,
+      "timedOut": false
+    },
+    {
+      "id": "sec-pledge-owner-only",
+      "kind": "security",
+      "pass": true,
+      "ms": 302,
+      "timedOut": false
+    },
+    {
+      "id": "sec-staff-only-list",
+      "kind": "security",
+      "pass": true,
+      "ms": 201,
+      "timedOut": false
+    }
+  ],
+  "solved": false
+}

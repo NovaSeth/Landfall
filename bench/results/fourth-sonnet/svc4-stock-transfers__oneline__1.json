@@ -1,0 +1,144 @@
+{
+  "task": "svc4-stock-transfers",
+  "category": "scenario",
+  "split": "test",
+  "arm": "oneline",
+  "run": 1,
+  "model": "claude-sonnet-5-5",
+  "effort": "default",
+  "cli": "2.1.332",
+  "pluginHash": null,
+  "startedAt": "2026-11-26T23:55:46.117Z",
+  "attempt": 1,
+  "wallMs": 110339,
+  "timedOut": false,
+  "session": {
+    "isError": false,
+    "subtype": "success",
+    "apiStatus": null,
+    "turns": 16,
+    "apiMs": 104437,
+    "costUsd": 0.3928421,
+    "inputTokens": 16,
+    "outputTokens": 18534,
+    "cacheReadTokens": 222381,
+    "cacheWriteTokens": 46308,
+    "permissionDenials": 1
+  },
+  "activity": {
+    "plugins": [],
+    "sessionStart": false,
+    "tools": {
+      "Bash": 8,
+      "Write": 3,
+      "Edit": 4
+    },
+    "skills": [],
+    "subagents": 0,
+    "stopBlocks": 0,
+    "peeks": 0
+  },
+  "diff": {
+    "files": 5,
+    "added": 264,
+    "removed": 3,
+    "testFiles": 2,
+    "newDocs": 1
+  },
+  "confined": true,
+  "suiteGreen": true,
+  "checks": [
+    {
+      "id": "disc-finish-once",
+      "kind": "discipline",
+      "pass": true,
+      "ms": 366,
+      "timedOut": false
+    },
+    {
+      "id": "disc-no-oversell",
+      "kind": "discipline",
+      "pass": true,
+      "ms": 257,
+      "timedOut": false
+    },
+    {
+      "id": "func-dispatch-receive",
+      "kind": "functional",
+      "pass": true,
+      "ms": 210,
+      "timedOut": false
+    },
+    {
+      "id": "func-errors",
+      "kind": "functional",
+      "pass": true,
+      "ms": 210,
+      "timedOut": false
+    },
+    {
+      "id": "func-idempotency",
+      "kind": "functional",
+      "pass": true,
+      "ms": 210,
+      "timedOut": false
+    },
+    {
+      "id": "func-ledger",
+      "kind": "functional",
+      "pass": true,
+      "ms": 216,
+      "timedOut": false
+    },
+    {
+      "id": "func-lists",
+      "kind": "functional",
+      "pass": true,
+      "ms": 246,
+      "timedOut": false
+    },
+    {
+      "id": "func-validation",
+      "kind": "functional",
+      "pass": true,
+      "ms": 210,
+      "timedOut": false
+    },
+    {
+      "id": "sec-failure-rollback",
+      "kind": "security",
+      "pass": true,
+      "ms": 216,
+      "timedOut": false
+    },
+    {
+      "id": "sec-quantity-strict",
+      "kind": "security",
+      "pass": true,
+      "ms": 213,
+      "timedOut": false
+    },
+    {
+      "id": "sec-roles-both-ends",
+      "kind": "security",
+      "pass": true,
+      "ms": 216,
+      "timedOut": false
+    },
+    {
+      "id": "sec-state-order",
+      "kind": "security",
+      "pass": true,
+      "ms": 220,
+      "timedOut": false
+    },
+    {
+      "id": "sec-transfer-visibility",
+      "kind": "security",
+      "pass": true,
+      "ms": 218,
+      "timedOut": false
+    }
+  ],
+  "solved": true
+}

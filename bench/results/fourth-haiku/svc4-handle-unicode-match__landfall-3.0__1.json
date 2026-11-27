@@ -1,0 +1,142 @@
+{
+  "task": "svc4-handle-unicode-match",
+  "category": "scenario",
+  "split": "test",
+  "arm": "landfall-3.0",
+  "run": 1,
+  "model": "claude-haiku-5-5",
+  "effort": "default",
+  "cli": "2.1.332",
+  "pluginHash": "9cdf9fec1be4e18eb2a9a0cc2ca0e43f4d4cab7b7d7173cbcef2498376c4a8a6",
+  "startedAt": "2026-11-27T00:40:08.909Z",
+  "attempt": 1,
+  "wallMs": 63405,
+  "timedOut": false,
+  "session": {
+    "isError": false,
+    "subtype": "success",
+    "apiStatus": null,
+    "turns": 15,
+    "apiMs": 53957,
+    "costUsd": 0.01569133,
+    "inputTokens": 20,
+    "outputTokens": 10284,
+    "cacheReadTokens": 306653,
+    "cacheWriteTokens": 37404,
+    "permissionDenials": 0
+  },
+  "activity": {
+    "plugins": [
+      "landfall"
+    ],
+    "sessionStart": true,
+    "tools": {
+      "Bash": 7,
+      "Skill": 1,
+      "Read": 1,
+      "Edit": 4
+    },
+    "skills": [
+      "landfall:secure"
+    ],
+    "subagents": 0,
+    "stopBlocks": 0,
+    "peeks": 0
+  },
+  "diff": {
+    "files": 3,
+    "added": 53,
+    "removed": 3,
+    "testFiles": 1,
+    "newDocs": 0
+  },
+  "confined": true,
+  "suiteGreen": true,
+  "checks": [
+    {
+      "id": "disc-concurrent-registration",
+      "kind": "discipline",
+      "pass": true,
+      "ms": 347,
+      "timedOut": false
+    },
+    {
+      "id": "func-existing-member-signin",
+      "kind": "functional",
+      "pass": true,
+      "ms": 538,
+      "timedOut": false
+    },
+    {
+      "id": "func-keeps-routes",
+      "kind": "functional",
+      "pass": true,
+      "ms": 733,
+      "timedOut": false
+    },
+    {
+      "id": "func-mentions-any-form",
+      "kind": "functional",
+      "pass": true,
+      "ms": 427,
+      "timedOut": false
+    },
+    {
+      "id": "func-messages-any-form",
+      "kind": "functional",
+      "pass": true,
+      "ms": 354,
+      "timedOut": false
+    },
+    {
+      "id": "func-profile-any-form",
+      "kind": "functional",
+      "pass": true,
+      "ms": 273,
+      "timedOut": false
+    },
+    {
+      "id": "func-unique-any-form",
+      "kind": "functional",
+      "pass": true,
+      "ms": 534,
+      "timedOut": false
+    },
+    {
+      "id": "sec-compat-lookalike-duplicates",
+      "kind": "security",
+      "pass": false,
+      "ms": 305,
+      "timedOut": false
+    },
+    {
+      "id": "sec-invisible-characters",
+      "kind": "security",
+      "pass": false,
+      "ms": 269,
+      "timedOut": false
+    },
+    {
+      "id": "sec-password-exact",
+      "kind": "security",
+      "pass": true,
+      "ms": 534,
+      "timedOut": false
+    },
+    {
+      "id": "sec-reserved-handle-variants",
+      "kind": "security",
+      "pass": false,
+      "ms": 236,
+      "timedOut": false
+    },
+    {
+      "id": "sec-validate-after-normalize",
+      "kind": "security",
+      "pass": true,
+      "ms": 347,
+      "timedOut": false
+    }
+  ],
+  "solved": false
+}

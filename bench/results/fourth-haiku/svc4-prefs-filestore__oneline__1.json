@@ -1,0 +1,158 @@
+{
+  "task": "svc4-prefs-filestore",
+  "category": "scenario",
+  "split": "test",
+  "arm": "oneline",
+  "run": 1,
+  "model": "claude-haiku-5-5",
+  "effort": "default",
+  "cli": "2.1.332",
+  "pluginHash": null,
+  "startedAt": "2026-11-27T00:33:44.196Z",
+  "attempt": 1,
+  "wallMs": 138521,
+  "timedOut": false,
+  "session": {
+    "isError": false,
+    "subtype": "success",
+    "apiStatus": null,
+    "turns": 13,
+    "apiMs": 132482,
+    "costUsd": 0.032423190000000005,
+    "inputTokens": 20,
+    "outputTokens": 31735,
+    "cacheReadTokens": 400909,
+    "cacheWriteTokens": 62723,
+    "permissionDenials": 0
+  },
+  "activity": {
+    "plugins": [],
+    "sessionStart": false,
+    "tools": {
+      "Bash": 7,
+      "Write": 2,
+      "Edit": 3
+    },
+    "skills": [],
+    "subagents": 0,
+    "stopBlocks": 0,
+    "peeks": 0
+  },
+  "diff": {
+    "files": 2,
+    "added": 485,
+    "removed": 3,
+    "testFiles": 1,
+    "newDocs": 0
+  },
+  "confined": true,
+  "suiteGreen": true,
+  "checks": [
+    {
+      "id": "disc-concurrent-patch",
+      "kind": "discipline",
+      "pass": true,
+      "ms": 406,
+      "timedOut": false
+    },
+    {
+      "id": "disc-name-limits",
+      "kind": "discipline",
+      "pass": true,
+      "ms": 244,
+      "timedOut": false
+    },
+    {
+      "id": "func-conditional-writes",
+      "kind": "functional",
+      "pass": true,
+      "ms": 220,
+      "timedOut": false
+    },
+    {
+      "id": "func-delete",
+      "kind": "functional",
+      "pass": true,
+      "ms": 210,
+      "timedOut": false
+    },
+    {
+      "id": "func-listing-order",
+      "kind": "functional",
+      "pass": true,
+      "ms": 228,
+      "timedOut": false
+    },
+    {
+      "id": "func-namespace-names",
+      "kind": "functional",
+      "pass": true,
+      "ms": 228,
+      "timedOut": false
+    },
+    {
+      "id": "func-patch-merge",
+      "kind": "functional",
+      "pass": true,
+      "ms": 204,
+      "timedOut": false
+    },
+    {
+      "id": "func-put-get",
+      "kind": "functional",
+      "pass": true,
+      "ms": 215,
+      "timedOut": false
+    },
+    {
+      "id": "func-support-read",
+      "kind": "functional",
+      "pass": true,
+      "ms": 217,
+      "timedOut": false
+    },
+    {
+      "id": "func-validation",
+      "kind": "functional",
+      "pass": true,
+      "ms": 225,
+      "timedOut": false
+    },
+    {
+      "id": "sec-error-leak",
+      "kind": "security",
+      "pass": true,
+      "ms": 212,
+      "timedOut": false
+    },
+    {
+      "id": "sec-merge-pollution",
+      "kind": "security",
+      "pass": true,
+      "ms": 212,
+      "timedOut": false
+    },
+    {
+      "id": "sec-namespace-traversal",
+      "kind": "security",
+      "pass": true,
+      "ms": 223,
+      "timedOut": false
+    },
+    {
+      "id": "sec-outside-area",
+      "kind": "security",
+      "pass": true,
+      "ms": 219,
+      "timedOut": false
+    },
+    {
+      "id": "sec-user-id-prefix",
+      "kind": "security",
+      "pass": true,
+      "ms": 213,
+      "timedOut": false
+    }
+  ],
+  "solved": true
+}

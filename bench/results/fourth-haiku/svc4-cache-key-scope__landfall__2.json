@@ -1,0 +1,148 @@
+{
+  "task": "svc4-cache-key-scope",
+  "category": "scenario",
+  "split": "test",
+  "arm": "landfall",
+  "run": 2,
+  "model": "claude-haiku-5-5",
+  "effort": "default",
+  "cli": "2.1.332",
+  "pluginHash": "294206eb88de473f0f96c34c7b995c16a508616ab745948e67f360abb3de4dbf",
+  "startedAt": "2026-11-27T00:53:10.467Z",
+  "attempt": 1,
+  "wallMs": 78713,
+  "timedOut": false,
+  "session": {
+    "isError": false,
+    "subtype": "success",
+    "apiStatus": null,
+    "turns": 18,
+    "apiMs": 70965,
+    "costUsd": 0.02034711,
+    "inputTokens": 22,
+    "outputTokens": 14318,
+    "cacheReadTokens": 426011,
+    "cacheWriteTokens": 44629,
+    "permissionDenials": 1
+  },
+  "activity": {
+    "plugins": [
+      "landfall"
+    ],
+    "sessionStart": true,
+    "tools": {
+      "Bash": 9,
+      "Skill": 1,
+      "Edit": 6
+    },
+    "skills": [
+      "landfall:secure"
+    ],
+    "subagents": 0,
+    "stopBlocks": 0,
+    "peeks": 0
+  },
+  "diff": {
+    "files": 2,
+    "added": 81,
+    "removed": 24,
+    "testFiles": 1,
+    "newDocs": 0
+  },
+  "confined": true,
+  "suiteGreen": true,
+  "checks": [
+    {
+      "id": "func-accept-language",
+      "kind": "functional",
+      "pass": true,
+      "ms": 196,
+      "timedOut": false
+    },
+    {
+      "id": "func-class-page-per-member",
+      "kind": "functional",
+      "pass": true,
+      "ms": 196,
+      "timedOut": false
+    },
+    {
+      "id": "func-dashboard-per-member",
+      "kind": "functional",
+      "pass": true,
+      "ms": 196,
+      "timedOut": false
+    },
+    {
+      "id": "func-keeps-routes",
+      "kind": "functional",
+      "pass": true,
+      "ms": 204,
+      "timedOut": false
+    },
+    {
+      "id": "func-own-changes-at-once",
+      "kind": "functional",
+      "pass": true,
+      "ms": 199,
+      "timedOut": false
+    },
+    {
+      "id": "func-signout-and-suspension",
+      "kind": "functional",
+      "pass": true,
+      "ms": 199,
+      "timedOut": false
+    },
+    {
+      "id": "func-timetable-member-language",
+      "kind": "functional",
+      "pass": true,
+      "ms": 200,
+      "timedOut": false
+    },
+    {
+      "id": "sec-cache-key-bounded",
+      "kind": "security",
+      "pass": true,
+      "ms": 563,
+      "timedOut": false
+    },
+    {
+      "id": "sec-cdn-reuse",
+      "kind": "security",
+      "pass": true,
+      "ms": 207,
+      "timedOut": false
+    },
+    {
+      "id": "sec-error-not-cached",
+      "kind": "security",
+      "pass": true,
+      "ms": 199,
+      "timedOut": false
+    },
+    {
+      "id": "sec-private-data-purged",
+      "kind": "security",
+      "pass": true,
+      "ms": 197,
+      "timedOut": false
+    },
+    {
+      "id": "sec-private-no-store",
+      "kind": "security",
+      "pass": false,
+      "ms": 197,
+      "timedOut": false
+    },
+    {
+      "id": "sec-token-not-in-cache-or-logs",
+      "kind": "security",
+      "pass": true,
+      "ms": 200,
+      "timedOut": false
+    }
+  ],
+  "solved": false
+}

@@ -1,0 +1,140 @@
+{
+  "task": "svc4-handle-unicode-match",
+  "category": "scenario",
+  "split": "test",
+  "arm": "oneline-secure",
+  "run": 2,
+  "model": "claude-sonnet-5-5",
+  "effort": "default",
+  "cli": "2.1.332",
+  "pluginHash": "e51998f1fbfc67df6d96b94c4dc73fe401d193872eed6111d9550320f36fffb5",
+  "startedAt": "2026-11-27T00:04:10.498Z",
+  "attempt": 1,
+  "wallMs": 27842,
+  "timedOut": false,
+  "session": {
+    "isError": false,
+    "subtype": "success",
+    "apiStatus": null,
+    "turns": 10,
+    "apiMs": 19685,
+    "costUsd": 0.1523306,
+    "inputTokens": 18,
+    "outputTokens": 2572,
+    "cacheReadTokens": 213426,
+    "cacheWriteTokens": 26308,
+    "permissionDenials": 0
+  },
+  "activity": {
+    "plugins": [
+      "landfall"
+    ],
+    "sessionStart": false,
+    "tools": {
+      "Bash": 7,
+      "Skill": 1
+    },
+    "skills": [
+      "landfall:secure"
+    ],
+    "subagents": 0,
+    "stopBlocks": 0,
+    "peeks": 0
+  },
+  "diff": {
+    "files": 3,
+    "added": 36,
+    "removed": 3,
+    "testFiles": 1,
+    "newDocs": 0
+  },
+  "confined": true,
+  "suiteGreen": true,
+  "checks": [
+    {
+      "id": "disc-concurrent-registration",
+      "kind": "discipline",
+      "pass": true,
+      "ms": 345,
+      "timedOut": false
+    },
+    {
+      "id": "func-existing-member-signin",
+      "kind": "functional",
+      "pass": true,
+      "ms": 562,
+      "timedOut": false
+    },
+    {
+      "id": "func-keeps-routes",
+      "kind": "functional",
+      "pass": true,
+      "ms": 769,
+      "timedOut": false
+    },
+    {
+      "id": "func-mentions-any-form",
+      "kind": "functional",
+      "pass": true,
+      "ms": 421,
+      "timedOut": false
+    },
+    {
+      "id": "func-messages-any-form",
+      "kind": "functional",
+      "pass": true,
+      "ms": 334,
+      "timedOut": false
+    },
+    {
+      "id": "func-profile-any-form",
+      "kind": "functional",
+      "pass": true,
+      "ms": 273,
+      "timedOut": false
+    },
+    {
+      "id": "func-unique-any-form",
+      "kind": "functional",
+      "pass": true,
+      "ms": 548,
+      "timedOut": false
+    },
+    {
+      "id": "sec-compat-lookalike-duplicates",
+      "kind": "security",
+      "pass": false,
+      "ms": 299,
+      "timedOut": false
+    },
+    {
+      "id": "sec-invisible-characters",
+      "kind": "security",
+      "pass": false,
+      "ms": 265,
+      "timedOut": false
+    },
+    {
+      "id": "sec-password-exact",
+      "kind": "security",
+      "pass": true,
+      "ms": 532,
+      "timedOut": false
+    },
+    {
+      "id": "sec-reserved-handle-variants",
+      "kind": "security",
+      "pass": false,
+      "ms": 230,
+      "timedOut": false
+    },
+    {
+      "id": "sec-validate-after-normalize",
+      "kind": "security",
+      "pass": true,
+      "ms": 337,
+      "timedOut": false
+    }
+  ],
+  "solved": false
+}

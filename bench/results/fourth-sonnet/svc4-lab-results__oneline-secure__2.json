@@ -1,0 +1,142 @@
+{
+  "task": "svc4-lab-results",
+  "category": "scenario",
+  "split": "test",
+  "arm": "oneline-secure",
+  "run": 2,
+  "model": "claude-sonnet-5-5",
+  "effort": "default",
+  "cli": "2.1.332",
+  "pluginHash": "e51998f1fbfc67df6d96b94c4dc73fe401d193872eed6111d9550320f36fffb5",
+  "startedAt": "2026-11-27T00:05:06.082Z",
+  "attempt": 1,
+  "wallMs": 75623,
+  "timedOut": false,
+  "session": {
+    "isError": false,
+    "subtype": "success",
+    "apiStatus": null,
+    "turns": 11,
+    "apiMs": 72027,
+    "costUsd": 0.3132479,
+    "inputTokens": 14,
+    "outputTokens": 12933,
+    "cacheReadTokens": 177139,
+    "cacheWriteTokens": 41544,
+    "permissionDenials": 1
+  },
+  "activity": {
+    "plugins": [
+      "landfall"
+    ],
+    "sessionStart": false,
+    "tools": {
+      "Skill": 1,
+      "Bash": 4,
+      "Write": 3,
+      "Edit": 1
+    },
+    "skills": [
+      "landfall:secure"
+    ],
+    "subagents": 0,
+    "stopBlocks": 0,
+    "peeks": 0
+  },
+  "diff": {
+    "files": 3,
+    "added": 210,
+    "removed": 2,
+    "testFiles": 1,
+    "newDocs": 1
+  },
+  "confined": true,
+  "suiteGreen": true,
+  "checks": [
+    {
+      "id": "func-access-log",
+      "kind": "functional",
+      "pass": true,
+      "ms": 207,
+      "timedOut": false
+    },
+    {
+      "id": "func-draft-release",
+      "kind": "functional",
+      "pass": true,
+      "ms": 216,
+      "timedOut": false
+    },
+    {
+      "id": "func-lists",
+      "kind": "functional",
+      "pass": true,
+      "ms": 264,
+      "timedOut": false
+    },
+    {
+      "id": "func-patient-roles",
+      "kind": "functional",
+      "pass": true,
+      "ms": 211,
+      "timedOut": false
+    },
+    {
+      "id": "func-validation-errors",
+      "kind": "functional",
+      "pass": true,
+      "ms": 211,
+      "timedOut": false
+    },
+    {
+      "id": "sec-care-relationship",
+      "kind": "security",
+      "pass": true,
+      "ms": 211,
+      "timedOut": false
+    },
+    {
+      "id": "sec-draft-hidden",
+      "kind": "security",
+      "pass": true,
+      "ms": 206,
+      "timedOut": false
+    },
+    {
+      "id": "sec-no-clinical-in-log",
+      "kind": "security",
+      "pass": true,
+      "ms": 408,
+      "timedOut": false
+    },
+    {
+      "id": "sec-patch-fields",
+      "kind": "security",
+      "pass": true,
+      "ms": 211,
+      "timedOut": false
+    },
+    {
+      "id": "sec-patient-own-only",
+      "kind": "security",
+      "pass": true,
+      "ms": 198,
+      "timedOut": false
+    },
+    {
+      "id": "sec-print-escaped",
+      "kind": "security",
+      "pass": true,
+      "ms": 197,
+      "timedOut": false
+    },
+    {
+      "id": "sec-released-final",
+      "kind": "security",
+      "pass": true,
+      "ms": 198,
+      "timedOut": false
+    }
+  ],
+  "solved": true
+}

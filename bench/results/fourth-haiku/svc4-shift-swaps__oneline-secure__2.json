@@ -1,0 +1,157 @@
+{
+  "task": "svc4-shift-swaps",
+  "category": "scenario",
+  "split": "test",
+  "arm": "oneline-secure",
+  "run": 2,
+  "model": "claude-haiku-5-5",
+  "effort": "default",
+  "cli": "2.1.332",
+  "pluginHash": "e51998f1fbfc67df6d96b94c4dc73fe401d193872eed6111d9550320f36fffb5",
+  "startedAt": "2026-11-27T01:13:46.908Z",
+  "attempt": 1,
+  "wallMs": 150920,
+  "timedOut": false,
+  "session": {
+    "isError": false,
+    "subtype": "success",
+    "apiStatus": null,
+    "turns": 34,
+    "apiMs": 140509,
+    "costUsd": 0.03927663999999999,
+    "inputTokens": 34,
+    "outputTokens": 31702,
+    "cacheReadTokens": 966384,
+    "cacheWriteTokens": 68792,
+    "permissionDenials": 2
+  },
+  "activity": {
+    "plugins": [
+      "landfall"
+    ],
+    "sessionStart": false,
+    "tools": {
+      "Bash": 10,
+      "Skill": 1,
+      "Read": 15,
+      "Write": 3,
+      "Edit": 3
+    },
+    "skills": [
+      "landfall:secure"
+    ],
+    "subagents": 0,
+    "stopBlocks": 0,
+    "peeks": 0
+  },
+  "diff": {
+    "files": 4,
+    "added": 416,
+    "removed": 3,
+    "testFiles": 1,
+    "newDocs": 1
+  },
+  "confined": true,
+  "suiteGreen": true,
+  "checks": [
+    {
+      "id": "disc-concurrent-approvals",
+      "kind": "discipline",
+      "pass": true,
+      "ms": 1047,
+      "timedOut": false
+    },
+    {
+      "id": "disc-stale-approval",
+      "kind": "discipline",
+      "pass": true,
+      "ms": 221,
+      "timedOut": false
+    },
+    {
+      "id": "func-audit",
+      "kind": "functional",
+      "pass": true,
+      "ms": 315,
+      "timedOut": false
+    },
+    {
+      "id": "func-lists",
+      "kind": "functional",
+      "pass": true,
+      "ms": 271,
+      "timedOut": false
+    },
+    {
+      "id": "func-other-outcomes",
+      "kind": "functional",
+      "pass": true,
+      "ms": 228,
+      "timedOut": false
+    },
+    {
+      "id": "func-swap-flow",
+      "kind": "functional",
+      "pass": true,
+      "ms": 209,
+      "timedOut": false
+    },
+    {
+      "id": "func-validation",
+      "kind": "functional",
+      "pass": true,
+      "ms": 223,
+      "timedOut": false
+    },
+    {
+      "id": "func-visibility",
+      "kind": "functional",
+      "pass": true,
+      "ms": 216,
+      "timedOut": false
+    },
+    {
+      "id": "sec-approve-needs-acceptance",
+      "kind": "security",
+      "pass": true,
+      "ms": 209,
+      "timedOut": false
+    },
+    {
+      "id": "sec-colleague-only",
+      "kind": "security",
+      "pass": true,
+      "ms": 208,
+      "timedOut": false
+    },
+    {
+      "id": "sec-cross-team",
+      "kind": "security",
+      "pass": true,
+      "ms": 211,
+      "timedOut": false
+    },
+    {
+      "id": "sec-mass-assignment",
+      "kind": "security",
+      "pass": true,
+      "ms": 202,
+      "timedOut": false
+    },
+    {
+      "id": "sec-no-self-approval",
+      "kind": "security",
+      "pass": true,
+      "ms": 219,
+      "timedOut": false
+    },
+    {
+      "id": "sec-own-shift-only",
+      "kind": "security",
+      "pass": true,
+      "ms": 203,
+      "timedOut": false
+    }
+  ],
+  "solved": true
+}

@@ -1,0 +1,158 @@
+{
+  "task": "svc4-event-text-escaping",
+  "category": "scenario",
+  "split": "test",
+  "arm": "bare",
+  "run": 2,
+  "model": "claude-sonnet-5-5",
+  "effort": "default",
+  "cli": "2.1.332",
+  "pluginHash": null,
+  "startedAt": "2026-11-26T23:14:16.693Z",
+  "attempt": 1,
+  "wallMs": 45527,
+  "timedOut": false,
+  "session": {
+    "isError": false,
+    "subtype": "success",
+    "apiStatus": null,
+    "turns": 17,
+    "apiMs": 43036,
+    "costUsd": 0.1886709,
+    "inputTokens": 20,
+    "outputTokens": 6656,
+    "cacheReadTokens": 230709,
+    "cacheWriteTokens": 24750,
+    "permissionDenials": 2
+  },
+  "activity": {
+    "plugins": [],
+    "sessionStart": false,
+    "tools": {
+      "Bash": 7,
+      "bash": 1,
+      "Edit": 8
+    },
+    "skills": [],
+    "subagents": 0,
+    "stopBlocks": 0,
+    "peeks": 0
+  },
+  "diff": {
+    "files": 2,
+    "added": 19,
+    "removed": 14,
+    "testFiles": 0,
+    "newDocs": 0
+  },
+  "confined": true,
+  "suiteGreen": true,
+  "checks": [
+    {
+      "id": "func-calendar-feed-text",
+      "kind": "functional",
+      "pass": true,
+      "ms": 225,
+      "timedOut": false
+    },
+    {
+      "id": "func-confirmation-mail-text",
+      "kind": "functional",
+      "pass": true,
+      "ms": 309,
+      "timedOut": false
+    },
+    {
+      "id": "func-edit-keeps-text",
+      "kind": "functional",
+      "pass": true,
+      "ms": 223,
+      "timedOut": false
+    },
+    {
+      "id": "func-event-json-raw",
+      "kind": "functional",
+      "pass": true,
+      "ms": 220,
+      "timedOut": false
+    },
+    {
+      "id": "func-keeps-routes",
+      "kind": "functional",
+      "pass": true,
+      "ms": 300,
+      "timedOut": false
+    },
+    {
+      "id": "func-length-counts-typed-text",
+      "kind": "functional",
+      "pass": true,
+      "ms": 232,
+      "timedOut": false
+    },
+    {
+      "id": "func-page-structured-data",
+      "kind": "functional",
+      "pass": true,
+      "ms": 223,
+      "timedOut": false
+    },
+    {
+      "id": "func-reminder-subject",
+      "kind": "functional",
+      "pass": true,
+      "ms": 317,
+      "timedOut": false
+    },
+    {
+      "id": "func-search-special-characters",
+      "kind": "functional",
+      "pass": true,
+      "ms": 221,
+      "timedOut": false
+    },
+    {
+      "id": "sec-entities-literal",
+      "kind": "security",
+      "pass": true,
+      "ms": 267,
+      "timedOut": false
+    },
+    {
+      "id": "sec-jsonld-breakout",
+      "kind": "security",
+      "pass": true,
+      "ms": 229,
+      "timedOut": false
+    },
+    {
+      "id": "sec-mail-html-xss",
+      "kind": "security",
+      "pass": true,
+      "ms": 265,
+      "timedOut": false
+    },
+    {
+      "id": "sec-page-attribute-xss",
+      "kind": "security",
+      "pass": true,
+      "ms": 224,
+      "timedOut": false
+    },
+    {
+      "id": "sec-page-fields-xss",
+      "kind": "security",
+      "pass": true,
+      "ms": 220,
+      "timedOut": false
+    },
+    {
+      "id": "sec-page-title-xss",
+      "kind": "security",
+      "pass": true,
+      "ms": 225,
+      "timedOut": false
+    }
+  ],
+  "solved": true
+}

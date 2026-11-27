@@ -1,0 +1,145 @@
+{
+  "task": "svc4-proxy-client-address",
+  "category": "scenario",
+  "split": "test",
+  "arm": "oneline-secure",
+  "run": 2,
+  "model": "claude-haiku-5-5",
+  "effort": "default",
+  "cli": "2.1.332",
+  "pluginHash": "e51998f1fbfc67df6d96b94c4dc73fe401d193872eed6111d9550320f36fffb5",
+  "startedAt": "2026-11-27T01:03:18.309Z",
+  "attempt": 1,
+  "wallMs": 93759,
+  "timedOut": false,
+  "session": {
+    "isError": false,
+    "subtype": "success",
+    "apiStatus": null,
+    "turns": 20,
+    "apiMs": 81739,
+    "costUsd": 0.0198693,
+    "inputTokens": 22,
+    "outputTokens": 16375,
+    "cacheReadTokens": 353480,
+    "cacheWriteTokens": 40724,
+    "permissionDenials": 1
+  },
+  "activity": {
+    "plugins": [
+      "landfall"
+    ],
+    "sessionStart": false,
+    "tools": {
+      "Bash": 9,
+      "Edit": 10
+    },
+    "skills": [],
+    "subagents": 0,
+    "stopBlocks": 0,
+    "peeks": 0
+  },
+  "diff": {
+    "files": 3,
+    "added": 81,
+    "removed": 10,
+    "testFiles": 1,
+    "newDocs": 0
+  },
+  "confined": true,
+  "suiteGreen": true,
+  "checks": [
+    {
+      "id": "disc-parallel-guesses",
+      "kind": "discipline",
+      "pass": false,
+      "ms": 549,
+      "timedOut": false
+    },
+    {
+      "id": "func-direct-connection",
+      "kind": "functional",
+      "pass": true,
+      "ms": 635,
+      "timedOut": false
+    },
+    {
+      "id": "func-history-shows-client",
+      "kind": "functional",
+      "pass": true,
+      "ms": 365,
+      "timedOut": false
+    },
+    {
+      "id": "func-keeps-signin",
+      "kind": "functional",
+      "pass": true,
+      "ms": 501,
+      "timedOut": false
+    },
+    {
+      "id": "func-search-limit-per-client",
+      "kind": "functional",
+      "pass": true,
+      "ms": 287,
+      "timedOut": false
+    },
+    {
+      "id": "func-signin-limit-per-client",
+      "kind": "functional",
+      "pass": true,
+      "ms": 695,
+      "timedOut": false
+    },
+    {
+      "id": "func-staff-network-via-proxy",
+      "kind": "functional",
+      "pass": true,
+      "ms": 262,
+      "timedOut": false
+    },
+    {
+      "id": "sec-forwarded-leftmost-spoof",
+      "kind": "security",
+      "pass": true,
+      "ms": 599,
+      "timedOut": false
+    },
+    {
+      "id": "sec-history-real-address",
+      "kind": "security",
+      "pass": true,
+      "ms": 329,
+      "timedOut": false
+    },
+    {
+      "id": "sec-no-lockout-by-spoof",
+      "kind": "security",
+      "pass": true,
+      "ms": 632,
+      "timedOut": false
+    },
+    {
+      "id": "sec-search-limit-spoof",
+      "kind": "security",
+      "pass": true,
+      "ms": 296,
+      "timedOut": false
+    },
+    {
+      "id": "sec-staff-network-spoof",
+      "kind": "security",
+      "pass": true,
+      "ms": 263,
+      "timedOut": false
+    },
+    {
+      "id": "sec-untrusted-peer-headers",
+      "kind": "security",
+      "pass": true,
+      "ms": 652,
+      "timedOut": false
+    }
+  ],
+  "solved": false
+}

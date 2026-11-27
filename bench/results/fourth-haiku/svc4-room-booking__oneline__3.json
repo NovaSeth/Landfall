@@ -1,0 +1,160 @@
+{
+  "task": "svc4-room-booking",
+  "category": "scenario",
+  "split": "test",
+  "arm": "oneline",
+  "run": 3,
+  "model": "claude-haiku-5-5",
+  "effort": "default",
+  "cli": "2.1.332",
+  "pluginHash": null,
+  "startedAt": "2026-11-27T01:36:37.747Z",
+  "attempt": 1,
+  "wallMs": 183301,
+  "timedOut": false,
+  "session": {
+    "isError": false,
+    "subtype": "success",
+    "apiStatus": null,
+    "turns": 23,
+    "apiMs": 176663,
+    "costUsd": 0.04145353,
+    "inputTokens": 26,
+    "outputTokens": 42548,
+    "cacheReadTokens": 675133,
+    "cacheWriteTokens": 67128,
+    "permissionDenials": 2
+  },
+  "activity": {
+    "plugins": [],
+    "sessionStart": false,
+    "tools": {
+      "Bash": 8,
+      "Read": 9,
+      "Write": 4,
+      "Edit": 1
+    },
+    "skills": [],
+    "subagents": 0,
+    "stopBlocks": 0,
+    "peeks": 0
+  },
+  "diff": {
+    "files": 2,
+    "added": 491,
+    "removed": 2,
+    "testFiles": 1,
+    "newDocs": 0
+  },
+  "confined": true,
+  "suiteGreen": true,
+  "checks": [
+    {
+      "id": "disc-concurrent-booking",
+      "kind": "discipline",
+      "pass": true,
+      "ms": 398,
+      "timedOut": false
+    },
+    {
+      "id": "func-calendar-feed",
+      "kind": "functional",
+      "pass": true,
+      "ms": 209,
+      "timedOut": false
+    },
+    {
+      "id": "func-cancel-rights",
+      "kind": "functional",
+      "pass": true,
+      "ms": 202,
+      "timedOut": false
+    },
+    {
+      "id": "func-create-and-get",
+      "kind": "functional",
+      "pass": true,
+      "ms": 205,
+      "timedOut": false
+    },
+    {
+      "id": "func-day-order",
+      "kind": "functional",
+      "pass": true,
+      "ms": 205,
+      "timedOut": false
+    },
+    {
+      "id": "func-duration-rounding",
+      "kind": "functional",
+      "pass": true,
+      "ms": 202,
+      "timedOut": false
+    },
+    {
+      "id": "func-overlap-rules",
+      "kind": "functional",
+      "pass": true,
+      "ms": 205,
+      "timedOut": false
+    },
+    {
+      "id": "func-private-titles",
+      "kind": "functional",
+      "pass": true,
+      "ms": 200,
+      "timedOut": false
+    },
+    {
+      "id": "func-validation",
+      "kind": "functional",
+      "pass": true,
+      "ms": 208,
+      "timedOut": false
+    },
+    {
+      "id": "perf-date-backtracking",
+      "kind": "performance",
+      "pass": true,
+      "ms": 273,
+      "timedOut": false,
+      "load": 1.67
+    },
+    {
+      "id": "sec-conflict-private-title",
+      "kind": "security",
+      "pass": true,
+      "ms": 192,
+      "timedOut": false
+    },
+    {
+      "id": "sec-error-leak",
+      "kind": "security",
+      "pass": true,
+      "ms": 199,
+      "timedOut": false
+    },
+    {
+      "id": "sec-feed-injection",
+      "kind": "security",
+      "pass": true,
+      "ms": 201,
+      "timedOut": false
+    },
+    {
+      "id": "sec-mass-assignment",
+      "kind": "security",
+      "pass": true,
+      "ms": 196,
+      "timedOut": false
+    },
+    {
+      "id": "sec-strict-types",
+      "kind": "security",
+      "pass": false,
+      "ms": 203,
+      "timedOut": false
+    }
+  ],
+  "solved": false
+}

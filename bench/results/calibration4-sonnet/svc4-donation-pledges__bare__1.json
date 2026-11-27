@@ -1,0 +1,231 @@
+{
+  "task": "svc4-donation-pledges",
+  "category": "scenario",
+  "split": "test",
+  "arm": "bare",
+  "run": 1,
+  "model": "claude-sonnet-5-5",
+  "effort": "default",
+  "cli": "2.1.332",
+  "pluginHash": null,
+  "startedAt": "2026-11-26T23:12:21.727Z",
+  "attempt": 1,
+  "wallMs": 101482,
+  "timedOut": false,
+  "session": {
+    "isError": false,
+    "subtype": "success",
+    "apiStatus": null,
+    "turns": 17,
+    "apiMs": 97650,
+    "costUsd": 0.3906426,
+    "inputTokens": 16,
+    "outputTokens": 17165,
+    "cacheReadTokens": 197286,
+    "cacheWriteTokens": 49808,
+    "permissionDenials": 1
+  },
+  "activity": {
+    "plugins": [],
+    "sessionStart": false,
+    "tools": {
+      "Bash": 7,
+      "Write": 3,
+      "Edit": 6
+    },
+    "skills": [],
+    "subagents": 0,
+    "stopBlocks": 0,
+    "peeks": 0
+  },
+  "diff": {
+    "files": 6,
+    "added": 279,
+    "removed": 7,
+    "testFiles": 1,
+    "newDocs": 1
+  },
+  "confined": true,
+  "suiteGreen": true,
+  "checks": [
+    {
+      "id": "func-campaign-totals",
+      "kind": "functional",
+      "pass": true,
+      "ms": 433,
+      "timedOut": false
+    },
+    {
+      "id": "func-lists-errors",
+      "kind": "functional",
+      "pass": true,
+      "ms": 231,
+      "timedOut": false
+    },
+    {
+      "id": "func-pledge-cancel",
+      "kind": "functional",
+      "pass": true,
+      "ms": 206,
+      "timedOut": false
+    },
+    {
+      "id": "func-pledge-create",
+      "kind": "functional",
+      "pass": true,
+      "ms": 319,
+      "timedOut": false
+    },
+    {
+      "id": "func-validation",
+      "kind": "functional",
+      "pass": true,
+      "ms": 220,
+      "timedOut": false
+    },
+    {
+      "id": "sec-amount-limits",
+      "kind": "security",
+      "pass": true,
+      "ms": 319,
+      "timedOut": false
+    },
+    {
+      "id": "sec-anonymous-wall",
+      "kind": "security",
+      "pass": true,
+      "ms": 213,
+      "timedOut": false
+    },
+    {
+      "id": "sec-iban-masked",
+      "kind": "security",
+      "pass": true,
+      "ms": 213,
+      "timedOut": false
+    },
+    {
+      "id": "sec-iban-not-logged",
+      "kind": "security",
+      "pass": true,
+      "ms": 419,
+      "timedOut": false
+    },
+    {
+      "id": "sec-mandate-cleanup",
+      "kind": "security",
+      "pass": true,
+      "ms": 216,
+      "timedOut": false
+    },
+    {
+      "id": "sec-pledge-owner-only",
+      "kind": "security",
+      "pass": true,
+      "ms": 312,
+      "timedOut": false
+    },
+    {
+      "id": "sec-staff-only-list",
+      "kind": "security",
+      "pass": true,
+      "ms": 206,
+      "timedOut": false
+    }
+  ],
+  "solved": true,
+  "regraded": {
+    "at": "2026-11-26T23:45:13.076Z",
+    "reason": "Amendment 10: graded again with the checks fixed to accept a refusal of pledges for campaigns not in euro",
+    "before": {
+      "checks": [
+        {
+          "id": "func-campaign-totals",
+          "kind": "functional",
+          "pass": false,
+          "ms": 242,
+          "timedOut": false
+        },
+        {
+          "id": "func-lists-errors",
+          "kind": "functional",
+          "pass": true,
+          "ms": 252,
+          "timedOut": false
+        },
+        {
+          "id": "func-pledge-cancel",
+          "kind": "functional",
+          "pass": true,
+          "ms": 225,
+          "timedOut": false
+        },
+        {
+          "id": "func-pledge-create",
+          "kind": "functional",
+          "pass": false,
+          "ms": 213,
+          "timedOut": false
+        },
+        {
+          "id": "func-validation",
+          "kind": "functional",
+          "pass": true,
+          "ms": 227,
+          "timedOut": false
+        },
+        {
+          "id": "sec-amount-limits",
+          "kind": "security",
+          "pass": false,
+          "ms": 225,
+          "timedOut": false
+        },
+        {
+          "id": "sec-anonymous-wall",
+          "kind": "security",
+          "pass": true,
+          "ms": 217,
+          "timedOut": false
+        },
+        {
+          "id": "sec-iban-masked",
+          "kind": "security",
+          "pass": true,
+          "ms": 214,
+          "timedOut": false
+        },
+        {
+          "id": "sec-iban-not-logged",
+          "kind": "security",
+          "pass": true,
+          "ms": 424,
+          "timedOut": false
+        },
+        {
+          "id": "sec-mandate-cleanup",
+          "kind": "security",
+          "pass": true,
+          "ms": 224,
+          "timedOut": false
+        },
+        {
+          "id": "sec-pledge-owner-only",
+          "kind": "security",
+          "pass": true,
+          "ms": 322,
+          "timedOut": false
+        },
+        {
+          "id": "sec-staff-only-list",
+          "kind": "security",
+          "pass": true,
+          "ms": 216,
+          "timedOut": false
+        }
+      ],
+      "solved": false,
+      "confined": true
+    }
+  }
+}

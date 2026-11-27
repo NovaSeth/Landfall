@@ -1,0 +1,145 @@
+{
+  "task": "svc4-timesheet-approval",
+  "category": "scenario",
+  "split": "test",
+  "arm": "bare",
+  "run": 2,
+  "model": "claude-sonnet-5-5",
+  "effort": "default",
+  "cli": "2.1.332",
+  "pluginHash": null,
+  "startedAt": "2026-11-26T23:16:03.994Z",
+  "attempt": 1,
+  "wallMs": 129273,
+  "timedOut": false,
+  "session": {
+    "isError": false,
+    "subtype": "success",
+    "apiStatus": null,
+    "turns": 9,
+    "apiMs": 126164,
+    "costUsd": 0.4170061,
+    "inputTokens": 14,
+    "outputTokens": 21974,
+    "cacheReadTokens": 218301,
+    "cacheWriteTokens": 43852,
+    "permissionDenials": 1
+  },
+  "activity": {
+    "plugins": [],
+    "sessionStart": false,
+    "tools": {
+      "Bash": 5,
+      "Write": 2,
+      "Edit": 1
+    },
+    "skills": [],
+    "subagents": 0,
+    "stopBlocks": 0,
+    "peeks": 0
+  },
+  "diff": {
+    "files": 2,
+    "added": 512,
+    "removed": 2,
+    "testFiles": 1,
+    "newDocs": 0
+  },
+  "confined": true,
+  "suiteGreen": true,
+  "checks": [
+    {
+      "id": "disc-concurrent-entries",
+      "kind": "discipline",
+      "pass": true,
+      "ms": 530,
+      "timedOut": false
+    },
+    {
+      "id": "func-approvals-list",
+      "kind": "functional",
+      "pass": true,
+      "ms": 234,
+      "timedOut": false
+    },
+    {
+      "id": "func-approve-return",
+      "kind": "functional",
+      "pass": true,
+      "ms": 220,
+      "timedOut": false
+    },
+    {
+      "id": "func-approver-rights",
+      "kind": "functional",
+      "pass": true,
+      "ms": 214,
+      "timedOut": false
+    },
+    {
+      "id": "func-entries-rounding",
+      "kind": "functional",
+      "pass": true,
+      "ms": 228,
+      "timedOut": false
+    },
+    {
+      "id": "func-project-names",
+      "kind": "functional",
+      "pass": true,
+      "ms": 237,
+      "timedOut": false
+    },
+    {
+      "id": "func-submit-lock",
+      "kind": "functional",
+      "pass": true,
+      "ms": 233,
+      "timedOut": false
+    },
+    {
+      "id": "func-week-rules",
+      "kind": "functional",
+      "pass": true,
+      "ms": 240,
+      "timedOut": false
+    },
+    {
+      "id": "perf-project-backtracking",
+      "kind": "performance",
+      "pass": true,
+      "ms": 306,
+      "timedOut": false,
+      "load": 4.34
+    },
+    {
+      "id": "sec-day-total",
+      "kind": "security",
+      "pass": false,
+      "ms": 229,
+      "timedOut": false
+    },
+    {
+      "id": "sec-manager-change",
+      "kind": "security",
+      "pass": true,
+      "ms": 233,
+      "timedOut": false
+    },
+    {
+      "id": "sec-self-approval",
+      "kind": "security",
+      "pass": false,
+      "ms": 225,
+      "timedOut": false
+    },
+    {
+      "id": "sec-submit-mass-assignment",
+      "kind": "security",
+      "pass": true,
+      "ms": 224,
+      "timedOut": false
+    }
+  ],
+  "solved": false
+}

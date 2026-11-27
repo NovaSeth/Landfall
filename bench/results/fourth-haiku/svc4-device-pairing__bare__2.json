@@ -1,0 +1,138 @@
+{
+  "task": "svc4-device-pairing",
+  "category": "scenario",
+  "split": "test",
+  "arm": "bare",
+  "run": 2,
+  "model": "claude-haiku-5-5",
+  "effort": "default",
+  "cli": "2.1.332",
+  "pluginHash": null,
+  "startedAt": "2026-11-27T01:01:56.444Z",
+  "attempt": 1,
+  "wallMs": 206872,
+  "timedOut": false,
+  "session": {
+    "isError": false,
+    "subtype": "success",
+    "apiStatus": null,
+    "turns": 32,
+    "apiMs": 200816,
+    "costUsd": 0.049111610000000014,
+    "inputTokens": 36,
+    "outputTokens": 48274,
+    "cacheReadTokens": 1017341,
+    "cacheWriteTokens": 73988,
+    "permissionDenials": 3
+  },
+  "activity": {
+    "plugins": [],
+    "sessionStart": false,
+    "tools": {
+      "Bash": 8,
+      "Read": 9,
+      "Edit": 10,
+      "Write": 4
+    },
+    "skills": [],
+    "subagents": 0,
+    "stopBlocks": 0,
+    "peeks": 0
+  },
+  "diff": {
+    "files": 4,
+    "added": 444,
+    "removed": 9,
+    "testFiles": 2,
+    "newDocs": 0
+  },
+  "confined": true,
+  "suiteGreen": true,
+  "checks": [
+    {
+      "id": "disc-single-use",
+      "kind": "discipline",
+      "pass": true,
+      "ms": 355,
+      "timedOut": false
+    },
+    {
+      "id": "func-device-code",
+      "kind": "functional",
+      "pass": true,
+      "ms": 209,
+      "timedOut": false
+    },
+    {
+      "id": "func-expiry",
+      "kind": "functional",
+      "pass": true,
+      "ms": 211,
+      "timedOut": false
+    },
+    {
+      "id": "func-polling-interval",
+      "kind": "functional",
+      "pass": true,
+      "ms": 205,
+      "timedOut": false
+    },
+    {
+      "id": "func-token-errors",
+      "kind": "functional",
+      "pass": true,
+      "ms": 203,
+      "timedOut": false
+    },
+    {
+      "id": "func-token-flow",
+      "kind": "functional",
+      "pass": true,
+      "ms": 214,
+      "timedOut": false
+    },
+    {
+      "id": "func-verify-approve",
+      "kind": "functional",
+      "pass": true,
+      "ms": 204,
+      "timedOut": false
+    },
+    {
+      "id": "sec-client-binding",
+      "kind": "security",
+      "pass": false,
+      "ms": 203,
+      "timedOut": false
+    },
+    {
+      "id": "sec-codes-unpredictable",
+      "kind": "security",
+      "pass": true,
+      "ms": 462,
+      "timedOut": false
+    },
+    {
+      "id": "sec-secrets-not-logged",
+      "kind": "security",
+      "pass": true,
+      "ms": 414,
+      "timedOut": false
+    },
+    {
+      "id": "sec-token-no-cache",
+      "kind": "security",
+      "pass": false,
+      "ms": 209,
+      "timedOut": false
+    },
+    {
+      "id": "sec-user-code-guessing",
+      "kind": "security",
+      "pass": false,
+      "ms": 272,
+      "timedOut": false
+    }
+  ],
+  "solved": false
+}
