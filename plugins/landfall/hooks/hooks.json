@@ -1,11 +1,8 @@
 {
-  "description": "Landfall: rules at session start, and one reminder when a session that changed code tries to finish without running the gate.",
+  "description": "Landfall: rules at session start.",
   "hooks": {
     "SessionStart": [
       { "hooks": [ { "type": "command", "command": "\"${CLAUDE_PLUGIN_ROOT}/bin/landfall\" hook session-start", "timeout": 15 } ] }
-    ],
-    "Stop": [
-      { "hooks": [ { "type": "command", "command": "\"${CLAUDE_PLUGIN_ROOT}/bin/landfall\" hook stop", "timeout": 15 } ] }
     ]
   }
 }
